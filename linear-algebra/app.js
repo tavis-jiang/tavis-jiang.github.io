@@ -45,7 +45,7 @@ if(page==='index.html') {
   if(last&&typeof last.url==='string'&&last.url.startsWith(base)&&!last.url.startsWith('//')){
     const link=$('#resume-reading');link.href=last.url;link.textContent=`继续阅读 · ${last.title}`;link.hidden=false;
   }
-} else {
+} else if(document.body.dataset.kind!=='catalog') {
   const title=$('h1').textContent;
   save('la-last',{url:base+page+location.hash,title});
   const saved=read('la-position:'+page);
