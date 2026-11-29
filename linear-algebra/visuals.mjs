@@ -1,4 +1,6 @@
 // Shared by the static exporter and the browser: every diagram has a useful first frame.
+import {BOOK_SCENES} from './visual-book/index.mjs';
+import {frame} from './visual-book/shared.mjs';
 export const SCENES = {
   sum: {title:'交、并、和：同两条线，三种规则',section:'12.1',prompt:'拖动 a、b，再切换集合。看紫色的和向量是否仍在所选集合里。',defaults:{a:2,b:1,view:'union'},animate:'b',controls:[['a','水平分量 a',-3,3,.1],['b','竖直分量 b',-3,3,.1]],select:['view','观察的集合',[['intersection','交 U ∩ W'],['union','并 U ∪ W'],['sum','和 U + W']]],note:'图中只画出无限直线、平面的一个窗口。拖动能探索例子；下面的封闭性论证才说明一般结论。'},
   dimension: {title:'两条线靠近时，维数会慢慢减少吗？',section:'12.2',prompt:'把夹角拖到 0°，再改为 5°。注意“几乎重合”和“真正重合”的区别。',defaults:{angle:45},animate:'angle',controls:[['angle','两条直线的夹角 θ（度）',0,90,5]],note:'这里比较的是精确的数学子空间，不是带测量误差的数值秩。θ > 0° 时，无论多小，都有两个独立方向。'},
@@ -7,11 +9,22 @@ export const SCENES = {
   quotient: {title:'把一整条线，视为一个新对象',section:'12.10',prompt:'先拖动代表元的水平位置 x，再改变高度 h。播放归类，看同一条线上的点进入同一个类。',defaults:{x:2,h:1,progress:0,rule:'height'},animate:'progress',controls:[['x','代表元的水平位置 x',-3,3,.1],['h','所属类的高度 h',-2,2,.1],['progress','归类示意进度（%）',0,100,1]],select:['rule','试着给这个类一个读数',[['height','读高度：T(x, h) = h'],['horizontal','读横坐标：S(x, h) = x']]],note:'右侧用高度给“整条水平线”编号。移动的小点表示归类关系；不是把原空间物理压扁，也不是指定某条轴就是商空间。'},
   offset: {title:'一起升高，为什么读数完全没变？',section:'12.15',prompt:'拖动共同偏移 a。三个实际水平都在变，但装置只知道两份差值。',defaults:{a:0},animate:'a',controls:[['a','三个对象的共同偏移 a',-2,2,.1]],note:'图中是同一组观测 (2, −1) 的不同原像。规定 a = 0 只是选一个代表；没有新增绝对水平的测量。'}
 };
+Object.assign(SCENES,BOOK_SCENES);
+const chapter12Stills={
+ sum:[{label:'并集只选一边',state:{a:2,b:1,view:'union'},caption:'两条轴各自包含输入，但(2,1)不在并集中。'},{label:'和空间允许两边共同贡献',state:{a:2,b:1,view:'sum'},caption:'同一个(2,1)属于和空间；改变a、b能生成整个平面。'}],
+ dimension:[{label:'真正重合',state:{angle:0},caption:'交维数1，和维数1。'},{label:'只有5°，仍是两个方向',state:{angle:5},caption:'交维数0，和维数2；精确维数不会随夹角连续改变。'}],
+ decomposition:[{label:'没有交集方向可转移',state:{t:1,mode:'independent'},caption:'总和不变，但第二份离开W，因此不是另一份合法分解。'},{label:'有公共方向可以转移',state:{t:1,mode:'overlap'},caption:'贡献在两份之间移动，仍各属于自己的空间，分解不唯一。'}],
+ affine:[{label:'齐次解集',state:{c:0,t:1},caption:'经过原点，是一个线性子空间。'},{label:'非齐次解集',state:{c:1,t:1},caption:'整体平移，方向不变；两解之差仍在同一方向子空间里。'}],
+ quotient:[{label:'同一类中的一个代表',state:{x:2,h:1,progress:0,rule:'height'},caption:'输入(2,1)属于高度1这整条水平线。'},{label:'换代表，不换类',state:{x:-2,h:1,progress:100,rule:'height'},caption:'输入(−2,1)仍属于同一类，读高度的规则不受代表选择影响。'}],
+ offset:[{label:'一种实际水平',state:{a:0},caption:'(0,2,−1)的两份差值为(2,−1)。'},{label:'整体偏移后的另一种水平',state:{a:2},caption:'(2,4,1)仍给出相同差值；装置没有新增绝对水平信息。'}]
+};
+for(const [id,stills] of Object.entries(chapter12Stills))SCENES[id].stills=stills;
 export const initialState=id=>({...SCENES[id].defaults});
 export const fmt=n=>Math.abs(n)<1e-8?'0':Number(n.toFixed(2)).toString();
 const pair=v=>`(${v.map(fmt).join(', ')})`;
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 export function sceneModel(id,s){
+  if(SCENES[id]?.model)return SCENES[id].model(s);
   if(id==='sum'){
     const v=[s.a,s.b],inUnion=Math.abs(s.a*s.b)<1e-9,inIntersection=Math.abs(s.a)+Math.abs(s.b)<1e-9;
     const inside=s.view==='sum'||(s.view==='union'?inUnion:inIntersection);
@@ -52,6 +65,7 @@ function arrow(a,b,color,dash=false){
 }
 function grid(){let g='';for(let n=-4;n<=4;n++){g+=line([n,-4],[n,4],'var(--line)',.8)+line([-4,n],[4,n],'var(--line)',.8);if(n&&n%2===0)g+=text(X(n),Y(0)+18,n)+text(X(0)+8,Y(n)-5,n);}return g+line([-4.5,0],[4.5,0],C.muted,1)+line([0,-4.2],[0,4.2],C.muted,1)+text(X(0)+8,Y(0)+18,'0')+text(X(4.5)-8,Y(0)-8,'x')+text(X(0)+10,Y(4.2)+10,'y');}
 export function renderScene(id,s){
+  if(SCENES[id]?.draw){const m=sceneModel(id,s);return frame(SCENES[id].draw(s,m),m,SCENES[id].title);}
   const m=sceneModel(id,s);let g=grid();
   if(id==='sum'){
     if(s.view==='sum')g=`<rect x="57" y="22" width="486" height="320" fill="${C.v}" opacity=".065"/>`+g;
@@ -67,7 +81,7 @@ export function renderScene(id,s){
   } else if(id==='decomposition'){
     const overlap=s.mode==='overlap';g+=line([-4.3,0],[4.3,0],C.u,6,'opacity=".3"')+line([-4,overlap?0:-4],[4,overlap?0:4],C.w,3,'stroke-dasharray="6 4"');
     g+=arrow([0,0],m.w,m.valid?C.w:C.bad,true)+arrow([0,0],m.u,C.u)+arrow(m.u,m.v,m.valid?C.w:C.bad)+dot(m.v,C.v,7);
-    g+=text(X(m.v[0])+12,Y(m.v[1])-12,`固定 v = ${pair(m.v)}`,C.v)+text(65,30,m.valid?'合法分解':'w 离开 W',m.valid?C.u:C.bad);
+    g+=text(65,75,`固定 v = ${pair(m.v)}`,C.v)+text(65,30,m.valid?'合法分解':'w 离开 W',m.valid?C.u:C.bad);
   } else if(id==='affine'){
     g+=line([-4,4],[4,-4],C.u,2,'stroke-dasharray="6 5"')+line([-5,s.c+5],[5,s.c-5],C.w,3)+dot(m.p,C.w,6)+dot(m.v,C.v,7)+arrow(m.p,m.v,C.v);
     g+=text(65,30,'蓝虚线：方向空间 x + y = 0',C.u)+text(65,51,`橙实线：解集 x + y = ${fmt(s.c)}`,C.w)+text(X(m.p[0])+10,Y(m.p[1])+25,'p')+text(X(m.v[0])+10,Y(m.v[1])-12,'当前解',C.v);
@@ -96,4 +110,8 @@ export function renderVisual(id){
   const controls=cfg.controls.map(([key,label,min,max,step])=>`<label for="${id}-${key}"><span>${esc(label)} <output for="${id}-${key}" data-value="${key}">${fmt(state[key])}</output></span><input type="range" id="${id}-${key}" data-key="${key}" min="${min}" max="${max}" step="${step}" value="${state[key]}" disabled></label>`).join('');
   const select=cfg.select?`<label class="visual-select" for="${id}-${cfg.select[0]}">${esc(cfg.select[1])}<select id="${id}-${cfg.select[0]}" data-key="${cfg.select[0]}" disabled>${cfg.select[2].map(([v,t])=>`<option value="${v}" ${v===state[cfg.select[0]]?'selected':''}>${esc(t)}</option>`).join('')}</select></label>`:'';
   return `<section class="visual-demo" id="visual-${id}" data-visual="${id}" aria-labelledby="visual-title-${id}"><header><span class="visual-number">图解 · ${cfg.section}</span><h3 id="visual-title-${id}">${cfg.title}</h3><p>${cfg.prompt}</p></header><div class="visual-stage">${frame.svg}</div><div class="visual-readouts">${frame.readouts}</div><div class="visual-controls">${select}${controls}</div><div class="visual-actions"><button type="button" data-play disabled aria-pressed="false">${id==='quotient'?'播放归类':'播放变化'}</button><button type="button" data-reset disabled>恢复初值</button><span class="visual-status" role="status">静态图已显示；交互正在加载。</span></div><p class="visual-conclusion">${frame.conclusion}</p><p class="visual-note">${cfg.note}</p><noscript><p>当前为静态图。启用 JavaScript 后可拖动和播放；下方正文仍完整可读。</p></noscript></section>`;
+}
+export function renderStill(id){
+  const cfg=SCENES[id];if(!cfg?.stills?.length)throw Error('Missing still frames: '+id);
+  return `<section class="concept-plate" id="still-${id}" aria-label="${esc(cfg.title)}的静态对照"><header><span class="visual-number">概念对照 · ${cfg.section}</span><h3>${esc(cfg.title)}</h3></header><div class="concept-frames">${cfg.stills.map((item,i)=>{const state={...initialState(id),...item.state},f=renderScene(id,state);return `<figure><figcaption><strong>${esc(item.label)}</strong></figcaption><div class="visual-stage">${f.svg.replaceAll('clip-'+id,'still-clip-'+id+'-'+i)}</div><p>${esc(item.caption)}</p></figure>`;}).join('')}</div><p class="visual-note">${esc(cfg.note)}</p></section>`;
 }
