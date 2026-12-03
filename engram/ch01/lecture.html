@@ -1,0 +1,448 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light dark"><title>第01章 动机与训练 · Engram</title><meta name="description" content="Engram中文教材：从必要基础到条件记忆、数学机制与实验分析。"><link rel="canonical" href="https://tavis-jiang.github.io/engram/ch01/lecture.html"><link rel="stylesheet" href="/engram/katex.min.css"><link rel="stylesheet" href="/linear-algebra/styles.css"><link rel="stylesheet" href="/engram/styles.css"><script src="/engram/preferences.js"></script><script defer src="/engram/app.js"></script><script defer src="/engram/katex.min.js"></script><script defer src="/engram/auto-render.min.js"></script><script defer src="/engram/enhance.js"></script></head>
+<body class="reader-page" data-page="ch01/lecture.html" data-chapter="1" data-kind="lecture"><a class="skip" href="#main">跳至正文</a><header class="topbar"><a class="brand" href="/engram/"><span class="brand-mark">E</span><span>Engram<small>TAVIS · STUDY</small></span></a><div class="header-tools"><button class="search-open" aria-label="搜索Engram课程">搜索<span>本课程</span></button><button id="font-size" class="icon-btn" aria-label="调整字号">Aa</button><button id="theme-toggle" class="icon-btn" aria-label="切换深色模式">◐</button><button id="menu-toggle" class="icon-btn mobile-only" aria-label="展开章节目录" aria-controls="sidebar" aria-expanded="false">☰</button></div></header><button class="sidebar-shade" aria-label="关闭章节目录" tabindex="-1"></button><aside id="sidebar" class="sidebar" aria-label="Engram章节目录"><a class="sidebar-home" href="/engram/">Engram 课程首页</a><nav class="side-categories"><a href="/learning/">返回全部课程</a><a href="/engram/lab.html">代码与实验</a><a href="/engram/sources.html">来源与版本</a></nav><nav><a class="chapter-link current" href="/engram/ch01/lecture.html"><span class="chapter-num">01</span><span>动机与训练</span></a><a class="chapter-link " href="/engram/ch02/lecture.html"><span class="chapter-num">02</span><span>寻址与记忆</span></a><a class="chapter-link " href="/engram/ch03/lecture.html"><span class="chapter-num">03</span><span>上下文与融合</span></a><a class="chapter-link " href="/engram/ch04/lecture.html"><span class="chapter-num">04</span><span>代码与梯度</span></a><a class="chapter-link " href="/engram/ch05/lecture.html"><span class="chapter-num">05</span><span>系统成本</span></a><a class="chapter-link " href="/engram/ch06/lecture.html"><span class="chapter-num">06</span><span>实验与研究</span></a></nav></aside>
+<main id="main" class="reader-main"><div class="reading-meta"><a href="/learning/">Study</a> / <a href="/engram/">Engram</a></div><header class="chapter-header"><h1>第01章 动机与训练</h1></header><nav class="reading-tabs" aria-label="本章内容"><a href="/engram/ch01/lecture.html" aria-current=page>正文</a><a href="/engram/ch01/exercises.html" >练习</a><a href="/engram/ch01/answers.html" >解析</a></nav><details class="mobile-toc"><summary>本页目录</summary><nav><a class="depth-2" href="#section-1">专题1 先认识整条信息路径</a><a class="depth-2" href="#section-2">专题2 数字怎样表示文本</a><a class="depth-3" href="#section-2.1">2.1 字符和 token 的区别</a><a class="depth-3" href="#section-2.2">2.2 词表和特殊 token</a><a class="depth-3" href="#section-2.3">2.3 输入和标签</a><a class="depth-2" href="#section-3">专题3 向量矩阵和张量</a><a class="depth-3" href="#section-3.1">3.1 标量和向量</a><a class="depth-3" href="#section-3.2">3.2 点积</a><a class="depth-3" href="#section-3.3">3.3 矩阵乘法就是成组的加权求和</a><a class="depth-3" href="#section-3.4">3.4 拼接与相加不同</a><a class="depth-3" href="#section-3.5">3.5 张量和形状</a><a class="depth-2" href="#section-4">专题4 参数与隐藏状态</a><a class="depth-3" href="#section-4.1">4.1 一个函数把二者分开</a><a class="depth-3" href="#section-4.2">4.2 模型有很多层</a><a class="depth-3" href="#section-4.3">4.3 与 Engram 的关系</a><a class="depth-2" href="#section-5">专题5 从预测分数到概率</a><a class="depth-3" href="#section-5.1">5.1 概率</a><a class="depth-3" href="#section-5.2">5.2 指数与 softmax</a><a class="depth-3" href="#section-5.3">5.3 概率不是事实置信度的保证</a><a class="depth-2" href="#section-6">专题6 损失与训练目标</a><a class="depth-3" href="#section-6.1">6.1 交叉熵</a><a class="depth-3" href="#section-6.2">6.2 多位置的平均和掩码</a><a class="depth-3" href="#section-6.3">6.3 困惑度</a><a class="depth-3" href="#section-6.4">6.4 训练集验证集测试集</a><a class="depth-2" href="#topic-ac9425b3c7">深化单元1A：为什么训练目标是交叉熵，而不是随便一个分数</a><a class="depth-3" href="#section-1a.1">1A.1 条件概率把“看过什么”写进数学</a><a class="depth-3" href="#section-1a.2">1A.2 从“让观测数据更可能”推到训练损失</a><a class="depth-3" href="#section-1a.3">1A.3 真实后续有多种时，模型应该学什么</a><a class="depth-3" href="#section-1a.4">1A.4 在优化前补齐“平均、波动、尺度”</a><a class="depth-3" href="#section-1a.5">1A.5 困惑度、泛化和“看似更低”的反例</a><a class="depth-2" href="#section-7">专题7 导数梯度和反向传播</a><a class="depth-3" href="#section-7.1">7.1 导数回答微小改变的影响</a><a class="depth-3" href="#section-7.2">7.2 梯度</a><a class="depth-3" href="#section-7.3">7.3 链式法则</a><a class="depth-3" href="#section-7.4">7.4 反向传播与自动微分</a><a class="depth-3" href="#section-7.5">7.5 相同损失不意味着相同梯度</a><a class="depth-3" href="#section-7.6">7.6 为什么交叉熵的输出梯度是概率减标签</a><a class="depth-2" href="#section-8">专题8 优化器和完整训练步</a><a class="depth-3" href="#section-8.1">8.1 梯度下降与学习率</a><a class="depth-3" href="#section-8.2">8.2 batch 与训练 step</a><a class="depth-3" href="#section-8.3">8.3 Adam 的必要直觉</a><a class="depth-3" href="#section-8.4">8.4 学习率日程与梯度裁剪</a><a class="depth-2" href="#topic-d4e383a621">深化单元1B：梯度为什么是方向，优化器为什么不只是学习率</a><a class="depth-3" href="#section-1b.1">1B.1 最速下降是局部结论</a><a class="depth-3" href="#section-1b.2">1B.2 为什么只抽一个batch也能更新</a><a class="depth-3" href="#section-1b.3">1B.3 动量与Adam的状态究竟记住什么</a><a class="depth-3" href="#section-1b.4">1B.4 正则化、裁剪、调度是三件不同的事</a><a class="depth-2" href="#section-9">专题9 语言模型主干在做什么</a><a class="depth-3" href="#section-9.1">9.1 输入 embedding</a><a class="depth-3" href="#section-9.2">9.2 位置与因果性</a><a class="depth-3" href="#section-9.3">9.3 注意力</a><a class="depth-3" href="#section-9.4">9.4 前馈网络与非线性</a><a class="depth-3" href="#section-9.5">9.5 残差连接</a><a class="depth-3" href="#section-9.6">9.6 当前 Qwen 主干不全是标准注意力</a><a class="depth-3" href="#section-9.7">9.7 用一个小状态理解 delta 更新</a><a class="depth-3" href="#section-9.8">9.8 多头注意力和输出层</a><a class="depth-2" href="#topic-4b9fdac0ac">深化单元1C：Transformer接口不能只剩一条attention公式</a><a class="depth-3" href="#section-1c.1">1C.1 从“按需求取信息”构造注意力</a><a class="depth-3" href="#section-1c.2">1C.2 一个能手算的非平凡例子</a><a class="depth-3" href="#section-1c.3">1C.3 位置、多头和Engram头各在改变什么</a><a class="depth-3" href="#section-1c.4">1C.4 为什么还有FFN、归一化与残差</a><a class="depth-2" href="#section-10">专题10 Engram 为什么值得研究</a><a class="depth-3" href="#section-10.1">10.1 容量和每次计算是两回事</a><a class="depth-3" href="#section-10.2">10.2 研究假设</a><a class="depth-3" href="#section-10.3">10.3 与其他记忆概念区分</a><a class="depth-2" href="#topic-c02c2087c9">本章连接与反例</a><a class="depth-2" href="#topic-8818541928">本章自检与下一步</a></nav></details><article class="prose">
+<p>损失、梯度与记忆更新需要连成一条因果链。本章从文本变成数字讲到参数更新，目的是让后面的Engram不再像突然出现的黑盒。</p>
+<p>先读专题1–4：把token ID、向量、参数、状态分开；再读专题5–8：从概率走到训练；专题9–10解释主干和研究动机。主干的GDN细节属于扩展，不会这条递推也可以先理解Engram的接口。</p>
+<p>本章通过时，你应能给一个二分类例子，算概率、损失和参数更新，说明为什么“表变大”不等于“每个token读全部表”。</p>
+<p>本书的专题编号与原论文节号不同。基础教学、实现示例与论文结论分别标明。</p>
+<p>本章分三段独立学习：专题1–6→深化1A（概率与目标）；专题7–8→深化1B（微分与优化）；专题9→深化1C（注意力与非线性）→专题10。不要把这些先修压成一节术语课。17–22号任务检验深化内容，01–16号检验基础连接；新引入符号先在正文定义，再用于推导。</p>
+<span id="1"></span><h2 id="section-1">专题1 先认识整条信息路径<a class="anchor-link" href="#section-1" aria-label="本节固定链接">#</a></h2>
+<p>假设你看到：“他来到北京，准备参加……”。模型的任务是根据已经出现的内容，给可能的下一个 token 分配概率。“面试”“会议”“考试”都可能有不同概率。</p>
+<p>一个语言模型不是把句子交给某个会阅读的独立小人。它实际执行的是大量数值运算。训练改变这些运算使用的数值，让正确后续通常得到更高概率。</p>
+<p>普通主干的信息路径可以写成：</p>
+<pre><code class="language-text">文本 → tokenizer → token ID → 输入向量 → 多层计算 → 输出分数 → 概率
+</code></pre>
+<p>加入 Engram 后，旁边多一条路径：</p>
+<pre><code class="language-text">token ID → 归一化后的 ID → 局部 n-gram → 哈希地址 → 记忆向量
+                                                          │
+输入向量 → 前面的模型层 → 隐藏状态 ──→ 门控与融合 ←───────────┘
+                                      │
+                               后面的模型层 → 预测
+</code></pre>
+<p>训练时，还有一条反方向的依赖：</p>
+<pre><code class="language-text">预测 + 正确答案 → 损失 → 反向传播 → 梯度 → 优化器 → 更新参数
+</code></pre>
+<p>这里的“反方向”指计算导数的顺序，不是把生成的句子倒着读。记忆表、投影矩阵和主干权重都可能获得训练信号；整数 token ID 和固定哈希规则并不通过普通梯度学习。</p>
+<p>后面每一章都在解释这几条箭头。你暂时不需要理解图中所有词。</p>
+<span id="2"></span><h2 id="section-2">专题2 数字怎样表示文本<a class="anchor-link" href="#section-2" aria-label="本节固定链接">#</a></h2>
+<span id="21-token"></span><h3 id="section-2.1">2.1 字符和 token 的区别<a class="anchor-link" href="#section-2.1" aria-label="本节固定链接">#</a></h3>
+<p><strong>字符（character）</strong>是文本中的书写单位，例如“北”、字母 <code>a</code> 或标点。<strong>token</strong> 是 tokenizer 为模型划分的处理单位，可以是完整词、词的一部分、单个字、字节片段或特殊标记。</p>
+<p>所以，“一个 token 就是一个英文单词”不成立；“一个中文汉字必定一个 token”也不成立。本文用“我 / 来到 / 北京”只是便于解释的教学分词。</p>
+<p><strong>分词器（tokenizer）</strong>包含把文本转为 token 序列、再映射为整数 ID 的规则。例如玩具词表：</p>
+<table>
+<thead>
+<tr>
+<th>token</th>
+<th style="text-align: right;">ID</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>我</td>
+<td style="text-align: right;">5</td>
+</tr>
+<tr>
+<td>来到</td>
+<td style="text-align: right;">11</td>
+</tr>
+<tr>
+<td>北京</td>
+<td style="text-align: right;">23</td>
+</tr>
+<tr>
+<td>旅游</td>
+<td style="text-align: right;">41</td>
+</tr>
+</tbody>
+</table>
+<p>“我来到北京”就可能变为 <code>[5, 11, 23]</code>。这里 ID 只用来编号。<code>23 &gt; 11</code> 不表示“北京”比“来到”更重要，也不表示两者的语义距离是 12。</p>
+<span id="22-token"></span><h3 id="section-2.2">2.2 词表和特殊 token<a class="anchor-link" href="#section-2.2" aria-label="本节固定链接">#</a></h3>
+<p><strong>词表（vocabulary）</strong>是可用 token 的集合，大小记为 <code>V</code>。词表有 10 万项，就有大约 10 万种输出候选，不是说模型只知道 10 万个事实。</p>
+<p><strong>特殊 token（special token）</strong>用于标记边界或控制结构，例如序列结束、填充等。<strong>填充（padding）</strong>用于补齐长度，或在构造起始位置的 n-gram 时表示不存在的过去内容。具体 ID 由配置决定，不能想当然地认定某个数字永远代表填充。</p>
+<span id="23"></span><h3 id="section-2.3">2.3 输入和标签<a class="anchor-link" href="#section-2.3" aria-label="本节固定链接">#</a></h3>
+<p>对序列 <code>[我, 来到, 北京, 旅游]</code>，可以构造：</p>
+<pre><code class="language-text">输入： [我,   来到, 北京]
+标签： [来到, 北京, 旅游]
+</code></pre>
+<p><strong>标签（label/target）</strong>就是这次学习要预测的正确答案。位置 3 读到“北京”时，目标是预测“旅游”，不是让模型预测已经输入的“北京”。</p>
+<p>这叫<strong>下一 token 预测（next-token prediction）</strong>。整篇文本可以自动提供很多这样的训练位置，不必为每个位置人工写答案。</p>
+<span id="3"></span><h2 id="section-3">专题3 向量矩阵和张量<a class="anchor-link" href="#section-3" aria-label="本节固定链接">#</a></h2>
+<span id="31"></span><h3 id="section-3.1">3.1 标量和向量<a class="anchor-link" href="#section-3.1" aria-label="本节固定链接">#</a></h3>
+<p><strong>标量（scalar）</strong>是单个数，例如 <code>0.5</code>。<strong>向量（vector）</strong>是按顺序排列的一组数，例如 <code>[2, -4, 1]</code>，长度为 3，称为 3 维向量。负数并不表示“坏知识”，只是数值坐标。</p>
+<p>向量能承载信息，是因为后面的计算会利用其中的数值关系。通常不能直接把第一个坐标翻译成“城市”、第二个坐标翻译成“人物”。表示的意义分散在多个数值及其与其他参数的关系中。</p>
+<p><strong>逐元素相加</strong>要求长度相同：<code>[1, 2] + [3, 4] = [4, 6]</code>。</p>
+<p><strong>标量乘向量</strong>表示每个数都乘同一个系数：<code>0.5 × [2, -4] = [1, -2]</code>。这是门控最直接的计算基础。</p>
+<p><strong>逐元素相乘</strong>是对应坐标相乘：<code>[1, 2] ⊙ [3, 4] = [3, 8]</code>。符号 <code>⊙</code> 用来与矩阵乘法区分。</p>
+<span id="32"></span><h3 id="section-3.2">3.2 点积<a class="anchor-link" href="#section-3.2" aria-label="本节固定链接">#</a></h3>
+<p><strong>点积（dot product）</strong>是对应位置相乘后再求和：</p>
+<pre><code class="language-text">[1, 2] · [3, 4] = 1×3 + 2×4 = 11
+</code></pre>
+<p>结果是一个标量。它可以参与衡量两个向量在学得的表示空间中是否匹配，但不是天然可靠的“语义真相分数”。向量的长度也会影响点积，因此归一化很重要。</p>
+<p>转置符号 <code>qᵀk</code> 在列向量约定下表示点积。上标 <code>ᵀ</code> 表示把列变成行，并不是乘以变量 T。后面张量形状中的 <code>T</code> 才表示序列长度，二者看上下文区分。</p>
+<span id="33"></span><h3 id="section-3.3">3.3 矩阵乘法就是成组的加权求和<a class="anchor-link" href="#section-3.3" aria-label="本节固定链接">#</a></h3>
+<p><strong>矩阵（matrix）</strong>是按行列排列的数表。例如：</p>
+<pre><code class="language-text">W = [[1,  0, 2],
+     [0, -1, 1]]
+e = [1, 2, 3]
+</code></pre>
+<p><code>W</code> 有 2 行、3 列，<code>e</code> 有 3 个数。矩阵乘向量得到 2 个数：</p>
+<pre><code class="language-text">W e = [1×1 + 0×2 + 2×3,
+       0×1 - 1×2 + 1×3] = [7, 1]
+</code></pre>
+<p>每行规定一个新的加权组合。所以一个 <code>H × D</code> 的矩阵可以把 D 维向量转换成 H 维向量。这叫<strong>线性变换（linear transformation）</strong>，模型中也常叫<strong>投影（projection）</strong>。这里投影是宽泛工程用语，不要求是几何课里垂直投影到一条直线。</p>
+<p><strong>偏置（bias）</strong>是加权求和后额外加的一组数，形式为 <code>We + b</code>。当前 Engram 的 key/value 两个投影使用 <code>bias=False</code>，因此这两处没有 <code>b</code>。</p>
+<p>表和数组在本文的代码例子中按 <strong>0 起始索引（zero-based indexing）</strong>编号：第一个位置的索引是 0，第二个是 1。因此索引 3 对应从开头数的第四项。“第 3 行”若伴随代码行号，指索引 3；手算时要先确认编号约定。</p>
+<span id="34"></span><h3 id="section-3.4">3.4 拼接与相加不同<a class="anchor-link" href="#section-3.4" aria-label="本节固定链接">#</a></h3>
+<p><strong>拼接（concatenation）</strong>保留各向量，首尾连接：<code>[1,2] || [3,4] = [1,2,3,4]</code>。长度由 2 变成 4。</p>
+<p>相加则是 <code>[1,2] + [3,4] = [4,6]</code>，长度仍为 2。Engram 的多个头读取后在适配实现示例中采用拼接，不能随意改成相加还说形状没变。</p>
+<span id="35"></span><h3 id="section-3.5">3.5 张量和形状<a class="anchor-link" href="#section-3.5" aria-label="本节固定链接">#</a></h3>
+<p><strong>张量（tensor）</strong>在这里可以理解为具有多个轴的数值数组。标量是零维，向量是一维，矩阵是二维。训练经常使用三维、四维张量。</p>
+<p>用三个符号表示一批文本的内部表示：</p>
+<ul>
+<li><code>B</code>：batch size，一次共同处理的序列数。</li>
+<li><code>T</code>：sequence length，每条序列的 token 位置数。</li>
+<li><code>H</code>：hidden size，每个位置的向量长度。</li>
+</ul>
+<p><code>[B,T,H] = [2,4,3]</code> 表示 2 条序列，每条 4 个位置，每个位置有 3 个数，共 <code>2×4×3=24</code> 个数。形状描述组织方式，不表示其中的具体值。</p>
+<p><code>transpose(0,1)</code> 交换前两个轴，<code>[T,B,H]</code> 变为 <code>[B,T,H]</code>。它没有学习新知识，只改变我们按哪种顺序组织和访问数据。</p>
+<p><code>reshape</code> 在元素数不变时重新组织维度；<code>flatten</code> 合并一些维度。只要操作顺序正确，把 <code>[B,T,16,64]</code> 最后两维合并，就得到 <code>[B,T,1024]</code>。</p>
+<p><strong>特征（feature）</strong>在这里指内部表示的一项或一组数值特性；<strong>通道（channel）</strong>通常指特征轴上的某一个坐标。例如 H=1024 时有 1024 个通道，它们不是 1024 条文本，也不一定各自对应一个人类可命名概念。</p>
+<span id="4"></span><h2 id="section-4">专题4 参数与隐藏状态<a class="anchor-link" href="#section-4" aria-label="本节固定链接">#</a></h2>
+<span id="41"></span><h3 id="section-4.1">4.1 一个函数把二者分开<a class="anchor-link" href="#section-4.1" aria-label="本节固定链接">#</a></h3>
+<p>写作 <code>h = fθ(x)</code>：</p>
+<ul>
+<li><code>x</code> 是当前输入。</li>
+<li><code>θ</code>，读作 theta，统称模型参数。</li>
+<li><code>f</code> 表示模型的计算规则。</li>
+<li><code>h</code> 是计算出的隐藏状态。</li>
+</ul>
+<p>假设玩具规则为 <code>h = θx</code>，<code>θ=2</code>。输入 <code>x=3</code> 时 <code>h=6</code>；输入 <code>x=5</code> 时 <code>h=10</code>。参数都没变，但计算结果变了。</p>
+<p>所以：<strong>模型参数固定，不意味着隐藏状态固定。</strong> 参数像一套固定计算规则中的系数，隐藏状态像这次输入经过规则后产生的中间结果。这个类比不意味着模型真的在用人工公式理解语言。</p>
+<span id="42"></span><h3 id="section-4.2">4.2 模型有很多层<a class="anchor-link" href="#section-4.2" aria-label="本节固定链接">#</a></h3>
+<p>一层的输出成为下一层的输入：<code>h¹ = f₁(h⁰)</code>，<code>h² = f₂(h¹)</code>。上标表示层编号，不是乘方。每层可以有各自的参数。</p>
+<p>“隐藏”表示它不是我们直接要求模型输出的最终答案，并不表示它是不可检查的秘密。可以在代码中读取这些张量，但读取到数值不等于立刻能解释所有坐标。</p>
+<span id="43-engram"></span><h3 id="section-4.3">4.3 与 Engram 的关系<a class="anchor-link" href="#section-4.3" aria-label="本节固定链接">#</a></h3>
+<p>两段话末尾都有相同 token 组合，在同一参数快照、相同寻址常量下会读到相同的记忆行。但前文不同，主干算出的隐藏状态可以不同，因此门控也可以不同。</p>
+<p>这里“相同记忆”须限定：同一套归一化映射、同一 n-gram 阶数、同一哈希槽和相同表内容。若训练更新过表，或换过模型/层/映射，就不能只凭文字相同推断数值相同。</p>
+<p>前文不同也不保证隐藏状态一定不同；计算可能压缩掉差异。准确用词是“可以不同”。</p>
+<span id="5"></span><h2 id="section-5">专题5 从预测分数到概率<a class="anchor-link" href="#section-5" aria-label="本节固定链接">#</a></h2>
+<span id="51"></span><h3 id="section-5.1">5.1 概率<a class="anchor-link" href="#section-5.1" aria-label="本节固定链接">#</a></h3>
+<p>概率是 0 到 1 之间的数。对一组互斥且覆盖全部情况的候选，概率总和为 1。预测下一个 token 时，我们对词表所有候选分配概率。</p>
+<p>模型通常先输出不受 0 到 1 限制的<strong>分数（logits）</strong>，再转成概率。logit 可以是负数；负分数不是负概率。</p>
+<span id="52-softmax"></span><h3 id="section-5.2">5.2 指数与 softmax<a class="anchor-link" href="#section-5.2" aria-label="本节固定链接">#</a></h3>
+<p>指数函数 <code>exp(a)=eᵃ</code> 把任意有限实数转成正数，<code>e≈2.718</code>。不用先背它的全部性质，只需知道数值越大，指数也越大。</p>
+<p><strong>softmax</strong> 把各候选分数的指数除以指数总和：</p>
+<pre><code class="language-text">pᵢ = exp(zᵢ) / Σⱼ exp(zⱼ)
+</code></pre>
+<p>下标 <code>i</code> 表示某个候选，<code>Σ</code> 读作求和。玩具分数 <code>[0, ln 2, ln 3]</code> 的指数是 <code>[1,2,3]</code>，总和 6，概率为 <code>[1/6,2/6,3/6]</code>。</p>
+<p><code>ln</code> 是自然对数，它与指数互为反运算：<code>exp(ln 2)=2</code>。数值实现通常先把所有分数减去最大值，概率不变，却能避免指数过大导致数值溢出。</p>
+<span id="53"></span><h3 id="section-5.3">5.3 概率不是事实置信度的保证<a class="anchor-link" href="#section-5.3" aria-label="本节固定链接">#</a></h3>
+<p>模型给某个 token 高概率，表示在其学到的分布和当前上下文中更偏向这个后续，不保证整句话真实。流畅地续写和可靠地回答事实问题需要联系起来评估，但不是同一个指标。</p>
+<span id="6"></span><h2 id="section-6">专题6 损失与训练目标<a class="anchor-link" href="#section-6" aria-label="本节固定链接">#</a></h2>
+<span id="61"></span><h3 id="section-6.1">6.1 交叉熵<a class="anchor-link" href="#section-6.1" aria-label="本节固定链接">#</a></h3>
+<p><strong>损失函数（loss function）</strong>为预测与目标的不匹配程度提供数值。它自己不会学习，也不是统计模型“丢了多少知识”。</p>
+<p>正确标签为 <code>y</code>，模型给它的概率为 <code>p_y</code>，普通单位置交叉熵为：</p>
+<pre><code class="language-text">L = -ln(p_y)
+</code></pre>
+<p>假设正确 token 为“猫”：</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: right;">给“猫”的概率</th>
+<th style="text-align: right;">损失约为</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: right;">0.1</td>
+<td style="text-align: right;">2.303</td>
+</tr>
+<tr>
+<td style="text-align: right;">0.5</td>
+<td style="text-align: right;">0.693</td>
+</tr>
+<tr>
+<td style="text-align: right;">0.8</td>
+<td style="text-align: right;">0.223</td>
+</tr>
+</tbody>
+</table>
+<p>正确答案概率越高，损失越低。对数能让接近 0 的正确答案概率受到很大惩罚：模型极有把握地排除正确答案，代价很高。</p>
+<p><strong>负对数似然（negative log-likelihood，NLL）</strong>在这里与单一正确 token 标签的交叉熵对应。<strong>似然（likelihood）</strong>是从固定观测数据出发，比较不同参数给这些观测分配多大概率的说法。</p>
+<span id="62"></span><h3 id="section-6.2">6.2 多位置的平均和掩码<a class="anchor-link" href="#section-6.2" aria-label="本节固定链接">#</a></h3>
+<p>对多个有效 token，通常先累计损失，再除以有效 token 数。<strong>掩码（mask）</strong>表示哪些位置应该参与评分，例如不对填充位置计分，或者只评价指定回答部分。</p>
+<p>两个实验如果一个只算回答、另一个还算容易的提示词，平均损失就不直接可比。要核对 tokenizer、评分位置、数据和平均方式。</p>
+<span id="63"></span><h3 id="section-6.3">6.3 困惑度<a class="anchor-link" href="#section-6.3" aria-label="本节固定链接">#</a></h3>
+<p><strong>困惑度（perplexity，PPL）</strong>常定义为 <code>exp(平均 NLL)</code>。例如平均 NLL 为 <code>ln 4</code>，PPL 为 4。它可粗略理解为预测不确定性的一个指数刻度，不是每次实际恰好有四个等概率答案。</p>
+<p>同一 tokenizer、数据和掩码下，NLL 越低 PPL 也越低。换 tokenizer 会改变基本计数单位，因此两个 tokenizer 的 token 级 PPL 不能不加处理地横比。</p>
+<span id="64"></span><h3 id="section-6.4">6.4 训练集验证集测试集<a class="anchor-link" href="#section-6.4" aria-label="本节固定链接">#</a></h3>
+<p>训练集提供梯度更新；验证集帮助选择学习率、检查点和方案；测试集评价最终方案。不断看测试集再改方案，会让它间接参与开发。</p>
+<p><strong>过拟合（overfitting）</strong>是对训练样本或其偶然细节适应过强，导致新数据表现不相应改善。<strong>泛化（generalization）</strong>是模型在未用于训练的相关数据上仍能有效工作的能力。</p>
+<p><strong>分布（distribution）</strong>描述哪些样本出现以及出现频率。测试集和真实应用分布不同，即<strong>分布偏移（distribution shift）</strong>，可能让离线高分不能转换为实际效果。</p>
+<span id="1a"></span><h2 id="topic-ac9425b3c7">深化单元1A：为什么训练目标是交叉熵，而不是随便一个分数<a class="anchor-link" href="#topic-ac9425b3c7" aria-label="本节固定链接">#</a></h2>
+<p>本单元接在专题6之后。先会概率、乘法、对数，再读推导；尚不会求导也能读完。对应练习 E1-17、E1-18。以下数字都是教学构造，不是实验结果。</p>
+<span id="1a1"></span><h3 id="section-1a.1">1A.1 条件概率把“看过什么”写进数学<a class="anchor-link" href="#section-1a.1" aria-label="本节固定链接">#</a></h3>
+<p>事件可以是“下一个token是北京”。P(A|B)读作“在B已发生的条件下A的概率”，当P(B)&gt;0时定义为P(A且B)/P(B)。因此P(A且B)=P(B)P(A|B)。</p>
+<p>把这个等式反复用于一条序列，得到概率的链式分解：</p>
+<pre><code>P(x₁,x₂,x₃)=P(x₁)P(x₂|x₁)P(x₃|x₁,x₂)
+P(x₁,…,x_T)=∏_{t=1}^T P(x_t|x₁,…,x_{t−1})
+</code></pre>
+<p>∏表示连乘。这里没有假设token互相独立，恰恰把依赖保留在条件里。模型用pθ近似这些条件概率；θ是待学习的数值。起始条件可以包含BOS等特殊token，计分约定应固定。</p>
+<p>例如模型给已观测三步的条件概率分别为0.5、0.2、0.8，则整条序列概率为0.08。这不是把三步的概率相加。长序列连乘容易变成极小数，所以计算对数：ln0.08=ln0.5+ln0.2+ln0.8。</p>
+<span id="1a2"></span><h3 id="section-1a.2">1A.2 从“让观测数据更可能”推到训练损失<a class="anchor-link" href="#section-1a.2" aria-label="本节固定链接">#</a></h3>
+<p>数据已经给定，把参数当变量。最大似然估计（maximum likelihood estimation，MLE）选择让观测数据概率大的参数。对独立抽样的训练序列，数据似然是各序列概率之积；单条序列内部仍使用条件概率，不要求token独立。</p>
+<p>对数严格递增，最大化似然等价于最大化对数似然；乘上负号后最大化变成最小化。因此：</p>
+<pre><code>最大化 ∏_样本 ∏_位置 pθ(真实token | 可见前缀)
+等价于最小化 Σ_样本 Σ_位置 −ln pθ(真实token | 可见前缀)
+</code></pre>
+<p>这解释了负号、对数和求和分别从哪里来。固定训练数据时再除以固定有效token数，不改变最优参数的位置，但改变梯度尺度，不能在不同batch随意漏掉。</p>
+<p>令m_bt∈{0,1}表示第b条文本第t个位置是否计分，M=Σ_bt m_bt，则：</p>
+<pre><code>L=Σ_bt m_bt[−ln pθ(y_bt|前缀_bt)] / M，要求M&gt;0
+</code></pre>
+<p>m只控制计分，不自动控制注意力可见性，也不自动重置Engram的历史。数据打包需分别处理三件事：标签mask、attention边界、n-gram/卷积边界。M=0的批次不能直接除零，应按训练实现跳过或特殊处理。</p>
+<p>若先分别算每条文本均值再平均，得到“每条文本等权”的另一个目标；长文本不再因有效token更多而贡献更大。这不是纯粹代码风格差异。</p>
+<span id="1a3"></span><h3 id="section-1a.3">1A.3 真实后续有多种时，模型应该学什么<a class="anchor-link" href="#section-1a.3" aria-label="本节固定链接">#</a></h3>
+<p>固定一个可见前缀，设真实下一token分布为q=(0.75,0.25)。这里q是环境中的频率规律，p是模型输出，不能混用。模型每次看到的标签可能只有一个，但长期平均损失是：</p>
+<pre><code>CE(q,p)=−Σ_i q_i ln p_i
+</code></pre>
+<p>Σ_i q_i f(i)叫期望E_q[f]：按出现频率加权的平均，不是把每个类别等权平均。若p=(0.75,0.25)，CE≈0.5623；若p=(0.5,0.5)，CE≈0.6931。强迫p=(1,0)会让真实会出现的第二类得到零概率，理论CE为无穷。</p>
+<p>定义熵H(q)=−Σq_i ln q_i，用来度量真实分布本身的平均不确定性；定义KL散度D_KL(q||p)=Σq_i ln(q_i/p_i)，用来度量分布不匹配。直接拆开对数即可得：</p>
+<pre><code>CE(q,p)=H(q)+D_KL(q||p)
+</code></pre>
+<p>为什么KL非负？对u&gt;0有ln u≤u−1：函数u−1−ln u在u=1取得最小值0。对q_i&gt;0的项令u=p_i/q_i：</p>
+<pre><code>−Σ q_i ln(p_i/q_i) ≥ Σ(q_i−p_i) ≥ 0
+</code></pre>
+<p>最后求和仅在q的正支持集上，因此其q和为1、p和不超过1。若所有正概率都被正确匹配，则KL=0；若p_i=0而q_i&gt;0，KL为无穷。约定q_i=0的项贡献0。</p>
+<p>结论有条件：在这个固定真实分布上，允许任意概率分布时，p=q最小化期望CE。实际有限数据、有限模型、优化不充分时不保证达到它。熵是不可由“背训练集”消除的真实条件不确定性；提供更多有效上下文可能改变q并降低条件熵，但并非每条具体前缀都必然降低。</p>
+<p>用one-hot标签q_y=1、其余为0，CE立刻退化为−ln p_y。于是单样本交叉熵与分布层面的定义接通了。KL不是距离：通常不对称，也不满足三角不等式。</p>
+<span id="1a4"></span><h3 id="section-1a.4">1A.4 在优化前补齐“平均、波动、尺度”<a class="anchor-link" href="#section-1a.4" aria-label="本节固定链接">#</a></h3>
+<p>随机变量X是数值随抽样结果变化的量，例如随机抽到一个训练样本时的loss。若X取值x_i的概率为p_i，均值μ=E[X]=Σp_i x_i；二阶矩E[X²]=Σp_i x_i²；方差Var(X)=E[(X−μ)²]=E[X²]−μ²，标准差是方差的非负平方根。</p>
+<p>例如X等概率取0和2，均值1，二阶矩2，方差1，标准差1。X始终为1时均值仍1，方差却0：均值相同不等于波动相同。均值/标准差与X同单位，方差的单位要平方。</p>
+<p>两个随机量的协方差Cov(X,Y)=E[(X−E[X])(Y−E[Y])]衡量共同变化；Var(X+Y)=Var(X)+Var(Y)+2Cov(X,Y)。独立时协方差为0，所以独立样本均值的方差会随样本数缩小；有相关性时不能直接套这个缩小倍数。协方差0也不反过来保证独立。</p>
+<p>后面Adam记录的梯度平方均值对应二阶矩，不是减过均值平方的方差。第6章将进一步区分“样本标准差”和“均值的标准误”。</p>
+<span id="1a5"></span><h3 id="section-1a.5">1A.5 困惑度、泛化和“看似更低”的反例<a class="anchor-link" href="#section-1a.5" aria-label="本节固定链接">#</a></h3>
+<p>PPL=exp(L)还可写成有效位置正确概率的几何平均数的倒数：</p>
+<pre><code>exp(−(1/M)Σln p_y)=(∏p_y)^(−1/M)
+</code></pre>
+<p>所有位置都给正确token概率1/4时PPL=4；概率不均匀时它不是“剩下恰好四个候选”。对数底若改成2，需用2^L而不是exp(L)。</p>
+<p>经验风险是有限训练集平均损失；总体风险是目标分布上的期望损失。有限样本不能穷尽总体。一个大表可能记住训练位置的特殊关联而在新文档失效，训练风险下降不等于总体风险下降。验证集帮助选择容量、衰减、训练停止点；测试集是最终独立评估，不是训练期间反复挑选的工具。</p>
+<p>具体反例：训练数据只谈“苹果公司”，部署数据多谈水果。“Apple/apple”合并的记忆可能在训练中有效，却不能证明对部署分布有益。也不能反过来说测试CE无意义：在相同分布、tokenizer和mask下，它仍是预测质量的重要证据，只不是全部能力的证据。</p>
+<p>标准教材核对入口：<a href="https://www.deeplearningbook.org/contents/prob.html">《Deep Learning》第3章</a>将概率、期望与信息论分开讲授；本单元补上本课实际用到的连接，数值与推导为本教材自编。关于语言模型的序列分解与PPL，可对照<a href="https://d2l.ai/chapter_recurrent-neural-networks/language-model.html">D2L语言模型章节</a>。</p>
+<span id="7"></span><h2 id="section-7">专题7 导数梯度和反向传播<a class="anchor-link" href="#section-7" aria-label="本节固定链接">#</a></h2>
+<span id="71"></span><h3 id="section-7.1">7.1 导数回答微小改变的影响<a class="anchor-link" href="#section-7.1" aria-label="本节固定链接">#</a></h3>
+<p>假设损失只依赖一个参数，<code>L(w)=(w-3)²</code>。<code>w=1</code> 时损失是 4；接近 3 会使损失变小。</p>
+<p><strong>导数（derivative）</strong>描述参数小幅变化时，函数局部变化的快慢。这里 <code>dL/dw=2(w-3)</code>，所以 <code>w=1</code> 时导数为 <code>-4</code>。负号表示在这个位置稍微增大 w，会降低损失。</p>
+<p>用有限差分可以理解它：计算 <code>L(w+δ)-L(w)</code>，再除以一个很小的 <code>δ</code>。<code>δ</code> 越小越接近局部斜率，但计算机数值误差使它不能无限小。</p>
+<span id="72"></span><h3 id="section-7.2">7.2 梯度<a class="anchor-link" href="#section-7.2" aria-label="本节固定链接">#</a></h3>
+<p>有多个参数时，对每个参数求偏导，再组成向量，叫<strong>梯度（gradient）</strong>。偏导就是暂时固定其他参数，只研究一个参数变化的影响。</p>
+<p>在通常欧氏坐标与足够小步长的局部意义下，梯度指向函数增加最快的方向，负梯度指向下降最快的方向。一次大步更新不保证损失下降，因为函数在远处可能弯曲。</p>
+<p>你以前说“梯度是最快上升方向”，这个直觉正确，需要加上“局部”和“针对哪个函数”的条件。训练关注的是损失相对于参数的梯度。</p>
+<span id="73"></span><h3 id="section-7.3">7.3 链式法则<a class="anchor-link" href="#section-7.3" aria-label="本节固定链接">#</a></h3>
+<p>假设 <code>a=2w</code>、<code>L=a²</code>。w 先影响 a，a 再影响 L。</p>
+<pre><code class="language-text">dL/dw = (dL/da) × (da/dw) = 2a × 2
+</code></pre>
+<p><code>w=1</code> 时 <code>a=2</code>，所以梯度是 8。<strong>链式法则（chain rule）</strong>就是沿连续依赖把局部变化率相乘；存在多条影响路径时，还要把各路径贡献相加。</p>
+<p>这解释了 Engram 的表为何能学习：表行影响记忆，记忆影响门控和值，融合后的状态影响预测，预测影响损失。梯度沿这些依赖传回表。</p>
+<span id="74"></span><h3 id="section-7.4">7.4 反向传播与自动微分<a class="anchor-link" href="#section-7.4" aria-label="本节固定链接">#</a></h3>
+<p><strong>计算图（computational graph）</strong>记录各个数值运算怎样互相依赖。<strong>反向传播（backpropagation）</strong>从最终损失出发，按反方向组织链式法则，计算相关中间量和参数的梯度。</p>
+<p><strong>自动微分（automatic differentiation，autograd）</strong>由框架跟踪支持的运算并组织导数计算，不是靠尝试无数次随机改参数，也不是让另一个语言模型猜导数。</p>
+<p>前向传播产生结果；反向传播计算梯度；优化器更新参数。这是三个不同环节。</p>
+<span id="75"></span><h3 id="section-7.5">7.5 相同损失不意味着相同梯度<a class="anchor-link" href="#section-7.5" aria-label="本节固定链接">#</a></h3>
+<p><code>L(w)=w²</code> 在 <code>w=1</code> 和 <code>w=-1</code> 的值都为 1，但导数分别是 2 和 -2。站在山谷两侧可以有相同高度，却需要沿相反方向下山。</p>
+<p>对交叉熵加 softmax，输出分数的导数是：<code>∂L/∂zᵢ = pᵢ - 1[i=y]</code>。方括号中的表达式在条件成立时取 1，否则取 0。</p>
+<p>假设“旅游”和“工作”的概率都是 0.3。标签是“旅游”时，它的输出梯度是 <code>0.3-1=-0.7</code>，“工作”的是 <code>0.3</code>；标签换成“工作”后，角色交换。两次损失相同，输出梯度不同。继续传到记忆表后的梯度取决于整个计算图，不必完全相同，也不保证永远不同。</p>
+<span id="76"></span><h3 id="section-7.6">7.6 为什么交叉熵的输出梯度是概率减标签<a class="anchor-link" href="#section-7.6" aria-label="本节固定链接">#</a></h3>
+<p>不必只背结论。令正确项分数是 z_y，指数和为 Z。由 softmax 可得：</p>
+<pre><code class="language-text">L = -ln(exp(z_y)/Z)
+  = -z_y + ln(Z)
+Z = Σⱼ exp(zⱼ)
+</code></pre>
+<p>用到的对数规则是 <code>ln(a/b)=ln(a)-ln(b)</code>，以及 <code>ln(exp(z))=z</code>。</p>
+<p>对某个分数 z_i，第一项的导数在 i=y 时是 -1，否则是 0。第二项按链式法则求导，是 <code>exp(z_i)/Z</code>，也就是 p_i。因此得到 <code>p_i-1[i=y]</code>。</p>
+<p>这里用到 <code>d exp(z)/dz=exp(z)</code>、<code>d ln(z)/dz=1/z</code>。你可以先把它们作为两条基本导数规则；它们表示指数的局部增长率与自身有关，而对数的局部变化率随输入增大而变小。</p>
+<p>模型不是收到“把旅游写进表”这条命令，而是收到由这种导数产生的数值更新信号。</p>
+<span id="8"></span><h2 id="section-8">专题8 优化器和完整训练步<a class="anchor-link" href="#section-8" aria-label="本节固定链接">#</a></h2>
+<span id="81"></span><h3 id="section-8.1">8.1 梯度下降与学习率<a class="anchor-link" href="#section-8.1" aria-label="本节固定链接">#</a></h3>
+<p>最基础的更新规则是：<code>新参数 = 旧参数 - η × 梯度</code>。<code>η</code>，读作 eta，是<strong>学习率（learning rate，LR）</strong>，控制更新步幅。</p>
+<p><code>w=2.0</code>、梯度 <code>0.5</code>、学习率 <code>0.1</code>，更新得到 <code>1.95</code>；梯度为 <code>-0.5</code>，得到 <code>2.05</code>。目标是降低损失，不是让所有参数都变小。</p>
+<p>权重是通过训练更新的<strong>参数</strong>；学习率、层数、表大小是设计或调试时设置的<strong>超参数（hyperparameter）</strong>。超参数也可以通过搜索等外层过程选择，但不等于这次普通反向传播直接学到的权重。</p>
+<span id="82-batch-step"></span><h3 id="section-8.2">8.2 batch 与训练 step<a class="anchor-link" href="#section-8.2" aria-label="本节固定链接">#</a></h3>
+<p><strong>批次（batch）</strong>是一组用于一次或若干次前后向计算的样本。<strong>训练步（training step）</strong>在本文指一次优化器更新；日志里 iteration 是否与它一致，需看训练框架。</p>
+<p>典型顺序为：准备数据 → 清理上一轮梯度 → 前向 → 损失 → 反向 → 必要的聚合与归一化 → 更新参数。</p>
+<p>梯度默认可能累加，因此“清理梯度”不是删掉模型记忆，而是避免误把旧批次梯度再次加入。</p>
+<p><strong>梯度累积（gradient accumulation）</strong>是多个小批次先累计梯度，再更新一次参数；用来在显存有限时实现较大的有效批次。</p>
+<span id="83-adam"></span><h3 id="section-8.3">8.3 Adam 的必要直觉<a class="anchor-link" href="#section-8.3" aria-label="本节固定链接">#</a></h3>
+<p><strong>优化器（optimizer）</strong>是利用梯度决定参数更新的算法。Adam 会维护两类历史统计：梯度的指数移动平均 m，以及梯度平方的指数移动平均 v。</p>
+<pre><code class="language-text">m ← β₁m + (1-β₁)g
+v ← β₂v + (1-β₂)g²
+w ← w - η m̂ / (sqrt(v̂) + ε)
+</code></pre>
+<p>平方、开方和除法按坐标执行。β 控制历史保留程度；<code>m̂,v̂</code> 是校正起始阶段偏小后的统计量；ε 是防止除零的小正数。若想手算校正，在第 s 步，<code>m̂=m/(1-β₁ˢ)</code>、<code>v̂=v/(1-β₂ˢ)</code>。</p>
+<p>直觉是：不仅看当前梯度，还参考历史方向和尺度。Adam 并不理解语义，也不保证找到全局最优。</p>
+<p><strong>权重衰减（weight decay）</strong>会对权重施加缩小倾向；AdamW 将这个作用与梯度自适应步骤分开。当前表配方的 weight decay 为 0，不代表其他参数也为 0。</p>
+<span id="84"></span><h3 id="section-8.4">8.4 学习率日程与梯度裁剪<a class="anchor-link" href="#section-8.4" aria-label="本节固定链接">#</a></h3>
+<p><strong>warmup</strong> 是训练开始时逐渐提高学习率。<strong>WSD</strong> 是 warmup、stable、decay：先升高、保持一段、最后下降。它描述学习率随步数变化的日程，不是另一种记忆检索算法。</p>
+<p><strong>梯度范数（gradient norm）</strong>可看作一组梯度的整体长度，例如 <code>[3,4]</code> 的二范数为 5。<strong>梯度裁剪（gradient clipping）</strong>在范数过大时按比例缩小，以限制过大的更新信号；不保证解决所有训练不稳定。</p>
+<p>当前代码让表与主干分别统计和裁剪梯度，避免一张新初始化大表的巨大梯度，把主干梯度也一起过度压小。</p>
+<span id="1b"></span><h2 id="topic-d4e383a621">深化单元1B：梯度为什么是方向，优化器为什么不只是学习率<a class="anchor-link" href="#topic-d4e383a621" aria-label="本节固定链接">#</a></h2>
+<p>本单元在专题8后学习，对应 E1-19、E1-22。把“代入更新式”和“判断更新是否合理”分开。</p>
+<span id="1b1"></span><h3 id="section-1b.1">1B.1 最速下降是局部结论<a class="anchor-link" href="#section-1b.1" aria-label="本节固定链接">#</a></h3>
+<p>向量的欧氏范数（长度）定义为||x||₂=sqrt(Σx_i²)，不是各坐标直接相加；例如[3,4]长度5。单位向量长度为1，后面写||x||时默认这个范数。</p>
+<p>设参数有多个数θ，做很小的改变Δθ。可微函数的一阶近似为：</p>
+<pre><code>L(θ+Δθ)≈L(θ)+∇L(θ)·Δθ
+</code></pre>
+<p>∇L把对每个参数的偏导放进一个向量。若规定Δθ长度为η，点积在Δθ与负梯度同向时最小，因为柯西–施瓦茨不等式给出a·b≥−||a||||b||。所以在欧氏长度约束下，负梯度是局部最速下降方向。不同度量下“最速”的含义会变，不要把它当所有优化器唯一合理方向。</p>
+<p>SGD用Δθ=−η∇L，近似变化为−η||∇L||²。这里近似不是保证。用L(θ)=θ²可精确检查：θ_new=(1−2η)θ，L_new=(1−2η)²L。θ≠0且0&lt;η&lt;1时下降；η=1不变；η&gt;1反而增大。</p>
+<p>局部最小值指附近都不更低；全局最小值指整个允许域都不更低；驻点只表示梯度为0。L(x,y)=x²−y²在原点梯度0，但沿x方向升、沿y方向降，是鞍点，不是最小值。因此“梯度0就是训练完成”错误。</p>
+<p>上面使用的柯西–施瓦茨不等式也可以自己推：若b≠0，任意t都有||a−tb||²≥0，展开成||a||²−2t(a·b)+t²||b||²。在t=(a·b)/||b||²处最小，代回得(a·b)²≤||a||²||b||²，开方即|a·b|≤||a||||b||；b=0时直接成立。等号对应向量共线。它同时支撑第3章归一化后点积分数的界。</p>
+<span id="1b2-batch"></span><h3 id="section-1b.2">1B.2 为什么只抽一个batch也能更新<a class="anchor-link" href="#section-1b.2" aria-label="本节固定链接">#</a></h3>
+<p>设固定数据集有N项，目标L=(1/N)Σℓ_i。若索引I从N项均匀抽取：</p>
+<pre><code>E[∇ℓ_I]=(1/N)Σ∇ℓ_i=∇L
+</code></pre>
+<p>这是无偏梯度估计：长期平均方向正确，不是每一步必定降低全数据损失。batch有b个独立同分布样本时，均值梯度每坐标的方差是单样本的1/b，因为独立项协方差为0。无放回、相关样本、变长加权要另行分析。</p>
+<p>按长度/类别改变抽样概率会改变直接平均梯度的目标；必要时使用重要性权重，例如抽样概率π_i&gt;0时用∇ℓ_i/(Nπ_i)。权重过大也会增大方差。不是所有重采样都仍在优化原来的等权经验风险。</p>
+<span id="1b3-adam"></span><h3 id="section-1b.3">1B.3 动量与Adam的状态究竟记住什么<a class="anchor-link" href="#section-1b.3" aria-label="本节固定链接">#</a></h3>
+<p>普通动量用历史梯度平滑方向。Adam同时记录梯度均值和平方均值，逐坐标计算：</p>
+<pre><code>m_t=β₁m_{t−1}+(1−β₁)g_t
+v_t=β₂v_{t−1}+(1−β₂)g_t²
+</code></pre>
+<p>g_t是梯度，不是Engram的gate。平方与除法都是逐坐标。m偏向持续方向；v衡量梯度尺度，不是梯度的方差本身，因为没有减去均值平方。</p>
+<p>从m₀=0展开，m_t=(1−β₁)Σ_{j=1}^t β₁^(t−j)g_j。若梯度的期望一直为μ，则E[m_t]=μ(1−β₁^t)。初始零使它偏小，所以除以1−β₁^t得到m_hat。平方状态同理得到v_hat。非平稳训练中，这仍消除零初始化权重和不足的效应，不保证估到“当前真实梯度”。</p>
+<pre><code>θ_new=θ−η m_hat/(sqrt(v_hat)+ε)
+</code></pre>
+<p>例：首次g=.5、β₁=.9、β₂=.999，则m=.05，v=.00025；校正后m_hat=.5、v_hat=.25。忽略ε，η=.1时更新量为.1，而相同η的SGD更新量为.05。二者学习率数字相同，不代表同样的参数移动。</p>
+<p>若下一步g=0，m仍=.045而不是0，因此参数仍可能动。ε避免小分母的不稳定，同时影响小梯度区的步长；不能说它完全没有数学作用。</p>
+<p>算法来源可对照<a href="https://arxiv.org/abs/1412.6980">Adam原论文</a>；这里只解释所需更新机制，不声称一般非凸训练具有全局收敛保证。</p>
+<span id="1b4"></span><h3 id="section-1b.4">1B.4 正则化、裁剪、调度是三件不同的事<a class="anchor-link" href="#section-1b.4" aria-label="本节固定链接">#</a></h3>
+<p>L2正则在目标中加λ||θ||²/2，其导数为λθ。普通SGD得到θ_new=(1−ηλ)θ−ηg。Adam若把g+λθ一起放进m/v，正则项也被自适应缩放。</p>
+<p>AdamW则把衰减与自适应梯度分开：θ_new=(1−ηλ)θ−ηm_hat/(sqrt(v_hat)+ε)。所以不能把“Adam加L2”一概当成AdamW；这个区别是<a href="https://arxiv.org/abs/1711.05101">解耦权重衰减论文</a>的核心问题之一。本地表衰减为0时此项不改变它，不意味着主干也无衰减。</p>
+<p>全局梯度范数裁剪用g_clip=g·min(1,c/||g||)，c&gt;0。超阈值时保持向量方向、缩短长度；逐元素裁剪则可能改变方向。它处理异常梯度尺度，不修复错误标签或前向信息泄漏。</p>
+<p>学习率调度让η随步数改变；warmup是在开头逐步升高，随后可保持/衰减。它控制优化过程，不直接改变模型输入或标签。调度应以实际optimizer step为单位核对，不能把microstep混成更新步。</p>
+<span id="9"></span><h2 id="section-9">专题9 语言模型主干在做什么<a class="anchor-link" href="#section-9" aria-label="本节固定链接">#</a></h2>
+<span id="91-embedding"></span><h3 id="section-9.1">9.1 输入 embedding<a class="anchor-link" href="#section-9.1" aria-label="本节固定链接">#</a></h3>
+<p><strong>嵌入（embedding）</strong>把离散 ID 映射为连续向量。最直接的方法是一张 <code>V×H</code> 表：输入 ID 为 23，就取第 23 行。它也通过训练学习。</p>
+<p>这与 Engram 有相似之处，但普通输入 embedding 按单个 token 查表，Engram 按局部 token 组合查额外的表。Engram 没有因此取消原始输入 embedding 或输出层。</p>
+<span id="92"></span><h3 id="section-9.2">9.2 位置与因果性<a class="anchor-link" href="#section-9.2" aria-label="本节固定链接">#</a></h3>
+<p>相同 token 出现在不同顺序里，句意可能不同。模型需要位置信息或有序的状态更新，区分位置与先后。<strong>RoPE</strong> 是旋转位置编码：以位置相关的旋转改变注意力中的部分向量，使匹配分数能反映相对位置。理解 Engram 查表不需要先推完整 RoPE 公式。</p>
+<p><strong>因果（causal）</strong>在自回归语言模型中表示当前位置不能使用尚未提供的未来 token。否则训练时会“看答案”，实际生成时却没有答案可看。</p>
+<span id="93"></span><h3 id="section-9.3">9.3 注意力<a class="anchor-link" href="#section-9.3" aria-label="本节固定链接">#</a></h3>
+<p><strong>自注意力（self-attention）</strong>让每个位置根据当前表示，从允许访问的其他位置汇聚信息。</p>
+<p>它常把表示变为三种向量：query（查询）、key（键）、value（值）。query 与各 key 点积得到匹配分数，softmax 后得到权重，再对对应 value 加权求和。</p>
+<pre><code class="language-text">Attention(Q,K,V) = softmax(QKᵀ / sqrt(d) + causal_mask) V
+</code></pre>
+<p>这里 Q、K、V 是多位置向量组成的矩阵，<code>d</code> 是每个 key/query 的维度；掩码让未来位置不能获得权重。这个公式是标准注意力的基础形式，不是当前整个 Qwen 模型的完整定义。</p>
+<p>与之不同，后面 Engram 的门控对一份拼接记忆与当前状态打分，用 sigmoid 得一个强度；它没有在所有词表条目或全部历史 token 上做一次 softmax 搜索。</p>
+<span id="94"></span><h3 id="section-9.4">9.4 前馈网络与非线性<a class="anchor-link" href="#section-9.4" aria-label="本节固定链接">#</a></h3>
+<p><strong>前馈网络（feed-forward network，FFN/MLP）</strong>通常对每个位置独立做若干线性变换与非线性运算。<strong>非线性（nonlinearity）</strong>使堆叠的网络不至于只等价于一个大线性变换。</p>
+<p><strong>SiLU</strong> 是 <code>SiLU(a)=a×sigmoid(a)</code>，后面卷积会用到。<strong>sigmoid</strong> 的定义是 <code>1/(1+exp(-a))</code>，把有限实数映射到 0 和 1 之间。0 对应 0.5，正值对应大于 0.5，负值对应小于 0.5。</p>
+<span id="95"></span><h3 id="section-9.5">9.5 残差连接<a class="anchor-link" href="#section-9.5" aria-label="本节固定链接">#</a></h3>
+<p><strong>残差连接（residual connection）</strong>使用 <code>输出=原输入+某个分支的结果</code>。主路径可以保留，额外分支学习增量。它还给梯度提供直接经过加法的路径。</p>
+<p>相加不保证信息一定更好；增加的方向如果不合适，也可能伤害预测。因此残差是计算结构，不是效果保证。</p>
+<span id="96-qwen"></span><h3 id="section-9.6">9.6 当前 Qwen 主干不全是标准注意力<a class="anchor-link" href="#section-9.6" aria-label="本节固定链接">#</a></h3>
+<p>当前 0.8B 启动配方写的是 <code>(GDN,GDN,GDN,Attention)×6</code>，共 24 个 Qwen block。<strong>GDN（Gated DeltaNet）</strong>是一类用门控和 delta 更新维护有限大小状态的序列混合器；它与每次显式对全部过去位置打分的标准注意力不同。</p>
+<p>理解它的最低桥梁是：<strong>序列混合器（mixer）</strong>让当前位置获得来自前面位置的信息；FFN 进一步处理各位置特征。标准注意力和 GDN 是两种不同的混合器。本文不把 GDN 写成标准 softmax 注意力，也不需要先推导它全部内部递推就能理解外接 Engram 的接口。</p>
+<span id="97-delta"></span><h3 id="section-9.7">9.7 用一个小状态理解 delta 更新<a class="anchor-link" href="#section-9.7" aria-label="本节固定链接">#</a></h3>
+<p><strong>递归/循环状态（recurrent state）</strong>是处理新位置时由旧状态更新得到的中间量。这里“循环”表示反复使用同一类更新规则，不表示陷入程序死循环。</p>
+<p>下面是帮助理解 gated delta rule 的教学形式，省略实际层中的多头、卷积、归一化和输出门控，不是当前整个 GDN 层的完整公式。</p>
+<p>令状态矩阵 S 把 key 映射到 value 空间，处理一个新位置时：</p>
+<pre><code class="language-text">S_decay = a × S_old
+旧状态在当前 key 上的预测 = S_decay k
+误差 δ = v - S_decay k
+S_new = S_decay + b × δ kᵀ
+输出 = S_new q
+</code></pre>
+<p>a 控制旧状态保留多少，b 控制本次纠正写入多少。<code>δkᵀ</code> 是<strong>外积（outer product）</strong>：例如 <code>[2,3]</code> 与 <code>[4,5]</code> 的外积是 <code>[[8,10],[12,15]]</code>；与点积相反，它保留成一个矩阵。</p>
+<p>最简单的单数值例子：旧状态 2，a=0.9，k=1，v=3，b=0.5，q=1。衰减后是 1.8，误差是 1.2，加入纠正 0.6 后状态为 2.4，输出为 2.4。</p>
+<p>状态 S 的变化发生在<strong>前向计算</strong>中，不等于优化器更新模型参数。决定怎样计算 q/k/v 与门控的权重，才通过训练梯度更新。这个区别与“参数 vs 隐藏状态”相同。</p>
+<span id="98"></span><h3 id="section-9.8">9.8 多头注意力和输出层<a class="anchor-link" href="#section-9.8" aria-label="本节固定链接">#</a></h3>
+<p><strong>多头注意力（multi-head attention）</strong>把匹配与汇聚分到多个表示子空间，再合并结果。它的“头”负责注意力计算；Engram 哈希头负责选择表槽，两者不是同一种头。</p>
+<p><strong>分组查询注意力（grouped-query attention，GQA）</strong>让多个 query 头共享较少的 key/value 头，以减少部分计算与缓存。这就是配置里 attention heads 与 query groups 可能不同的背景，不能直接拿它们推算 Engram 的槽数。</p>
+<p>模型最后用<strong>语言模型输出层（LM head/unembedding）</strong>把 H 维状态变为 V 个候选分数：<code>z=W_out h</code>。W_out 形状可写成 <code>[V,H]</code>。</p>
+<p><strong>权重绑定（weight tying）</strong>让输入 embedding 和输出映射共享一套参数，减少独立参数。当前 0.8B wrapper 默认绑定；共享形状并不意味着输出阶段只是查某个 ID 的一行，它仍要产生候选分数。</p>
+<span id="1ctransformerattention"></span><h2 id="topic-4b9fdac0ac">深化单元1C：Transformer接口不能只剩一条attention公式<a class="anchor-link" href="#topic-4b9fdac0ac" aria-label="本节固定链接">#</a></h2>
+<p>先读专题9的术语，再完成本单元。它分成注意力、位置与非线性三个连续课时；对应 E1-20、E1-21。这里讲标准因果注意力的教学模型，不把它冒称当前所有GDN层的实现。</p>
+<span id="1c1"></span><h3 id="section-1c.1">1C.1 从“按需求取信息”构造注意力<a class="anchor-link" href="#section-1c.1" aria-label="本节固定链接">#</a></h3>
+<p>第t位置已有H维输入x_t。query表示本位置要匹配什么，key表示各来源怎样被匹配，value表示取出后要组合的内容。对一个头：</p>
+<pre><code>q_t=W_Q x_t ∈R^d，k_j=W_K x_j ∈R^d，v_j=W_V x_j ∈R^d_v
+score_tj=q_t·k_j/sqrt(d)
+a_tj=exp(score_tj)/Σ_{j≤t}exp(score_tj)
+o_t=Σ_{j≤t}a_tj v_j
+</code></pre>
+<p>R^d表示d维实向量空间。a不是参数，而是本次输入算出来的权重。选择softmax使权重非负且和为1，因此输出是可见value的加权平均；不意味着它可以从权重直接读出人类意义上的解释。</p>
+<p>用行存储一条长度T序列时，Q、K形状[T,d]，V形状[T,d_v]，QKᵀ形状[T,T]；每一行对“来源位置”归一化，再乘V得到[T,d_v]。这和列向量式只是存储约定不同。</p>
+<p>因果mask在softmax前把j&gt;t的分数设为−∞，使其指数为0。不能在softmax后简单删掉未来项又不重归一化；更不能只mask训练loss却让前向看到答案。</p>
+<span id="1c2"></span><h3 id="section-1c.2">1C.2 一个能手算的非平凡例子<a class="anchor-link" href="#section-1c.2" aria-label="本节固定链接">#</a></h3>
+<p>设d=1，当前第2位置q₂=1，可见key为k₁=0、k₂=ln3，value为v₁=2、v₂=6。分数为[0,ln3]，权重[1/4,3/4]，输出o₂=5。</p>
+<p>再给未来第3位置key=ln100、value=100。合法因果输出仍是5；若漏mask，输出变为(2+18+10000)/104≈96.346，训练可能因偷看未来而得到虚假好成绩。</p>
+<pre><code>第1位置 → [只看1]       → o₁
+第2位置 → [看1、2]      → o₂
+第3位置 → [看1、2、3]   → o₃
+             上三角的未来区域必须禁止
+</code></pre>
+<p>分母sqrt(d)的动机是若q_i、k_i近似零均值单位方差，乘积项近似不相关，点积方差约d；相除后约1。真实训练表示不必满足这些假设，因此这是尺度设计，不是概率校准定理。</p>
+<span id="1c3-engram"></span><h3 id="section-1c.3">1C.3 位置、多头和Engram头各在改变什么<a class="anchor-link" href="#section-1c.3" aria-label="本节固定链接">#</a></h3>
+<p>没有位置特征与位置相关mask的普通自注意力，对输入位置置换会相应置换输出；它没有从数值内容本身得到“原来谁在前面”的坐标。因果mask提供了可见性结构，但通常仍需要显式位置信息刻画距离和顺序。</p>
+<p>一个二维旋转R(φ)=[[cosφ,−sinφ],[sinφ,cosφ]]保持长度。RoPE对query/key的坐标对按位置旋转。因为R(a)ᵀR(b)=R(b−a)，旋转后点积可依赖相对位置差。多坐标对用不同频率。这解释基本动机；具体频率缩放与长上下文外推策略不由这个恒等式保证。</p>
+<p>多头注意力用多套Q/K/V子空间分别组合上下文，再拼接并投影。GQA让多个query头共享较少的key/value头，主要改变参数/缓存和计算共享。Engram哈希头则产生多个离散行号，不是在T个来源位置上做softmax。这两种“头”不可以互换计数。</p>
+<span id="1c4-ffn"></span><h3 id="section-1c.4">1C.4 为什么还有FFN、归一化与残差<a class="anchor-link" href="#section-1c.4" aria-label="本节固定链接">#</a></h3>
+<p>如果FFN只是连续两次线性变换，W₂(W₁x)=(W₂W₁)x，仍是一次线性变换；中间增加宽度却不提供一般非线性表达能力。加入SiLU/ReLU等激活后就不能一般地合并。FFN通常逐位置混合通道，attention混合位置；二者分工不同。</p>
+<p>SiLU(x)=xσ(x)，可在负半轴取负数，不是把所有负数清零。以ReLU(x)=max(0,x)作更易画图的例子，|x|=ReLU(x)+ReLU(−x)能由两条非线性支路表达，却不是单一ax+b在整个实轴上可表达的函数。</p>
+<p>一个常见pre-norm块的教学形式为：</p>
+<pre><code>z=x+Attention(Norm(x))
+output=z+FFN(Norm(z))
+</code></pre>
+<p>归一化控制各次输入尺度；残差保留一条直接路径。若y=x+F(x)，导数是I+J_F，I为单位矩阵、J_F为F的雅可比矩阵。它提供直接导数项，但若J_F=−I仍可完全抵消，所以“残差绝不梯度消失”不成立。Engram也是附加增量，而不是用表内容替换主干。</p>
+<p>标准课程把这些分成多项练习，而非要求初学者记一行公式。本单元对照<a href="https://d2l.ai/chapter_attention-mechanisms-and-transformers/attention-scoring-functions.html">D2L注意力评分</a>；课程范围参照<a href="https://cs336.stanford.edu/spring2025/">Stanford CS336 2025归档</a>的基础、系统、数据与评估模块。该课另含完整tokenizer实现、数据清洗和对齐训练，本书并未因此获得“覆盖整门CS336或全部深度学习”的资格。</p>
+<span id="10-engram"></span><h2 id="section-10">专题10 Engram 为什么值得研究<a class="anchor-link" href="#section-10" aria-label="本节固定链接">#</a></h2>
+<span id="101"></span><h3 id="section-10.1">10.1 容量和每次计算是两回事<a class="anchor-link" href="#section-10.1" aria-label="本节固定链接">#</a></h3>
+<p>一张表有 100 万行，每行 128 个数，总共有 1.28 亿参数。如果一个位置只查 16 行，只取出 2048 个数。扩大到 200 万行，仍查 16 行，取出的数量不变。</p>
+<p>对比一个每次都使用全部权重的稠密矩阵：增加矩阵宽度通常也增加每次计算。Engram 将表的大部分参数在当前 token 上保持未访问，形成<strong>稀疏访问（sparse access）</strong>。</p>
+<p><strong>稠密（dense）</strong>在这里指大部分相关元素参与运算；<strong>稀疏（sparse）</strong>指一次只用整体的一小部分。它不表示表中大多数数值一定为 0。</p>
+<span id="102"></span><h3 id="section-10.2">10.2 研究假设<a class="anchor-link" href="#section-10.2" aria-label="本节固定链接">#</a></h3>
+<p>普通模型也能记忆、也能有针对性地获得梯度。Engram 的出发点不是修复“普通模型不能记忆”，而是给局部模式提供一种额外的参数化和访问方式。</p>
+<p>研究希望：重复的局部模式可以从查表中得到有用表示，主干在固定计算预算下更好地处理其他依赖。这个解释需要实验支持，不能从结构图直接证明模型已把“记忆”和“推理”彻底分离。</p>
+<span id="103"></span><h3 id="section-10.3">10.3 与其他记忆概念区分<a class="anchor-link" href="#section-10.3" aria-label="本节固定链接">#</a></h3>
+<table>
+<thead>
+<tr>
+<th>名称</th>
+<th>主要存什么</th>
+<th>怎样使用</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Engram 表</td>
+<td>训练学到的向量参数</td>
+<td>根据 token 组合确定地址，再与上下文融合</td>
+</tr>
+<tr>
+<td>RAG</td>
+<td>通常是外部文档及其索引</td>
+<td>检索相关材料，供模型处理</td>
+</tr>
+<tr>
+<td>KV cache</td>
+<td>当前生成请求中注意力的 key/value</td>
+<td>避免重复计算过去 token 的部分结果</td>
+</tr>
+<tr>
+<td>普通输入 embedding</td>
+<td>单 token 向量参数</td>
+<td>按 token ID 提供输入表示</td>
+</tr>
+<tr>
+<td>MoE 专家</td>
+<td>多组可学习计算网络</td>
+<td>路由器选择少数专家执行计算</td>
+</tr>
+</tbody>
+</table>
+<p><strong>RAG（retrieval-augmented generation）</strong>是检索增强生成；<strong>MoE（mixture of experts）</strong>是混合专家。Engram 与这些机制可以组合，但不能把“表在 CPU”误叫成“RAG”，也不能把哈希头叫成注意力头或专家。</p>
+<span id="_1"></span><h2 id="topic-c02c2087c9">本章连接与反例<a class="anchor-link" href="#topic-c02c2087c9" aria-label="本节固定链接">#</a></h2>
+<p>文本→ID→输入向量→主干状态→logits→概率→损失→梯度→优化器。前向生成状态，反向产生梯度，更新改变参数，三者不是一个动作。</p>
+<p>反例：学习率过大可能使损失上升；训练CE下降不保证验证CE下降；两个token ID数值接近不代表意义接近。下一章的表是参数集合，不是另一个独立读书的人。</p>
+<span id="_2"></span><h2 id="topic-8818541928">本章自检与下一步<a class="anchor-link" href="#topic-8818541928" aria-label="本节固定链接">#</a></h2>
+<p>合上正文，说明本章对象是什么、解决什么问题、给一个数值例子、列出成立条件和反例。说不出“为什么”时，先回相应专题，不靠多背术语。</p>
+<p>按<a href="/engram/ch01/exercises.html">本章练习</a>完成基础组，再做纠错与综合组；讲义中的示范不是你的独立成绩。下一章：<a href="/engram/ch02/lecture.html">寻址与记忆</a>。</p></article><nav class="chapter-pagination" aria-label="章节翻页"><a href="/engram/">课程首页</a><a href="/engram/ch02/lecture.html">下一章</a></nav><footer class="page-footer"><a href="/engram/">Engram</a><a href="/learning/">全部课程</a><a href="https://tavisj.top/project-gallery/">Projects</a></footer></main><aside class="toc" aria-label="本页小节"><p class="toc-label">本页目录</p><nav><a class="depth-2" href="#section-1">专题1 先认识整条信息路径</a><a class="depth-2" href="#section-2">专题2 数字怎样表示文本</a><a class="depth-3" href="#section-2.1">2.1 字符和 token 的区别</a><a class="depth-3" href="#section-2.2">2.2 词表和特殊 token</a><a class="depth-3" href="#section-2.3">2.3 输入和标签</a><a class="depth-2" href="#section-3">专题3 向量矩阵和张量</a><a class="depth-3" href="#section-3.1">3.1 标量和向量</a><a class="depth-3" href="#section-3.2">3.2 点积</a><a class="depth-3" href="#section-3.3">3.3 矩阵乘法就是成组的加权求和</a><a class="depth-3" href="#section-3.4">3.4 拼接与相加不同</a><a class="depth-3" href="#section-3.5">3.5 张量和形状</a><a class="depth-2" href="#section-4">专题4 参数与隐藏状态</a><a class="depth-3" href="#section-4.1">4.1 一个函数把二者分开</a><a class="depth-3" href="#section-4.2">4.2 模型有很多层</a><a class="depth-3" href="#section-4.3">4.3 与 Engram 的关系</a><a class="depth-2" href="#section-5">专题5 从预测分数到概率</a><a class="depth-3" href="#section-5.1">5.1 概率</a><a class="depth-3" href="#section-5.2">5.2 指数与 softmax</a><a class="depth-3" href="#section-5.3">5.3 概率不是事实置信度的保证</a><a class="depth-2" href="#section-6">专题6 损失与训练目标</a><a class="depth-3" href="#section-6.1">6.1 交叉熵</a><a class="depth-3" href="#section-6.2">6.2 多位置的平均和掩码</a><a class="depth-3" href="#section-6.3">6.3 困惑度</a><a class="depth-3" href="#section-6.4">6.4 训练集验证集测试集</a><a class="depth-2" href="#topic-ac9425b3c7">深化单元1A：为什么训练目标是交叉熵，而不是随便一个分数</a><a class="depth-3" href="#section-1a.1">1A.1 条件概率把“看过什么”写进数学</a><a class="depth-3" href="#section-1a.2">1A.2 从“让观测数据更可能”推到训练损失</a><a class="depth-3" href="#section-1a.3">1A.3 真实后续有多种时，模型应该学什么</a><a class="depth-3" href="#section-1a.4">1A.4 在优化前补齐“平均、波动、尺度”</a><a class="depth-3" href="#section-1a.5">1A.5 困惑度、泛化和“看似更低”的反例</a><a class="depth-2" href="#section-7">专题7 导数梯度和反向传播</a><a class="depth-3" href="#section-7.1">7.1 导数回答微小改变的影响</a><a class="depth-3" href="#section-7.2">7.2 梯度</a><a class="depth-3" href="#section-7.3">7.3 链式法则</a><a class="depth-3" href="#section-7.4">7.4 反向传播与自动微分</a><a class="depth-3" href="#section-7.5">7.5 相同损失不意味着相同梯度</a><a class="depth-3" href="#section-7.6">7.6 为什么交叉熵的输出梯度是概率减标签</a><a class="depth-2" href="#section-8">专题8 优化器和完整训练步</a><a class="depth-3" href="#section-8.1">8.1 梯度下降与学习率</a><a class="depth-3" href="#section-8.2">8.2 batch 与训练 step</a><a class="depth-3" href="#section-8.3">8.3 Adam 的必要直觉</a><a class="depth-3" href="#section-8.4">8.4 学习率日程与梯度裁剪</a><a class="depth-2" href="#topic-d4e383a621">深化单元1B：梯度为什么是方向，优化器为什么不只是学习率</a><a class="depth-3" href="#section-1b.1">1B.1 最速下降是局部结论</a><a class="depth-3" href="#section-1b.2">1B.2 为什么只抽一个batch也能更新</a><a class="depth-3" href="#section-1b.3">1B.3 动量与Adam的状态究竟记住什么</a><a class="depth-3" href="#section-1b.4">1B.4 正则化、裁剪、调度是三件不同的事</a><a class="depth-2" href="#section-9">专题9 语言模型主干在做什么</a><a class="depth-3" href="#section-9.1">9.1 输入 embedding</a><a class="depth-3" href="#section-9.2">9.2 位置与因果性</a><a class="depth-3" href="#section-9.3">9.3 注意力</a><a class="depth-3" href="#section-9.4">9.4 前馈网络与非线性</a><a class="depth-3" href="#section-9.5">9.5 残差连接</a><a class="depth-3" href="#section-9.6">9.6 当前 Qwen 主干不全是标准注意力</a><a class="depth-3" href="#section-9.7">9.7 用一个小状态理解 delta 更新</a><a class="depth-3" href="#section-9.8">9.8 多头注意力和输出层</a><a class="depth-2" href="#topic-4b9fdac0ac">深化单元1C：Transformer接口不能只剩一条attention公式</a><a class="depth-3" href="#section-1c.1">1C.1 从“按需求取信息”构造注意力</a><a class="depth-3" href="#section-1c.2">1C.2 一个能手算的非平凡例子</a><a class="depth-3" href="#section-1c.3">1C.3 位置、多头和Engram头各在改变什么</a><a class="depth-3" href="#section-1c.4">1C.4 为什么还有FFN、归一化与残差</a><a class="depth-2" href="#section-10">专题10 Engram 为什么值得研究</a><a class="depth-3" href="#section-10.1">10.1 容量和每次计算是两回事</a><a class="depth-3" href="#section-10.2">10.2 研究假设</a><a class="depth-3" href="#section-10.3">10.3 与其他记忆概念区分</a><a class="depth-2" href="#topic-c02c2087c9">本章连接与反例</a><a class="depth-2" href="#topic-8818541928">本章自检与下一步</a></nav><button class="back-top">返回顶部</button></aside>
+<dialog id="search-dialog" aria-labelledby="search-title"><div class="search-head"><span id="search-title">搜索 Engram（仅本课程）</span><button class="search-close icon-btn" aria-label="关闭搜索">×</button></div><label class="search-field"><input id="search-input" type="search" aria-label="搜索关键词" placeholder="输入知识点、题号或第3章"></label><p id="search-status" role="status">输入知识点、题号或章节名称</p><div id="search-results"></div></dialog><div class="toast" role="status" aria-live="polite"></div></body></html>

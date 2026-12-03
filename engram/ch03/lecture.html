@@ -1,0 +1,267 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light dark"><title>第03章 上下文与融合 · Engram</title><meta name="description" content="Engram中文教材：从必要基础到条件记忆、数学机制与实验分析。"><link rel="canonical" href="https://tavis-jiang.github.io/engram/ch03/lecture.html"><link rel="stylesheet" href="/engram/katex.min.css"><link rel="stylesheet" href="/linear-algebra/styles.css"><link rel="stylesheet" href="/engram/styles.css"><script src="/engram/preferences.js"></script><script defer src="/engram/app.js"></script><script defer src="/engram/katex.min.js"></script><script defer src="/engram/auto-render.min.js"></script><script defer src="/engram/enhance.js"></script></head>
+<body class="reader-page" data-page="ch03/lecture.html" data-chapter="3" data-kind="lecture"><a class="skip" href="#main">跳至正文</a><header class="topbar"><a class="brand" href="/engram/"><span class="brand-mark">E</span><span>Engram<small>TAVIS · STUDY</small></span></a><div class="header-tools"><button class="search-open" aria-label="搜索Engram课程">搜索<span>本课程</span></button><button id="font-size" class="icon-btn" aria-label="调整字号">Aa</button><button id="theme-toggle" class="icon-btn" aria-label="切换深色模式">◐</button><button id="menu-toggle" class="icon-btn mobile-only" aria-label="展开章节目录" aria-controls="sidebar" aria-expanded="false">☰</button></div></header><button class="sidebar-shade" aria-label="关闭章节目录" tabindex="-1"></button><aside id="sidebar" class="sidebar" aria-label="Engram章节目录"><a class="sidebar-home" href="/engram/">Engram 课程首页</a><nav class="side-categories"><a href="/learning/">返回全部课程</a><a href="/engram/lab.html">代码与实验</a><a href="/engram/sources.html">来源与版本</a></nav><nav><a class="chapter-link " href="/engram/ch01/lecture.html"><span class="chapter-num">01</span><span>动机与训练</span></a><a class="chapter-link " href="/engram/ch02/lecture.html"><span class="chapter-num">02</span><span>寻址与记忆</span></a><a class="chapter-link current" href="/engram/ch03/lecture.html"><span class="chapter-num">03</span><span>上下文与融合</span></a><a class="chapter-link " href="/engram/ch04/lecture.html"><span class="chapter-num">04</span><span>代码与梯度</span></a><a class="chapter-link " href="/engram/ch05/lecture.html"><span class="chapter-num">05</span><span>系统成本</span></a><a class="chapter-link " href="/engram/ch06/lecture.html"><span class="chapter-num">06</span><span>实验与研究</span></a></nav></aside>
+<main id="main" class="reader-main"><div class="reading-meta"><a href="/learning/">Study</a> / <a href="/engram/">Engram</a></div><header class="chapter-header"><h1>第03章 上下文与融合</h1></header><nav class="reading-tabs" aria-label="本章内容"><a href="/engram/ch03/lecture.html" aria-current=page>正文</a><a href="/engram/ch03/exercises.html" >练习</a><a href="/engram/ch03/answers.html" >解析</a></nav><details class="mobile-toc"><summary>本页目录</summary><nav><a class="depth-2" href="#topic-9257eee27f">先区分表参数、记忆与隐藏状态</a><a class="depth-2" href="#section-15">专题15 投影与上下文门控</a><a class="depth-3" href="#section-15.1">15.1 为什么查出的向量还要投影</a><a class="depth-3" href="#section-15.2">15.2 RMSNorm 在控制什么</a><a class="depth-3" href="#section-15.3">15.3 从匹配分数到门控</a><a class="depth-3" href="#section-15.4">15.4 标量门控</a><a class="depth-3" href="#section-15.5">15.5 门控不是正确性裁判</a><a class="depth-2" href="#section-16">专题16 因果卷积和残差融合</a><a class="depth-3" href="#section-16.1">16.1 为什么还加卷积</a><a class="depth-3" href="#section-16.2">16.2 适配实现示例的核长与膨胀</a><a class="depth-3" href="#section-16.3">16.3 准确的本地计算顺序</a><a class="depth-3" href="#section-16.4">16.4 两个需要纠正的直觉</a><a class="depth-2" href="#section-17">专题17 走完一次完整前向计算</a><a class="depth-3" href="#section-17.1">17.1 设定输入和地址</a><a class="depth-3" href="#section-17.2">17.2 查表并拼接</a><a class="depth-3" href="#section-17.3">17.3 计算门控</a><a class="depth-3" href="#section-17.4">17.4 融合并继续预测</a><a class="depth-3" href="#section-17.5">17.5 改上下文时哪一步变化</a><a class="depth-2" href="#topic-a39e424238">补充推导：门控分数的每一层究竟改变什么</a><a class="depth-2" href="#topic-5640d737b3">深化单元3A：归一化的几何与门控的概率边界</a><a class="depth-3" href="#section-3a.1">3A.1 RMSNorm保留什么，又抹去什么</a><a class="depth-3" href="#section-3a.2">3A.2 sigmoid门不是attention的softmax权重</a><a class="depth-3" href="#section-3a.3">3A.3 signed sqrt的导数与数值截断</a><a class="depth-2" href="#topic-591c356cdb">深化单元3B：小门值为什么未必关闭卷积分支</a><a class="depth-3" href="#section-3b.1">3B.1 当前位置也可能如此，不仅是历史残留</a><a class="depth-3" href="#section-3b.2">3B.2 非零卷积的完整手算</a><a class="depth-3" href="#section-3b.3">3B.3 残差也不是“不改变原信息”的保证</a><a class="depth-2" href="#topic-de1772e3bb">深化单元3C：因果性需要逐箭头证明</a><a class="depth-2" href="#topic-cb7d6b4a6a">本章连接图</a><a class="depth-2" href="#topic-8818541928">本章自检与下一步</a></nav></details><article class="prose">
+<p>本章关注同一记忆与不同上下文如何共同决定输出。</p>
+<span id="_1"></span><h2 id="topic-9257eee27f">先区分表参数、记忆与隐藏状态<a class="anchor-link" href="#topic-9257eee27f" aria-label="本节固定链接">#</a></h2>
+<p>“我在中国旅行，来到北京”和“他读了一篇历史故事，来到北京”末尾2-gram相同。固定参数和寻址设置后，这个槽读出的记忆向量相同；但主干此前看过的内容不同，所以当前隐藏状态可以不同。注意是“可以”，不保证任何两段文本都产生不同数值。</p>
+<p>把表比作工具柜：相同钥匙取同一工具，隐藏状态是当前任务描述；工具没变，是否使用、用多少可以变。类比到此为止：向量不是存好的中文工具说明，门控也不是有人在里面做决定。</p>
+<table>
+<thead>
+<tr>
+<th>名称</th>
+<th>从哪里来</th>
+<th>什么会让它变</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>表参数E</td>
+<td>初始化后通过训练更新</td>
+<td>优化器更新、显式换检查点</td>
+</tr>
+<tr>
+<td>读出的记忆e</td>
+<td>E[地址]</td>
+<td>地址变或表内容变</td>
+</tr>
+<tr>
+<td>隐藏状态h</td>
+<td>主干对当前前缀的前向计算</td>
+<td>输入、位置、主干状态或参数变</td>
+</tr>
+<tr>
+<td>key k</td>
+<td>记忆经投影与归一化</td>
+<td>e或读取器参数变</td>
+</tr>
+<tr>
+<td>query q</td>
+<td>适配实现示例直接归一化h</td>
+<td>h或归一化参数变</td>
+</tr>
+<tr>
+<td>value v</td>
+<td>e的另一条投影</td>
+<td>e或value投影参数变</td>
+</tr>
+<tr>
+<td>门g</td>
+<td>k与q计算出来的标量</td>
+<td>匹配分数或门控设置变</td>
+</tr>
+</tbody>
+</table>
+<p>“相同输入一定同隐藏状态”也有条件：相同模型、位置、状态、确定性设置且无随机dropout差异。这里比较时固定这些条件。</p>
+<p>先用一维比喻理解：同一份建议v=2，情境A给g=.8，加入1.6；情境B给g=.2，加入.4。这里只展示门控作用，.8和.2不是随意设定的生产机制，下面会算它们怎样由点积产生。</p>
+<p>本章通过时，必须能从同一个e、不同h解释门控为何可能不同，并指出何时仍相同；不能仅回答“向量不一样”。</p>
+<p>本书的专题编号与原论文节号不同。基础教学、实现示例与论文结论分别标明。</p>
+<p>本章分开学习：专题15与深化3A讲匹配/归一化；专题16与深化3B讲非零卷积及门的实际作用；专题17串联前向，深化3C检验因果性。先修不足时回第1章1A/1B，不把跳过推导当成已经掌握。</p>
+<span id="15"></span><h2 id="section-15">专题15 投影与上下文门控<a class="anchor-link" href="#section-15" aria-label="本节固定链接">#</a></h2>
+<span id="151"></span><h3 id="section-15.1">15.1 为什么查出的向量还要投影<a class="anchor-link" href="#section-15.1" aria-label="本节固定链接">#</a></h3>
+<p>记忆向量 e 是多个槽的拼接结果。模型希望从它产生两种不同用途的表示：一份用来与当前上下文匹配，一份作为实际加入主干的内容。</p>
+<pre><code class="language-text">key   = W_K e
+value = W_V e
+query = 当前隐藏状态 h 经过归一化
+</code></pre>
+<p><code>W_K,W_V</code> 是不同的可学习矩阵。<strong>key（键）</strong>用于匹配；<strong>value（值）</strong>用于提供内容；<strong>query（查询）</strong>来自当前隐藏状态。它们不是数据库中人工填写的“问题和答案”字段，而是数值表示的功能名称。</p>
+<p>适配实现示例没有额外的 query 投影 <code>W_Q</code>，而是直接对 hidden 做 <code>query_norm</code>。也没有给每个哈希头单独计算一个门控：多个头先拼接，再由投影得到一份 key/value。</p>
+<span id="152-rmsnorm"></span><h3 id="section-15.2">15.2 RMSNorm 在控制什么<a class="anchor-link" href="#section-15.2" aria-label="本节固定链接">#</a></h3>
+<p>向量各坐标可能很大或很小，直接点积会把尺度变化混入匹配分数。<strong>均方根归一化（root mean square normalization，RMSNorm）</strong>用整体尺度归一化向量：</p>
+<pre><code class="language-text">rms(x) = sqrt((x₁² + … + x_H²)/H + ε)
+RMSNorm(x)ᵢ = γᵢ × xᵢ/rms(x)
+</code></pre>
+<p>γ 是可学习的逐坐标缩放参数；ε 是很小的正数，避免零向量除以零。归一化不减均值，这与常见 LayerNorm 的机制不同。</p>
+<p>教学例子忽略极小 ε、令 γ 都为 1：<code>x=[3,4]</code>，平方平均为 12.5，开方约为 3.536，结果约为 <code>[0.849,1.131]</code>。这主要控制整体尺度，不是把每一维变成概率，也不是保证所有向量长度恰好等于 1。</p>
+<span id="153"></span><h3 id="section-15.3">15.3 从匹配分数到门控<a class="anchor-link" href="#section-15.3" aria-label="本节固定链接">#</a></h3>
+<p>先计算：</p>
+<pre><code class="language-text">k = RMSNorm(W_K e)
+q = RMSNorm(h)
+s = (q · k)/sqrt(H)
+</code></pre>
+<p>点积把多个坐标的匹配累加起来；除以 <code>sqrt(H)</code> 是维度尺度调整，使维度变化时分数不至于简单随累加项数变得过大。这不是精确限制所有分数范围的定理。</p>
+<p>当前代码默认还做<strong>带符号平方根（signed square root）</strong>：</p>
+<pre><code class="language-text">r(s) = sign(s) × sqrt(max(abs(s), 10⁻⁶))
+α = sigmoid(r(s))
+</code></pre>
+<p><code>abs</code> 取绝对值，<code>sign</code> 取正负号，零的 sign 为 0，<code>max</code> 选择较大的数。<code>s=9</code> 得 3，<code>s=-9</code> 得 -3，<code>s=0</code> 仍得 0。对绝对值很大的分数，这比直接送入 sigmoid 更温和；对 0 到 1 间的绝对值，平方根反而变大，不应笼统说它把所有分数都缩小。</p>
+<p>原论文基本门控式与本地默认选项不能混为同一行公式；本文后续完整数值例子使用适配实现示例的选项。关闭 <code>gate_signed_sqrt</code> 时，代码直接用 <code>sigmoid(s)</code>。</p>
+<span id="154"></span><h3 id="section-15.4">15.4 标量门控<a class="anchor-link" href="#section-15.4" aria-label="本节固定链接">#</a></h3>
+<p><code>α</code>，读作 alpha，是单个位置的一个数，形状 <code>[B,T,1]</code>。它乘在整个 value 向量上：<code>u=αv</code>。</p>
+<p>程序利用<strong>广播（broadcasting）</strong>，把最后一维长度 1 的系数应用到 H 个坐标。<code>[B,T,1] × [B,T,H]</code> 得到 <code>[B,T,H]</code>。</p>
+<p>这是<strong>标量门控（scalar gate）</strong>。如果每个通道有不同系数，就叫逐通道门控，形式会不同。当前并不是 1024 个维度各自独立一个 gate。</p>
+<span id="155"></span><h3 id="section-15.5">15.5 门控不是正确性裁判<a class="anchor-link" href="#section-15.5" aria-label="本节固定链接">#</a></h3>
+<p>α=0.9 表示较多保留当前 value，α=0.1 表示较少保留。它们不代表“这份知识有 90% 或 10% 的概率正确”。</p>
+<p>门控学习到的是有助于训练目标的调节规则。即使 α 很大，value 方向也可能不合适；即使 α 很小，主干也可能自己答对。要判断准确性，要看最终预测与真实目标。</p>
+<p>同一 α 乘不同长度的 v，结果大小也不同。因此不同位置只比较 gate 大小，不能直接比较它们对最终输出影响的全部大小。</p>
+<p>还有一个有用的基准：如果匹配分数为 0，sigmoid 得到 0.5，而不是自动关闭模块。这说明“没有明显正匹配”不等于“程序完全不使用记忆”，实际调节效果要在训练后检查。</p>
+<span id="16"></span><h2 id="section-16">专题16 因果卷积和残差融合<a class="anchor-link" href="#section-16" aria-label="本节固定链接">#</a></h2>
+<span id="161"></span><h3 id="section-16.1">16.1 为什么还加卷积<a class="anchor-link" href="#section-16.1" aria-label="本节固定链接">#</a></h3>
+<p>到目前为止，当前位置用局部 n-gram 查表，再根据隐藏状态调节。但相邻位置各自得到的记忆贡献之间，还可以做轻量的局部组合。</p>
+<p><strong>一维卷积（1D convolution）</strong>沿序列轴按固定相对位置做加权求和。<strong>深度卷积（depthwise convolution）</strong>在这里指每个特征通道有自己的时间权重，不在卷积操作中混合不同通道。跨通道混合已经可以通过前面的投影实现。</p>
+<p>如果单通道输入为 u，核长 3、间隔 1，一个简单因果卷积可写成：<code>cₜ=w₀uₜ₋₂+w₁uₜ₋₁+w₂uₜ</code>。它只用当前及过去，没有未来项。</p>
+<span id="162"></span><h3 id="section-16.2">16.2 适配实现示例的核长与膨胀<a class="anchor-link" href="#section-16.2" aria-label="本节固定链接">#</a></h3>
+<p><strong>卷积核长度（kernel size）</strong>是取几个时间点；<strong>膨胀率（dilation）</strong>是相邻取样点隔几个位置。当前默认核长为 4、膨胀率为 3。</p>
+<p>因此位置 t 读取的是 <code>t-9,t-6,t-3,t</code>。覆盖的最远距离为 9，包含当前位置的跨度是 10，但只有 4 个采样点，不是十个位置都逐个读取。</p>
+<p><strong>感受野（receptive field）</strong>描述某个输出可能受哪些输入影响。Engram 的卷积分支连接的是多个位置的 gated value，因此最终融合的影响范围不再只等于一个 3-gram。</p>
+<span id="163"></span><h3 id="section-16.3">16.3 准确的本地计算顺序<a class="anchor-link" href="#section-16.3" aria-label="本节固定链接">#</a></h3>
+<pre><code class="language-text">u = α × W_V e
+c = SiLU(DepthwiseCausalConv(RMSNorm(u)))
+y = u + c
+h_new = h + y
+</code></pre>
+<p>对序列中通道 j，可展开为：</p>
+<pre><code class="language-text">cₜ,ⱼ = SiLU(Σᵣ wⱼ,ᵣ × RMSNorm(u)ₜ-delay(r),ⱼ)
+delay(r) = (kernel_size - 1 - r) × dilation
+</code></pre>
+<p>不合法的跨起点位置被屏蔽。这里先归一化、再卷积、再 SiLU；不能任意交换顺序，因为非线性一般不满足交换规律。</p>
+<p>当前卷积权重默认从全零开始，初始卷积输出为零，因此刚开始 <code>y=u</code>。<strong>这不意味着整个 Engram 分支初始为零</strong>：查表、投影和门控的直接路径仍能产生非零 u。</p>
+<span id="164"></span><h3 id="section-16.4">16.4 两个需要纠正的直觉<a class="anchor-link" href="#section-16.4" aria-label="本节固定链接">#</a></h3>
+<p>第一，“当前 gate 很小，所以当前位置的整个 Engram 输出必定很小”并不充分。卷积既可能接收历史贡献，也可能因RMSNorm抵消当前gate的尺度；深化单元3B给出推导和反例。</p>
+<p>第二，分析零门梯度要说明门的函数与数值实现。简化 <code>u=αv</code> 时，固定 α=0 使到v的直接导数为零；一般可学习乘法门还需检查α对输入的导数。对于当前sigmoid，有限实数输入给α∈(0,1)，并无精确零；若浮点饱和为0，通常其反向使用α(1−α)也为0，不能再声称该门路径必有非零梯度。其他位置共享表行与卷积历史仍可能贡献梯度。</p>
+<span id="17"></span><h2 id="section-17">专题17 走完一次完整前向计算<a class="anchor-link" href="#section-17" aria-label="本节固定链接">#</a></h2>
+<p>这一章使用人为选择的小向量，目的是把每一步连接起来。它不是从正式训练模型里抽出的激活，也不是论文性能数据。</p>
+<span id="171"></span><h3 id="section-17.1">17.1 设定输入和地址<a class="anchor-link" href="#section-17.1" aria-label="本节固定链接">#</a></h3>
+<p>当前 token 是“北京”，前一个是“来到”。假设它们的压缩 ID 分别为 2 和 1。玩具配置只使用 2-gram、2 个头，每行宽度 2，隐藏维度 H=2。</p>
+<p>固定乘数取当前位置为 3、前一位置为 5：</p>
+<pre><code class="language-text">mixed = (2×3) XOR (1×5) = 6 XOR 5 = 3
+</code></pre>
+<p>两个槽行数分别为 7 和 11，偏移分别为 0 和 7：</p>
+<pre><code class="language-text">槽 1：3 mod 7 + 0 = 3
+槽 2：3 mod 11 + 7 = 10
+</code></pre>
+<p>这里使用与源码相同类型的 XOR/模数/偏移逻辑，但乘数和表内容是手设的教学数字。</p>
+<span id="172"></span><h3 id="section-17.2">17.2 查表并拼接<a class="anchor-link" href="#section-17.2" aria-label="本节固定链接">#</a></h3>
+<p>假设大表第 3 行是 <code>[1,0]</code>，第 10 行是 <code>[0,1]</code>，则拼接记忆 <code>e=[1,0,0,1]</code>，宽度 D=4。</p>
+<p>取投影矩阵：</p>
+<pre><code class="language-text">W_K = [[1,0,0, 0],
+       [0,1,0, 0]]
+
+W_V = [[2,0,0, 0],
+       [0,0,0,-1]]
+</code></pre>
+<p>相乘得到原始 key <code>[1,0]</code>，value <code>[2,-1]</code>。同一个 e 通过不同矩阵被读成了不同功能的表示。</p>
+<span id="173"></span><h3 id="section-17.3">17.3 计算门控<a class="anchor-link" href="#section-17.3" aria-label="本节固定链接">#</a></h3>
+<p>假设主干当前状态 <code>h=[1,1]</code>。为手算清晰，令 RMSNorm 的 γ 都为 1，忽略极小 ε：</p>
+<pre><code class="language-text">q = RMSNorm([1,1]) = [1,1]
+k = RMSNorm([1,0]) = [sqrt(2),0]
+s = (q·k)/sqrt(2) = 1
+r(s) = 1
+α = sigmoid(1) ≈ 0.7311
+</code></pre>
+<p>所以 <code>u=αv≈[1.4621,-0.7311]</code>。</p>
+<span id="174"></span><h3 id="section-17.4">17.4 融合并继续预测<a class="anchor-link" href="#section-17.4" aria-label="本节固定链接">#</a></h3>
+<p>假设卷积处于零初始化状态，本次 <code>c=[0,0]</code>，则：</p>
+<pre><code class="language-text">y = u
+h_new = [1,1] + [1.4621,-0.7311]
+      ≈ [2.4621,0.2689]
+</code></pre>
+<p>这个向量仍不是下一个 token 的概率。它还需进入剩余主干层和输出层。</p>
+<p>为了展示最后的连接，再用一个玩具输出层：跳过剩余主干层，两个候选“旅游”和“工作”的分数设为 <code>[h_new[0],h_new[1]]</code>。softmax 后“旅游”概率约为 0.900，“工作”约为 0.100。</p>
+<p>若标签为“旅游”，损失约 0.106；若标签为“工作”，损失约 2.299。前向得到的记忆和门控相同，训练标签不同会改变损失及梯度。真实模型有完整词表与剩余层，不能把这两个候选的玩具分数当成真实词概率。</p>
+<span id="175"></span><h3 id="section-17.5">17.5 改上下文时哪一步变化<a class="anchor-link" href="#section-17.5" aria-label="本节固定链接">#</a></h3>
+<p>如果仍查到同一个 e，但主干状态换成 <code>h=[-1,-1]</code>，在相同简化条件下，q 变号，s 变为 -1，gate 约为 0.2689。地址、表行、投影矩阵都没变，使用强度却变了。</p>
+<p>这就是“地址静态、读出随上下文动态变化”的具体含义。静态指相同输入组合按固定规则寻址，不代表表参数永远不更新。</p>
+<span id="_2"></span><h2 id="topic-a39e424238">补充推导：门控分数的每一层究竟改变什么<a class="anchor-link" href="#topic-a39e424238" aria-label="本节固定链接">#</a></h2>
+<p>令原始分数s=(k·q)/sqrt(H)。使用除sqrt(H)的一个常见动机是：若坐标乘积近似不相关且方差相近，H项之和的方差随H增长，标准差随sqrt(H)增长；相除能缓解随维度增大而让sigmoid过早饱和。实际归一化坐标并非严格独立，因此这是设计动机，不是保证所有数据都有单位方差的定理。</p>
+<p>教学理想函数f(s)=sign(s)sqrt(|s|)。s=4变2，s=.25变.5，s=−4变−2。它压缩大绝对值，但放大小绝对值；不是“所有分数都缩小”。f保留正负，sigmoid(f)把它转成门值。源码使用abs().clamp_min(1e−6)之后开方再乘sign，必须与理想函数区分。s=0时sign=0，实际得到门.5，而非1；极小非零s附近存在截断带来的微小跳变，不能在0直接套理想函数的导数。</p>
+<p>若两个不同隐藏状态归一化后都与k正交，点积都是0，门都是.5。若两个h只是正比例缩放且忽略ε、γ固定，RMSNorm也相同。因此“上下文不同所以门一定不同”是过强结论。</p>
+<span id="3a"></span><h2 id="topic-5640d737b3">深化单元3A：归一化的几何与门控的概率边界<a class="anchor-link" href="#topic-5640d737b3" aria-label="本节固定链接">#</a></h2>
+<p>专题15之后学习本单元；对应 E3-17、E3-18、E3-22。必须区分“稳定尺度”“方向匹配”“概率正确性”，它们不是同一件事。</p>
+<span id="3a1-rmsnorm"></span><h3 id="section-3a.1">3A.1 RMSNorm保留什么，又抹去什么<a class="anchor-link" href="#section-3a.1" aria-label="本节固定链接">#</a></h3>
+<p>先设γ全1、ε=0且x≠0。r=||x||₂/sqrt(H)，所以RMSNorm(x)=sqrt(H)x/||x||₂，输出长度是sqrt(H)，不是1；方向不变，正比例缩放的信息消失。例如[1,2]与[10,20]得到同一输出。</p>
+<p>ε&gt;0时正比例不变性只是近似，尤其在很小输入处不能忽略。γ逐坐标可学习后，方向也可能改变，长度不再固定。归一化不代表每维变成0均值、1方差。</p>
+<p>LayerNorm的基本形式先减坐标平均μ，再除sqrt(平均(x_i−μ)²+ε)，然后可带γ、β。减均值使它对整体平移x+c·1具有不变性（固定γ、β时）；RMSNorm一般没有这个性质。例如[1,2]与[2,3]的RMS归一化方向不同，而LayerNorm在相同设置下相同。H=1时减均值会消去唯一坐标变化，这也说明不能混用两者。</p>
+<p>当k、q都满足γ=1、ε=0，柯西–施瓦茨给|k·q|≤||k||||q||=H，所以|s|≤sqrt(H)。推导只用长度和点积，不需要“坐标独立”。若γ不是全1，这个具体上界不能原样用；可以改用实际范数界。H=2时，默认signed sqrt下的门值并不能在这些严格假设下任意逼近0或1。</p>
+<p>这是和“除sqrt(H)用于控制方差”不同的两种论证：一个是给定范数的确定上界，一个是带分布假设的尺度动机。学会分开它们，才能看懂公式的适用范围。<a href="https://docs.pytorch.org/docs/stable/generated/torch.nn.RMSNorm.html">PyTorch RMSNorm定义</a>可核对ε所在位置与逐坐标缩放；本节几何推论由该定义直接计算。</p>
+<span id="3a2-sigmoidattentionsoftmax"></span><h3 id="section-3a.2">3A.2 sigmoid门不是attention的softmax权重<a class="anchor-link" href="#section-3a.2" aria-label="本节固定链接">#</a></h3>
+<p>sigmoid(s)=1/(1+exp(−s))，由求导得到σ'(s)=σ(s)[1−σ(s)]。它把一个标量独立压到(0,1)，无“所有位置门值相加必须为1”的要求。三个位置的门都可以接近0.9。</p>
+<p>softmax则在指定集合内竞争分配总和1。其导数：</p>
+<pre><code>∂p_i/∂z_j=p_i(δ_ij−p_j)
+</code></pre>
+<p>推法是对exp(z_i)/Σexp(z_k)使用商法则；分子只在i=j时产生导数，分母每个z_j都影响。δ_ij是相等时1、否则0。于是提高一个logit通常会压低其他类别的概率。</p>
+<p>反例：三个分数全为0，逐个sigmoid都为0.5，合计1.5；softmax全为1/3。把两个算子互换，不是实现细节，而是改变门控语义。</p>
+<span id="3a3-signed-sqrt"></span><h3 id="section-3a.3">3A.3 signed sqrt的导数与数值截断<a class="anchor-link" href="#section-3a.3" aria-label="本节固定链接">#</a></h3>
+<p>理想f(s)=sign(s)sqrt(|s|)，在s≠0处f'(s)=1/(2sqrt(|s|))，正负两边导数都为正；它在0连续，但没有有限导数。</p>
+<p>本地代码则是sign(s)sqrt(max(|s|,δ))，δ=10⁻⁶。0&lt;|s|&lt;δ时，正半边恒为sqrt(δ)，负半边恒为−sqrt(δ)，局部导数为0；s=0取0，因此零点有跳变。|s|=δ处也有分段边界。默认autograd在这些特殊点给出的规则不等于一个处处存在的数学导数。</p>
+<p>这意味着“零附近斜率很大”的理想直觉不能直接用于实际截断带。完整求导还要乘sigmoid的g(1−g)，不能只比较f的斜率。数值梯度检验应先选远离这些点的输入，再单独测试边界行为。</p>
+<span id="3b"></span><h2 id="topic-591c356cdb">深化单元3B：小门值为什么未必关闭卷积分支<a class="anchor-link" href="#topic-591c356cdb" aria-label="本节固定链接">#</a></h2>
+<p>这是完整机制的一部分，不是可略过的工程注脚。先读专题16，再做 E3-19、E3-20。结论来自本地顺序“门控→RMSNorm→卷积”，不能套到所有记忆模块上。</p>
+<span id="3b1"></span><h3 id="section-3b.1">3B.1 当前位置也可能如此，不仅是历史残留<a class="anchor-link" href="#section-3b.1" aria-label="本节固定链接">#</a></h3>
+<p>设u=g v，g&gt;0，m₂=(1/H)Σv_i²。先令归一化γ=1，则：</p>
+<pre><code>RMSNorm(gv)=gv/sqrt(g²m₂+ε)
+            =v/sqrt(m₂+ε/g²)
+</code></pre>
+<p>若ε=0且v非零，g精确消去。比如v=[1,1]，g=.8或.001，归一化后都是[1,1]。直接支路u缩小了800倍，送入卷积的当前向量却一样！</p>
+<p>真实ε&gt;0时，控制衰减的是g²m₂和ε谁更大，而不是仅看g是否“小于0.1”。取v=[1,1]、ε=10⁻⁶，归一化每坐标为g/sqrt(g²+ε)：</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: right;">g</th>
+<th style="text-align: right;">直接支路每坐标u</th>
+<th style="text-align: right;">送入卷积的归一化坐标</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">约0.9999995</td>
+</tr>
+<tr>
+<td style="text-align: right;">0.01</td>
+<td style="text-align: right;">0.01</td>
+<td style="text-align: right;">约0.9950</td>
+</tr>
+<tr>
+<td style="text-align: right;">0.001</td>
+<td style="text-align: right;">0.001</td>
+<td style="text-align: right;">约0.7071</td>
+</tr>
+<tr>
+<td style="text-align: right;">0.00001</td>
+<td style="text-align: right;">0.00001</td>
+<td style="text-align: right;">约0.0100</td>
+</tr>
+</tbody>
+</table>
+<p>转折量级是g≈sqrt(ε/m₂)。非单位γ再按通道缩放，不恢复原来的g倍衰减。v=0或g=0时，ε&gt;0保证归一化输出为0；不能拿ε=0时的消去公式跨过0。</p>
+<p>因此有两个独立反例：
+1. 当前门小，历史位置的卷积贡献仍可非零；
+2. 即使没有历史贡献，当前u的尺度也可能被RMSNorm大幅恢复。</p>
+<p>门仍然有意义：它直接改变u，也可在ε主导区影响归一化结果，且训练会联动其他参数。但不能把gate图直接翻译成“整个模块的贡献百分比”。想真正研究移除某位置影响，应定义干预点，例如同时阻断该u的直接路径和归一化后路径，并注明这改变了什么。</p>
+<span id="3b2"></span><h3 id="section-3b.2">3B.2 非零卷积的完整手算<a class="anchor-link" href="#section-3b.2" aria-label="本节固定链接">#</a></h3>
+<p>先给出已计算好的u，暂不反推产生这些u的表与门，目的是独立检验卷积算子。H=2，核长2、dilation=1，两个通道的过去/当前权重均为[1,1]，γ=1、ε=0，无跨文档边界：</p>
+<pre><code>u_(t−1)=[1,1]     → n_(t−1)=[1,1]
+u_t=[0.1,−0.1]    → n_t=[1,−1]
+卷积加权和z_t=n_(t−1)+n_t=[2,0]
+c_t=SiLU(z_t)=[2σ(2),0]≈[1.761594,0]
+</code></pre>
+<p>若h_t=[0,1]，最终h'_t=h_t+u_t+c_t≈[1.861594,0.9]。每一步先区分n、z、c，不把卷积线性输出当激活后的结果。</p>
+<p>若t变成新文档首位置，过去项必须屏蔽，z=[1,−1]，c≈[.731059,−.268941]，最终h'≈[.831059,.631059]。不是把整个卷积分支清零，因为当前项合法。</p>
+<p>如果把SiLU提前到各输入上再相加，得到的通常是另一结果：SiLU(a+b)不等于SiLU(a)+SiLU(b)。同理不能在归一化前后随意移动g。</p>
+<span id="3b3"></span><h3 id="section-3b.3">3B.3 残差也不是“不改变原信息”的保证<a class="anchor-link" href="#section-3b.3" aria-label="本节固定链接">#</a></h3>
+<p>h'=h+y包含h的直接加项，但不同(h,y)可能加成同一个h'，例如(1,−1)与(2,−2)都变0。因此保留计算路径不意味着输出仍能无损恢复输入。</p>
+<p>“模块有帮助”必须由训练后质量与代价评估，不由存在残差或gate自动证明；门可减小某些不合适增量，但不保证学习到最佳开关。</p>
+<span id="3c"></span><h2 id="topic-de1772e3bb">深化单元3C：因果性需要逐箭头证明<a class="anchor-link" href="#topic-de1772e3bb" aria-label="本节固定链接">#</a></h2>
+<p>对应 E3-21。令“位置t可见输入”仅为本段截至t的token。若：
+1. h_t仅依赖可见前缀；
+2. e_t只由截至t的合法局部ID和固定表得到；
+3. g_t、u_t只由h_t、e_t及参数计算；
+4. c_t只用合法u_(t−delay)，且delay≥0；</p>
+<p>则这些函数的复合仍只依赖截至t的输入。这是因果性证明，不是“代码名字里有causal”就成立。训练反向把后位置误差传回过去表示，不违反这个前向依赖条件。</p>
+<p>卷积抽样跨度是(K−1)d+1，却不等于整个Engram输出只看这么多个原token：每个u已含自己的n-gram和h；h又可能汇聚更长前缀。卷积提供的新增显式时间连接是局部的，模块整体上下文依赖未必局限于该窗口。</p>
+<p>反例测试要控制变量：固定前缀hidden，仅追加未来token可测试适配器；重新运行完整主干后再比较可测试整个模型。只做前者不能宣布主干因果性已经验证。</p>
+<p>论文与实现核对范围：<a href="https://arxiv.org/html/2601.07372v1#S2">Engram论文v1第2节</a>介绍寻址、门控和局部融合；本教材的signed sqrt截断、边界行为和上面的门—归一化分析以本地适配实现示例（与官方演示分开）为准。教学推导不冒充论文已经报告过的实验发现。</p>
+<span id="_3"></span><h2 id="topic-cb7d6b4a6a">本章连接图<a class="anchor-link" href="#topic-cb7d6b4a6a" aria-label="本节固定链接">#</a></h2>
+<pre><code class="language-text">                 e ─→ Wk ─→ RMSNorm ─→ k ─┐
+h ─→ RMSNorm ─→ q ────────────────────────点积→signed sqrt→sigmoid→g
+                 e ─→ Wv ─→ v ───────────────────────────────────×→u
+h ──────────────────────────────────────────────────────────────────┐
+u ─────────直接分支──────────────────────────────────────────────────加→h'
+u ─→ RMSNorm ─→ 因果逐通道卷积 ─→ SiLU ──────────────────────────────┘
+</code></pre>
+<p>读图：横向是前向信息流；g与v相乘得到u；三个加法输入是原h、u、卷积输出。卷积读取历史u，所以当前g=0并不保证历史贡献也消失。下一章沿这些箭头反方向传回梯度。</p>
+<span id="_4"></span><h2 id="topic-8818541928">本章自检与下一步<a class="anchor-link" href="#topic-8818541928" aria-label="本节固定链接">#</a></h2>
+<p>合上正文，说明本章对象是什么、解决什么问题、给一个数值例子、列出成立条件和反例。说不出“为什么”时，先回相应专题，不靠多背术语。</p>
+<p>按<a href="/engram/ch03/exercises.html">本章练习</a>完成基础组，再做纠错与综合组；讲义中的示范不是你的独立成绩。下一章：<a href="/engram/ch04/lecture.html">代码与梯度</a>。</p></article><nav class="chapter-pagination" aria-label="章节翻页"><a href="/engram/ch02/lecture.html">上一章</a><a href="/engram/ch04/lecture.html">下一章</a></nav><footer class="page-footer"><a href="/engram/">Engram</a><a href="/learning/">全部课程</a><a href="https://tavisj.top/project-gallery/">Projects</a></footer></main><aside class="toc" aria-label="本页小节"><p class="toc-label">本页目录</p><nav><a class="depth-2" href="#topic-9257eee27f">先区分表参数、记忆与隐藏状态</a><a class="depth-2" href="#section-15">专题15 投影与上下文门控</a><a class="depth-3" href="#section-15.1">15.1 为什么查出的向量还要投影</a><a class="depth-3" href="#section-15.2">15.2 RMSNorm 在控制什么</a><a class="depth-3" href="#section-15.3">15.3 从匹配分数到门控</a><a class="depth-3" href="#section-15.4">15.4 标量门控</a><a class="depth-3" href="#section-15.5">15.5 门控不是正确性裁判</a><a class="depth-2" href="#section-16">专题16 因果卷积和残差融合</a><a class="depth-3" href="#section-16.1">16.1 为什么还加卷积</a><a class="depth-3" href="#section-16.2">16.2 适配实现示例的核长与膨胀</a><a class="depth-3" href="#section-16.3">16.3 准确的本地计算顺序</a><a class="depth-3" href="#section-16.4">16.4 两个需要纠正的直觉</a><a class="depth-2" href="#section-17">专题17 走完一次完整前向计算</a><a class="depth-3" href="#section-17.1">17.1 设定输入和地址</a><a class="depth-3" href="#section-17.2">17.2 查表并拼接</a><a class="depth-3" href="#section-17.3">17.3 计算门控</a><a class="depth-3" href="#section-17.4">17.4 融合并继续预测</a><a class="depth-3" href="#section-17.5">17.5 改上下文时哪一步变化</a><a class="depth-2" href="#topic-a39e424238">补充推导：门控分数的每一层究竟改变什么</a><a class="depth-2" href="#topic-5640d737b3">深化单元3A：归一化的几何与门控的概率边界</a><a class="depth-3" href="#section-3a.1">3A.1 RMSNorm保留什么，又抹去什么</a><a class="depth-3" href="#section-3a.2">3A.2 sigmoid门不是attention的softmax权重</a><a class="depth-3" href="#section-3a.3">3A.3 signed sqrt的导数与数值截断</a><a class="depth-2" href="#topic-591c356cdb">深化单元3B：小门值为什么未必关闭卷积分支</a><a class="depth-3" href="#section-3b.1">3B.1 当前位置也可能如此，不仅是历史残留</a><a class="depth-3" href="#section-3b.2">3B.2 非零卷积的完整手算</a><a class="depth-3" href="#section-3b.3">3B.3 残差也不是“不改变原信息”的保证</a><a class="depth-2" href="#topic-de1772e3bb">深化单元3C：因果性需要逐箭头证明</a><a class="depth-2" href="#topic-cb7d6b4a6a">本章连接图</a><a class="depth-2" href="#topic-8818541928">本章自检与下一步</a></nav><button class="back-top">返回顶部</button></aside>
+<dialog id="search-dialog" aria-labelledby="search-title"><div class="search-head"><span id="search-title">搜索 Engram（仅本课程）</span><button class="search-close icon-btn" aria-label="关闭搜索">×</button></div><label class="search-field"><input id="search-input" type="search" aria-label="搜索关键词" placeholder="输入知识点、题号或第3章"></label><p id="search-status" role="status">输入知识点、题号或章节名称</p><div id="search-results"></div></dialog><div class="toast" role="status" aria-live="polite"></div></body></html>

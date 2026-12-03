@@ -1,0 +1,92 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light dark"><title>第03章 答案与深度解析：上下文与融合 · Engram</title><meta name="description" content="Engram中文教材：从必要基础到条件记忆、数学机制与实验分析。"><link rel="canonical" href="https://tavis-jiang.github.io/engram/ch03/answers.html"><link rel="stylesheet" href="/engram/katex.min.css"><link rel="stylesheet" href="/linear-algebra/styles.css"><link rel="stylesheet" href="/engram/styles.css"><script src="/engram/preferences.js"></script><script defer src="/engram/app.js"></script><script defer src="/engram/katex.min.js"></script><script defer src="/engram/auto-render.min.js"></script><script defer src="/engram/enhance.js"></script></head>
+<body class="reader-page" data-page="ch03/answers.html" data-chapter="3" data-kind="answers"><a class="skip" href="#main">跳至正文</a><header class="topbar"><a class="brand" href="/engram/"><span class="brand-mark">E</span><span>Engram<small>TAVIS · STUDY</small></span></a><div class="header-tools"><button class="search-open" aria-label="搜索Engram课程">搜索<span>本课程</span></button><button id="font-size" class="icon-btn" aria-label="调整字号">Aa</button><button id="theme-toggle" class="icon-btn" aria-label="切换深色模式">◐</button><button id="menu-toggle" class="icon-btn mobile-only" aria-label="展开章节目录" aria-controls="sidebar" aria-expanded="false">☰</button></div></header><button class="sidebar-shade" aria-label="关闭章节目录" tabindex="-1"></button><aside id="sidebar" class="sidebar" aria-label="Engram章节目录"><a class="sidebar-home" href="/engram/">Engram 课程首页</a><nav class="side-categories"><a href="/learning/">返回全部课程</a><a href="/engram/lab.html">代码与实验</a><a href="/engram/sources.html">来源与版本</a></nav><nav><a class="chapter-link " href="/engram/ch01/lecture.html"><span class="chapter-num">01</span><span>动机与训练</span></a><a class="chapter-link " href="/engram/ch02/lecture.html"><span class="chapter-num">02</span><span>寻址与记忆</span></a><a class="chapter-link current" href="/engram/ch03/lecture.html"><span class="chapter-num">03</span><span>上下文与融合</span></a><a class="chapter-link " href="/engram/ch04/lecture.html"><span class="chapter-num">04</span><span>代码与梯度</span></a><a class="chapter-link " href="/engram/ch05/lecture.html"><span class="chapter-num">05</span><span>系统成本</span></a><a class="chapter-link " href="/engram/ch06/lecture.html"><span class="chapter-num">06</span><span>实验与研究</span></a></nav></aside>
+<main id="main" class="reader-main"><div class="reading-meta"><a href="/learning/">Study</a> / <a href="/engram/">Engram</a></div><header class="chapter-header"><h1>第03章 答案与深度解析：上下文与融合</h1></header><nav class="reading-tabs" aria-label="本章内容"><a href="/engram/ch03/lecture.html" >正文</a><a href="/engram/ch03/exercises.html" >练习</a><a href="/engram/ch03/answers.html" aria-current=page>解析</a></nav><details class="mobile-toc"><summary>本页目录</summary><nav><a class="depth-2" href="#e3-01">E3-01｜参数和状态</a><a class="depth-2" href="#e3-02">E3-02｜算子区分</a><a class="depth-2" href="#e3-03">E3-03｜同工具不同用法</a><a class="depth-2" href="#e3-04">E3-04｜卷积需要什么</a><a class="depth-2" href="#e3-05">E3-05｜RMS归一化</a><a class="depth-2" href="#e3-06">E3-06｜门控复合函数</a><a class="depth-2" href="#e3-07">E3-07｜门控残差</a><a class="depth-2" href="#e3-08">E3-08｜卷积延迟</a><a class="depth-2" href="#e3-09">E3-09｜门控极端</a><a class="depth-2" href="#e3-10">E3-10｜形状与缩放辨错</a><a class="depth-2" href="#e3-11">E3-11｜构造同门反例</a><a class="depth-2" href="#e3-12">E3-12｜前缀不变性</a><a class="depth-2" href="#e3-13">E3-13｜完整前向</a><a class="depth-2" href="#e3-14">E3-14｜机制消融规划</a><a class="depth-2" href="#e3-15">E3-15｜讲解三条支路</a><a class="depth-2" href="#e3-16">E3-16｜回应读者质疑</a><a class="depth-2" href="#topic-0134f729b6">深化任务解析（17–22）</a><a class="depth-2" href="#e3-17">E3-17｜归一化的几何条件</a><a class="depth-2" href="#e3-18">E3-18｜sigmoid与softmax不能互换</a><a class="depth-2" href="#e3-19">E3-19｜反驳“小门必然小卷积”</a><a class="depth-2" href="#e3-20">E3-20｜非零卷积和重置</a><a class="depth-2" href="#e3-21">E3-21｜因果性证明与破坏性测试</a><a class="depth-2" href="#e3-22">E3-22｜真实截断函数的分段导数</a></nav></details><article class="prose"><p class="notice">这里是独立解析。请先保存自己的解题过程，再核对思路与条件。</p>
+<p>这是独立参考文件，含完整解法。打开前先保存原答；阅读或照抄后只能记订正，不自动记H0。开放题允许其他符合条件的方案。</p>
+<p>每题默认4分：结论1、关键理由/过程1、条件或误区1、自检与表达1；开放题按其专门四点。只答一个正确数而无过程最多对应结果分。下列“检查与迁移”也是核对自己解释的标准，不要求背原文。</p>
+<h2 id="e3-01">E3-01｜参数和状态<a class="anchor-link" href="#e3-01" aria-label="本节固定链接">#</a></h2><p class="pair-link"><a href="exercises.html#e3-01">返回原题</a></p>
+<p><strong>参考解法与依据：</strong> e相同；k和v只由e及固定读取器决定所以相同；h可能不同，q可能不同，g可能不同但不保证。若改变参数/地址/随机设置，前提不再成立。</p>
+<p><strong>易错原因：</strong> 不区分哪种向量就说“向量都不同”；或说同e必同g。</p>
+<p><strong>检查、迁移与评分要点：</strong> 沿数据依赖箭头逐一判断：没有来自h的路径就不随这次h变化。</p>
+<h2 id="e3-02">E3-02｜算子区分<a class="anchor-link" href="#e3-02" aria-label="本节固定链接">#</a></h2><p class="pair-link"><a href="exercises.html#e3-02">返回原题</a></p>
+<p><strong>参考解法与依据：</strong> 点积两个H维向量得标量；投影D维到H维；sigmoid保留输入形状，门是标量故仍标量；RMSNorm保留H维；残差要求同形状相加。本实现query直接对h归一化，没有额外Wq。</p>
+<p><strong>易错原因：</strong> 把其他attention结构的Wq套入适配实现示例；把sigmoid本身当降维算子。</p>
+<p><strong>检查、迁移与评分要点：</strong> 给每步标输入/输出形状；缩放和unsqueeze不新增特征信息。</p>
+<h2 id="e3-03">E3-03｜同工具不同用法<a class="anchor-link" href="#e3-03" aria-label="本节固定链接">#</a></h2><p class="pair-link"><a href="exercises.html#e3-03">返回原题</a></p>
+<p><strong>参考解法与依据：</strong> 同一工具可按当前任务使用多少；对应同e产生固定k/v，h提供q，匹配决定g。实际是可训练数值运算，不是人工标注用途或内部小人判断；g高也不等于可解释的人类信心。</p>
+<p><strong>易错原因：</strong> 把类比当具体实现，或把gate直接解读成事实正确概率。</p>
+<p><strong>检查、迁移与评分要点：</strong> 解释应能回到e,h,k,q,g数值路径，而不是只停在故事。</p>
+<h2 id="e3-04">E3-04｜卷积需要什么<a class="anchor-link" href="#e3-04" aria-label="本节固定链接">#</a></h2><p class="pair-link"><a href="exercises.html#e3-04">返回原题</a></p>
+<p><strong>参考解法与依据：</strong> 查表依赖局部ID，卷积能组合相邻时间的已门控表示，作用对象不同。因果卷积只读当前/过去u，例如当前输出含.5u_t+.2u_(t−1)，不读u_(t+1)。可能有益需实验验证。</p>
+<p><strong>易错原因：</strong> 认为任何跨时间混合就是泄漏；或以相同局部范围断言模块完全重复。</p>
+<p><strong>检查、迁移与评分要点：</strong> 写出时间索引，所有来源≤t；跨文档还需额外屏蔽。</p>
+<span id="e3-05rms"></span><h2 id="e3-05">E3-05｜RMS归一化<a class="anchor-link" href="#e3-05" aria-label="本节固定链接">#</a></h2><p class="pair-link"><a href="exercises.html#e3-05">返回原题</a></p>
+<p><strong>参考解法与依据：</strong> r=sqrt((9+16)/2)=sqrt12.5；结果约[.848528,1.131371]，平方和2。除长度5得[.6,.8]，平方和1。全零时若ε=0发生0/0，不能忽略；ε&gt;0输出零。</p>
+<p><strong>易错原因：</strong> 把RMSNorm当单位长度归一化；把教学忽略ε推广到所有输入。</p>
+<p><strong>检查、迁移与评分要点：</strong> 用平均平方接近1检查，注意γ非1时该性质会改变。</p>
+<h2 id="e3-06">E3-06｜门控复合函数<a class="anchor-link" href="#e3-06" aria-label="本节固定链接">#</a></h2><p class="pair-link"><a href="exercises.html#e3-06">返回原题</a></p>
+<p><strong>参考解法与依据：</strong> f依次2、.5、0、−2。|s|&gt;1缩小，0&lt;|s|&lt;1放大。源码先把abs下限截到1e−6再开方乘sign；s=0仍0，极小非零得到±.001，不是理想连续曲线。g在s=0时.5。</p>
+<p><strong>易错原因：</strong> 漏sign使负分也正；把sqrt一概叫压缩。</p>
+<p><strong>检查、迁移与评分要点：</strong> 用s=.25反驳“都缩小”；不要在截断点套理想导数。</p>
+<h2 id="e3-07">E3-07｜门控残差<a class="anchor-link" href="#e3-07" aria-label="本节固定链接">#</a></h2><p class="pair-link"><a href="exercises.html#e3-07">返回原题</a></p>
+<p><strong>参考解法与依据：</strong> u=.25v=[.5,1]；h'=h+u+c=[1.6,−.2]。g=0时u=[0,0]，h'=[1.1,−1.2]。不能把历史c一同自动置零。</p>
+<p><strong>易错原因：</strong> 把当前直接分支关闭误当整个模块恒等；忘原h残差。</p>
+<p><strong>检查、迁移与评分要点：</strong> 按三个加数逐坐标核对；若所有卷积来源均为零且无bias，才可另推c=0。</p>
+<h2 id="e3-08">E3-08｜卷积延迟<a class="anchor-link" href="#e3-08" aria-label="本节固定链接">#</a></h2><p class="pair-link"><a href="exercises.html#e3-08">返回原题</a></p>
+<p><strong>参考解法与依据：</strong> 按最旧到当前读u1,u3,u5，延迟4、2、0。新文档第2个token只有当前与前1步属于本段，因此延迟2和4都跨边界，应置零，仅u5有效。</p>
+<p><strong>易错原因：</strong> 把dilation=2理解成kernel翻倍；只看绝对索引而不看段内位置。</p>
+<p><strong>检查、迁移与评分要点：</strong> 窗口跨度=(K−1)d+1=5，但实际只抽3点；段内位置1小于延迟2/4。</p>
+<h2 id="e3-09">E3-09｜门控极端<a class="anchor-link" href="#e3-09" aria-label="本节固定链接">#</a></h2><p class="pair-link"><a href="exercises.html#e3-09">返回原题</a></p>
+<p><strong>参考解法与依据：</strong> σ(0)=.5；不同h可以产生同归一化query或同点积；零卷积权重关闭的是卷积分支，g×value分支仍可能非零。若value投影/表恰好零另当别论。</p>
+<p><strong>易错原因：</strong> 把gate logits与gate混淆；把一条分支推成全部分支。</p>
+<p><strong>检查、迁移与评分要点：</strong> 分别用σ定义、忽略ε时h正比例缩放、非零v作为三个反例；保留实际ε时可改用与同一k正交的不同h构造同分数，明确额外条件。</p>
+<h2 id="e3-10">E3-10｜形状与缩放辨错<a class="anchor-link" href="#e3-10" aria-label="本节固定链接">#</a></h2><p class="pair-link"><a href="exercises.html#e3-10">返回原题</a></p>
+<p><strong>参考解法与依据：</strong> 当前门从H维k、q点积得到每位置一个标量，再广播乘H维v；不是D个逐特征门。点积求和轴H，所以当前代码除sqrt(H)，D是拼接记忆宽度。可以研究其他门，但不能冒称相同实现。</p>
+<p><strong>易错原因：</strong> 把输入宽度和点积宽度混同；把设计变体当现有事实。</p>
+<p><strong>检查、迁移与评分要点：</strong> 标出e[D]→k[H]、q[H]→s[]→g[1]→u[H]，维度即可定位。</p>
+<h2 id="e3-11">E3-11｜构造同门反例<a class="anchor-link" href="#e3-11" aria-label="本节固定链接">#</a></h2><p class="pair-link"><a href="exercises.html#e3-11">返回原题</a></p>
+<p><strong>参考解法与依据：</strong> 原始key归一化为k=[sqrt2,0]。hA=[1,1]、hB=[2,2]归一化后都[1,1]，分数均1、默认门均约.731059。改hC=[−1,1]，归一化后相同幅度但首项负，分数−1、门约.268941。改变的是query来源，不是e或表参数。</p>
+<p><strong>易错原因：</strong> 只给两个不同h而不算归一化；或暗中改变k。</p>
+<p><strong>检查、迁移与评分要点：</strong> 三组r均按定义算，比较缩放点积；这检验从前缀状态到gate的依赖。</p>
+<h2 id="e3-12">E3-12｜前缀不变性<a class="anchor-link" href="#e3-12" aria-label="本节固定链接">#</a></h2><p class="pair-link"><a href="exercises.html#e3-12">返回原题</a></p>
+<p><strong>参考解法与依据：</strong> 分别处理原序列和追加序列，比较前5位置地址、e、g、u、卷积和输出，允许适当浮点容差。双向卷积、未来窗口、错误padding/position边界、缓存污染可能破坏；本测试条件固定前缀hidden，不验证主干本身因果性。</p>
+<p><strong>易错原因：</strong> 只看最终token，或把完整模型不同的hidden归因于Engram。</p>
+<p><strong>检查、迁移与评分要点：</strong> 分阶段比对定位首次差异，比只比最终loss更容易定位错误。</p>
+<h2 id="e3-13">E3-13｜完整前向<a class="anchor-link" href="#e3-13" aria-label="本节固定链接">#</a></h2><p class="pair-link"><a href="exercises.html#e3-13">返回原题</a></p>
+<p><strong>参考解法与依据：</strong> 可用e=[1,0,0,1]，Wk取前两项，Wv输出[2e0,−e3]，h=[1,1]，γ1且忽略ε，卷积零。得k=[sqrt2,0]、q=[1,1]、s1、g≈.731059、v[2,−1]、u[1.462117,−.731059]、h'[2.462117,.268941]。真实ε非零、多槽和非零卷积需保留。</p>
+<p><strong>易错原因：</strong> 给出数值却不标维度或省略归一化；将玩具参数称为生产参数。</p>
+<p><strong>检查、迁移与评分要点：</strong> 四点：设置完备、各步合法、数值核对、简化条件；不同合法例子同样可得满分。</p>
+<h2 id="e3-14">E3-14｜机制消融规划<a class="anchor-link" href="#e3-14" aria-label="本节固定链接">#</a></h2><p class="pair-link"><a href="exercises.html#e3-14">返回原题</a></p>
+<p><strong>参考解法与依据：</strong> 固定数据预算等条件，重训常数门/上下文门、开关因果卷积的对照，记录质量与成本。非因果卷积若访问预测所不可见的未来会泄漏，只能作为泄漏检测/诊断，不可作为公平候选。训练后直接关门测依赖与重训消融需分开。</p>
+<p><strong>易错原因：</strong> 把非法未来信息带来的低loss当创新；不同训练条件直接比较。</p>
+<p><strong>检查、迁移与评分要点：</strong> 四点：固定条件、合法变体、泄漏识别、重训与干预区别。</p>
+<h2 id="e3-15">E3-15｜讲解三条支路<a class="anchor-link" href="#e3-15" aria-label="本节固定链接">#</a></h2><p class="pair-link"><a href="exercises.html#e3-15">返回原题</a></p>
+<p><strong>参考解法与依据：</strong> h保留主干已有表示，u是当前记忆经上下文门控后的增量，c是u的因果时间加工分支。它们同为H维才能相加；是增量融合不是将h丢弃。增量可能正负都有，也不保证有益。</p>
+<p><strong>易错原因：</strong> 把残差说成总能保留所有信息或必然稳定提高性能。</p>
+<p><strong>检查、迁移与评分要点：</strong> 四点：三项来源、相加形状、不是覆盖、没有效果保证。</p>
+<h2 id="e3-16">E3-16｜回应读者质疑<a class="anchor-link" href="#e3-16" aria-label="本节固定链接">#</a></h2><p class="pair-link"><a href="exercises.html#e3-16">返回原题</a></p>
+<p><strong>参考解法与依据：</strong> 寻址由局部token及固定规则决定，适配实现示例不由hidden选地址；读后用hidden的归一化query与记忆key配合决定gate。长上下文通过主干状态影响使用方式，不必影响地址。表局部、读取后的融合上下文化，两者不冲突。</p>
+<p><strong>易错原因：</strong> 把上下文感知自动等价于语义检索或动态地址。</p>
+<p><strong>检查、迁移与评分要点：</strong> 四点：固定局部寻址、query来源、读后门控、长上下文路径及边界。</p>
+<span id="1722"></span><h2 id="topic-0134f729b6">深化任务解析（17–22）<a class="anchor-link" href="#topic-0134f729b6" aria-label="本节固定链接">#</a></h2>
+<p>须写归一化ε、γ和文档边界条件。仅复述“有历史所以不为零”不足以通过门—归一化题。</p>
+<h2 id="e3-17">E3-17｜归一化的几何条件<a class="anchor-link" href="#e3-17" aria-label="本节固定链接">#</a></h2><p class="pair-link"><a href="exercises.html#e3-17">返回原题</a></p>
+<p>x的r=sqrt5，输出[1/sqrt5,3/sqrt5]；2x相同。x+[1,1]=[2,4]的r=sqrt10，输出[2/sqrt10,4/sqrt10]，不同。非零x且γ=1、ε=0时输出平方和H，因此长度sqrt(H)；两向量点积绝对值≤H，s绝对值≤sqrt(H)。</p>
+<p>若两套归一化γ都改为[2,2]，每个长度变为2sqrtH，分数界可变4sqrtH，旧界不再成立。LayerNorm减均值，因此固定缩放/偏置下对整体平移不变；RMSNorm不减均值。实际ε&gt;0时缩放不变性一般只是近似。</p>
+<span id="e3-18sigmoidsoftmax"></span><h2 id="e3-18">E3-18｜sigmoid与softmax不能互换<a class="anchor-link" href="#e3-18" aria-label="本节固定链接">#</a></h2><p class="pair-link"><a href="exercises.html#e3-18">返回原题</a></p>
+<p>每个sigmoid(ln3)=3/4；softmax两项都是1/2。sigmoid求导得到g(1−g)；softmax非对角项i≠j的导数为−p_i p_j，来自共享分母的导数。</p>
+<p>两个不同位置的门都.75合法，门值不在位置间归一化；它们也不是可靠正确率。必须明确“当前门的量值”和“最终任务的正确性”需要不同证据。把.75+.75&gt;1当违法属于把独立门混成竞争概率。</p>
+<h2 id="e3-19">E3-19｜反驳“小门必然小卷积”<a class="anchor-link" href="#e3-19" aria-label="本节固定链接">#</a></h2><p class="pair-link"><a href="exercises.html#e3-19">返回原题</a></p>
+<p>m₂=4，每坐标n=2g/sqrt(4g²+10⁻⁶)。g=.1时n≈.9999875；g=.001时n≈.8944272。转折g≈sqrt(10⁻⁶/4)=.0005。</p>
+<p>当前tap为1时c=SiLU(n)，两者约.7310与.6349，而不是缩小100倍。直接u确实从.2降到.002，不可把直接路径结论套给卷积。此题即使无任何历史也反驳原断言。</p>
+<p>g=0且ε&gt;0时n=0；非零g在g²m₂远大于ε时尺度近乎抵消，远小时才被显著压低。ε=0的消去不能用于g=0，也不能忽略γ改变数值幅度的可能性。</p>
+<h2 id="e3-20">E3-20｜非零卷积和重置<a class="anchor-link" href="#e3-20" aria-label="本节固定链接">#</a></h2><p class="pair-link"><a href="exercises.html#e3-20">返回原题</a></p>
+<p>归一化历史为[sqrt2,0]，当前为[0,sqrt2]。两个通道线性输出都是sqrt2：第一为1×sqrt2+2×0，第二为−1×0+1×sqrt2。令a=SiLU(sqrt2)≈1.137635，则c=[a,a]，h'=h+u+c=[1+a,2+a]≈[2.137635,3.137635]。</p>
+<p>新文档首位屏蔽历史，线性输出[0,sqrt2]，c=[0,a]，最终[1,3.137635]。给定u绕过了表、投影、gate产生过程，因此这只验证后段融合；未验证完整前向寻址或门控是否正确。</p>
+<h2 id="e3-21">E3-21｜因果性证明与破坏性测试<a class="anchor-link" href="#e3-21" aria-label="本节固定链接">#</a></h2><p class="pair-link"><a href="exercises.html#e3-21">返回原题</a></p>
+<p>逐节点证明依赖集合包含于合法前缀：h、e满足前提；g/u为它们的函数；c读≤t且同文档的u；残差相加不会新增输入依赖。双向主干把未来带入h，t+1卷积直接增加未来依赖；历史不清可能跨文档污染，即使没有读未来仍违反样本隔离。</p>
+<p>R是卷积新增的最远历史延迟，不含每个u自己的ngram宽度及h的长前缀依赖。测试分别固定适配器hidden做未来扰动、运行整模型做前缀比较、独立改变前一文档验证后一文档不变；不能用一项测试冒充全部条件。</p>
+<h2 id="e3-22">E3-22｜真实截断函数的分段导数<a class="anchor-link" href="#e3-22" aria-label="本节固定链接">#</a></h2><p class="pair-link"><a href="exercises.html#e3-22">返回原题</a></p>
+<p>s=−4时f=−2、f'=1/4；s=−10⁻⁸时f=−.001、f'=0；s=0时f=0，但普通导数不存在；s=10⁻⁸时f=.001、f'=0；s=4时f=2、f'=1/4。</p>
+<p>光滑点g'=g(1−g)f'，因此两端±4处约.0262484，两个极小非零点为0。不能把零点的某种autograd约定称为真实普通导数。</p>
+<p>在s=0做中心差分δ=10⁻⁸，f的差分斜率=(.001−(−.001))/(2×10⁻⁸)=100000；它探测的是跨跳变的商，不证明两侧平坦区局部导数有误。完整sigmoid复合也有相应小跳变。</p></article><nav class="chapter-pagination" aria-label="章节翻页"><a href="/engram/ch02/lecture.html">上一章</a><a href="/engram/ch04/lecture.html">下一章</a></nav><footer class="page-footer"><a href="/engram/">Engram</a><a href="/learning/">全部课程</a><a href="https://tavisj.top/project-gallery/">Projects</a></footer></main><aside class="toc" aria-label="本页小节"><p class="toc-label">本页目录</p><nav><a class="depth-2" href="#e3-01">E3-01｜参数和状态</a><a class="depth-2" href="#e3-02">E3-02｜算子区分</a><a class="depth-2" href="#e3-03">E3-03｜同工具不同用法</a><a class="depth-2" href="#e3-04">E3-04｜卷积需要什么</a><a class="depth-2" href="#e3-05">E3-05｜RMS归一化</a><a class="depth-2" href="#e3-06">E3-06｜门控复合函数</a><a class="depth-2" href="#e3-07">E3-07｜门控残差</a><a class="depth-2" href="#e3-08">E3-08｜卷积延迟</a><a class="depth-2" href="#e3-09">E3-09｜门控极端</a><a class="depth-2" href="#e3-10">E3-10｜形状与缩放辨错</a><a class="depth-2" href="#e3-11">E3-11｜构造同门反例</a><a class="depth-2" href="#e3-12">E3-12｜前缀不变性</a><a class="depth-2" href="#e3-13">E3-13｜完整前向</a><a class="depth-2" href="#e3-14">E3-14｜机制消融规划</a><a class="depth-2" href="#e3-15">E3-15｜讲解三条支路</a><a class="depth-2" href="#e3-16">E3-16｜回应读者质疑</a><a class="depth-2" href="#topic-0134f729b6">深化任务解析（17–22）</a><a class="depth-2" href="#e3-17">E3-17｜归一化的几何条件</a><a class="depth-2" href="#e3-18">E3-18｜sigmoid与softmax不能互换</a><a class="depth-2" href="#e3-19">E3-19｜反驳“小门必然小卷积”</a><a class="depth-2" href="#e3-20">E3-20｜非零卷积和重置</a><a class="depth-2" href="#e3-21">E3-21｜因果性证明与破坏性测试</a><a class="depth-2" href="#e3-22">E3-22｜真实截断函数的分段导数</a></nav><button class="back-top">返回顶部</button></aside>
+<dialog id="search-dialog" aria-labelledby="search-title"><div class="search-head"><span id="search-title">搜索 Engram（仅本课程）</span><button class="search-close icon-btn" aria-label="关闭搜索">×</button></div><label class="search-field"><input id="search-input" type="search" aria-label="搜索关键词" placeholder="输入知识点、题号或第3章"></label><p id="search-status" role="status">输入知识点、题号或章节名称</p><div id="search-results"></div></dialog><div class="toast" role="status" aria-live="polite"></div></body></html>

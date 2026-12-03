@@ -1,0 +1,98 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light dark"><title>第04章 答案与深度解析：代码与梯度 · Engram</title><meta name="description" content="Engram中文教材：从必要基础到条件记忆、数学机制与实验分析。"><link rel="canonical" href="https://tavis-jiang.github.io/engram/ch04/answers.html"><link rel="stylesheet" href="/engram/katex.min.css"><link rel="stylesheet" href="/linear-algebra/styles.css"><link rel="stylesheet" href="/engram/styles.css"><script src="/engram/preferences.js"></script><script defer src="/engram/app.js"></script><script defer src="/engram/katex.min.js"></script><script defer src="/engram/auto-render.min.js"></script><script defer src="/engram/enhance.js"></script></head>
+<body class="reader-page" data-page="ch04/answers.html" data-chapter="4" data-kind="answers"><a class="skip" href="#main">跳至正文</a><header class="topbar"><a class="brand" href="/engram/"><span class="brand-mark">E</span><span>Engram<small>TAVIS · STUDY</small></span></a><div class="header-tools"><button class="search-open" aria-label="搜索Engram课程">搜索<span>本课程</span></button><button id="font-size" class="icon-btn" aria-label="调整字号">Aa</button><button id="theme-toggle" class="icon-btn" aria-label="切换深色模式">◐</button><button id="menu-toggle" class="icon-btn mobile-only" aria-label="展开章节目录" aria-controls="sidebar" aria-expanded="false">☰</button></div></header><button class="sidebar-shade" aria-label="关闭章节目录" tabindex="-1"></button><aside id="sidebar" class="sidebar" aria-label="Engram章节目录"><a class="sidebar-home" href="/engram/">Engram 课程首页</a><nav class="side-categories"><a href="/learning/">返回全部课程</a><a href="/engram/lab.html">代码与实验</a><a href="/engram/sources.html">来源与版本</a></nav><nav><a class="chapter-link " href="/engram/ch01/lecture.html"><span class="chapter-num">01</span><span>动机与训练</span></a><a class="chapter-link " href="/engram/ch02/lecture.html"><span class="chapter-num">02</span><span>寻址与记忆</span></a><a class="chapter-link " href="/engram/ch03/lecture.html"><span class="chapter-num">03</span><span>上下文与融合</span></a><a class="chapter-link current" href="/engram/ch04/lecture.html"><span class="chapter-num">04</span><span>代码与梯度</span></a><a class="chapter-link " href="/engram/ch05/lecture.html"><span class="chapter-num">05</span><span>系统成本</span></a><a class="chapter-link " href="/engram/ch06/lecture.html"><span class="chapter-num">06</span><span>实验与研究</span></a></nav></aside>
+<main id="main" class="reader-main"><div class="reading-meta"><a href="/learning/">Study</a> / <a href="/engram/">Engram</a></div><header class="chapter-header"><h1>第04章 答案与深度解析：代码与梯度</h1></header><nav class="reading-tabs" aria-label="本章内容"><a href="/engram/ch04/lecture.html" >正文</a><a href="/engram/ch04/exercises.html" >练习</a><a href="/engram/ch04/answers.html" aria-current=page>解析</a></nav><details class="mobile-toc"><summary>本页目录</summary><nav><a class="depth-2" href="#e4-01">E4-01｜计算图对象</a><a class="depth-2" href="#e4-02">E4-02｜buffer可训练性</a><a class="depth-2" href="#e4-03">E4-03｜离散寻址和学习</a><a class="depth-2" href="#e4-04">E4-04｜重复读取梯度</a><a class="depth-2" href="#e4-05">E4-05｜标量表梯度</a><a class="depth-2" href="#e4-06">E4-06｜门与value的两条梯度</a><a class="depth-2" href="#e4-07">E4-07｜重复行累加手算</a><a class="depth-2" href="#e4-08">E4-08｜有效token归一化</a><a class="depth-2" href="#e4-09">E4-09｜未读行更新</a><a class="depth-2" href="#e4-10">E4-10｜代码审查</a><a class="depth-2" href="#e4-11">E4-11｜反向来自未来</a><a class="depth-2" href="#e4-12">E4-12｜数值梯度检验</a><a class="depth-2" href="#e4-13">E4-13｜独立编程</a><a class="depth-2" href="#e4-14">E4-14｜真实源码导航</a><a class="depth-2" href="#e4-15">E4-15｜讲给初学者：记忆更新</a><a class="depth-2" href="#e4-16">E4-16｜解释训练与推理</a><a class="depth-2" href="#topic-0134f729b6">深化任务解析（17–22）</a><a class="depth-2" href="#e4-17">E4-17｜选择矩阵与共享梯度</a><a class="depth-2" href="#e4-18">E4-18｜不遗漏主干和投影的反向</a><a class="depth-2" href="#e4-19">E4-19｜RMSNorm的VJP</a><a class="depth-2" href="#e4-20">E4-20｜零卷积仍能开始学习</a><a class="depth-2" href="#e4-21">E4-21｜解析、自动微分和中心差分三方核对</a><a class="depth-2" href="#e4-22">E4-22｜初始化、采样和更新不能混谈</a></nav></details><article class="prose"><p class="notice">这里是独立解析。请先保存自己的解题过程，再核对思路与条件。</p>
+<p>这是独立参考文件，含完整解法。打开前先保存原答；阅读或照抄后只能记订正，不自动记H0。开放题允许其他符合条件的方案。</p>
+<p>每题默认4分：结论1、关键理由/过程1、条件或误区1、自检与表达1；开放题按其专门四点。只答一个正确数而无过程最多对应结果分。下列“检查与迁移”也是核对自己解释的标准，不要求背原文。</p>
+<h2 id="e4-01">E4-01｜计算图对象<a class="anchor-link" href="#e4-01" aria-label="本节固定链接">#</a></h2><p class="pair-link"><a href="exercises.html#e4-01">返回原题</a></p>
+<p><strong>参考解法与依据：</strong> forward算输出，backward沿计算依赖算梯度，累积把多次贡献相加，step按梯度和状态更新参数，zero_grad清除旧梯度，detach断开当前自动微分关系。通常step修改参数；原地赋值也能改数但不是此训练链的学习动作。</p>
+<p><strong>易错原因：</strong> 把backward本身当权重更新；把detach解释成从磁盘删除数据。</p>
+<p><strong>检查、迁移与评分要点：</strong> 在step前后比较权重而非只看.grad；推理forward通常不改变训练权重。</p>
+<span id="e4-02buffer"></span><h2 id="e4-02">E4-02｜buffer可训练性<a class="anchor-link" href="#e4-02" aria-label="本节固定链接">#</a></h2><p class="pair-link"><a href="exercises.html#e4-02">返回原题</a></p>
+<p><strong>参考解法与依据：</strong> 不能。需查是否启用requires_grad、前向/自定义backward是否给它梯度、优化器是否持有该叶子张量、step是否执行、检查点是否保存相关状态。当前代码显式启用训练梯度并用单独优化器管理表。</p>
+<p><strong>易错原因：</strong> 把nn.Parameter自动注册规则误当所有可训练对象的唯一规则。</p>
+<p><strong>检查、迁移与评分要点：</strong> 区分模块注册、autograd和optimizer三个系统；检查enable_training_gradient及构建器。</p>
+<h2 id="e4-03">E4-03｜离散寻址和学习<a class="anchor-link" href="#e4-03" aria-label="本节固定链接">#</a></h2><p class="pair-link"><a href="exercises.html#e4-03">返回原题</a></p>
+<p><strong>参考解法与依据：</strong> 当前样本的行号当作固定选择，输出等于选中行的浮点值，对该行数值的导数是对应坐标的恒等映射。无需对选择整数求导才能更新内容；这不意味着能用同一方法学会改变哈希规则。</p>
+<p><strong>易错原因：</strong> 把一条离散边不可导等同整个模块没有可学习路径。</p>
+<p><strong>检查、迁移与评分要点：</strong> 写y=E[3]，改E[3]会改y，改未读行不改y；直接可做数值扰动。</p>
+<h2 id="e4-04">E4-04｜重复读取梯度<a class="anchor-link" href="#e4-04" aria-label="本节固定链接">#</a></h2><p class="pair-link"><a href="exercises.html#e4-04">返回原题</a></p>
+<p><strong>参考解法与依据：</strong> 损失经两个使用位置依赖同一个参数，链式法则对分支求和。方向相反可部分或全部抵消；并不意味着某位置没有贡献，而是当前总目标的局部影响相互竞争。</p>
+<p><strong>易错原因：</strong> 用普通赋值覆盖而非累加；把共享行误当复制出的独立参数。</p>
+<p><strong>检查、迁移与评分要点：</strong> 令L=(E−1)²+(E+1)²，在E0时两项导数−2和2抵消；目标并未消失。</p>
+<h2 id="e4-05">E4-05｜标量表梯度<a class="anchor-link" href="#e4-05" aria-label="本节固定链接">#</a></h2><p class="pair-link"><a href="exercises.html#e4-05">返回原题</a></p>
+<p><strong>参考解法与依据：</strong> p=exp(e)/(exp(e)+1)=σ(e)；L=ln(1+exp(e))−e；导数p−1。e0时p.5、梯度−.5，e_new=.05；p≈.512497，loss≈.668460，小于原ln2≈.693147。</p>
+<p><strong>易错原因：</strong> 直接把概率加学习率；混淆参数空间与概率空间。</p>
+<p><strong>检查、迁移与评分要点：</strong> 先更新e再重新前向得到p；与中心差分核对导数−.5。</p>
+<span id="e4-06value"></span><h2 id="e4-06">E4-06｜门与value的两条梯度<a class="anchor-link" href="#e4-06" aria-label="本节固定链接">#</a></h2><p class="pair-link"><a href="exercises.html#e4-06">返回原题</a></p>
+<p><strong>参考解法与依据：</strong> 逐坐标h'_i=h_i+gv_i，得∂L/∂v_i=g a_i；所有坐标共享g，∂L/∂g=Σ_i a_i v_i。e还经Wk、RMSNorm、点积影响g，所以e梯度还须加key/gate路线。只有人为固定g或该路线梯度为零时，value项才可能足够。</p>
+<p><strong>易错原因：</strong> 把“门是标量”当“不需要训练”；漏分叉梯度。</p>
+<p><strong>检查、迁移与评分要点：</strong> 在g依赖e的简单标量例中直接展开求导，与只保留value项比较。</p>
+<h2 id="e4-07">E4-07｜重复行累加手算<a class="anchor-link" href="#e4-07" aria-label="本节固定链接">#</a></h2><p class="pair-link"><a href="exercises.html#e4-07">返回原题</a></p>
+<p><strong>参考解法与依据：</strong> 行0[3,4]；行1[0,0]；行2[.5,3]。统一除3后分别[1,4/3]、[0,0]、[1/6,1]。累加应先或后应用平均一次，不能两次。</p>
+<p><strong>易错原因：</strong> 第三次读取覆盖第一次，或按行被访问次数平均而非总目标分母。</p>
+<p><strong>检查、迁移与评分要点：</strong> 所有行梯度坐标和应等于上游总和；该守恒能检测漏项。</p>
+<span id="e4-08token"></span><h2 id="e4-08">E4-08｜有效token归一化<a class="anchor-link" href="#e4-08" aria-label="本节固定链接">#</a></h2><p class="pair-link"><a href="exercises.html#e4-08">返回原题</a></p>
+<p><strong>参考解法与依据：</strong> 全局(4+12)/(2+6)=2；局部平均均2所以碰巧等权也2。改18后全局22/8=2.75，等权局部平均(2+3)/2=2.5不对。正确是按token权重聚合或先求和后除总数。</p>
+<p><strong>易错原因：</strong> 一个巧合成功就认为公式普遍正确；重复除DP和token数。</p>
+<p><strong>检查、迁移与评分要点：</strong> 用不等长度且局部均值不同构造反例，比只测对称batch有力。</p>
+<h2 id="e4-09">E4-09｜未读行更新<a class="anchor-link" href="#e4-09" aria-label="本节固定链接">#</a></h2><p class="pair-link"><a href="exercises.html#e4-09">返回原题</a></p>
+<p><strong>参考解法与依据：</strong> 未读行对当前数据损失的直接梯度通常为零；但历史Adam动量、权重衰减或其他更新规则仍可能改变它。无动量无衰减的普通SGD且零梯度才保证不变。当前表配方是否有衰减必须查具体配置。</p>
+<p><strong>易错原因：</strong> 把当前梯度等同整个优化器状态；把特定SGD结论普遍化。</p>
+<p><strong>检查、迁移与评分要点：</strong> 给未读行一个非零历史动量即可构成反例；若.grad为None与零张量行为也要按optimizer实现核对。</p>
+<h2 id="e4-10">E4-10｜代码审查<a class="anchor-link" href="#e4-10" aria-label="本节固定链接">#</a></h2><p class="pair-link"><a href="exercises.html#e4-10">返回原题</a></p>
+<p><strong>参考解法与依据：</strong> 重复行被后次覆盖，应累加table_grad[row]+=grad（逐坐标）；平均分母除两次使梯度多缩一次，按定义只除一次。实际必须同时检查backward传入是否已平均，不能只删最后一个除法而不追踪。</p>
+<p><strong>易错原因：</strong> 只看最后结果大小调LR补偿根因；忽略相同row重复。</p>
+<p><strong>检查、迁移与评分要点：</strong> 用E4-07重复行和E4-08不等token测试；平均loss对所有参数梯度应同尺度。</p>
+<h2 id="e4-11">E4-11｜反向来自未来<a class="anchor-link" href="#e4-11" aria-label="本节固定链接">#</a></h2><p class="pair-link"><a href="exercises.html#e4-11">返回原题</a></p>
+<p><strong>参考解法与依据：</strong> 可以。前面表示通过因果依赖影响后面输出，后面损失可反向影响早先用到的参数。泄漏限制的是生成/前向时可见信息，不是训练优化目标只能来自过去；必须仍保证每个预测的前向不读未来目标。</p>
+<p><strong>易错原因：</strong> 把反向依赖方向误当推理的信息方向。</p>
+<p><strong>检查、迁移与评分要点：</strong> 画u_t→后续卷积输出→L_(t+2)的前向箭头，再反向回传；没有未来输入到u_t的前向边。</p>
+<h2 id="e4-12">E4-12｜数值梯度检验<a class="anchor-link" href="#e4-12" aria-label="本节固定链接">#</a></h2><p class="pair-link"><a href="exercises.html#e4-12">返回原题</a></p>
+<p><strong>参考解法与依据：</strong> 检查loss是和还是平均、ε步长、是否固定随机状态/其他参数、重复行是否累加、dtype和极小值、是否漏gate分支。零点/截断点函数非光滑或实现梯度约定不同，中心差分不等价于该点autograd约定；应选非零远离截断点比较。</p>
+<p><strong>易错原因：</strong> 一个ε下不一致就认定公式错，或在非可导点要求普通导数。</p>
+<p><strong>检查、迁移与评分要点：</strong> 试1e−4/1e−5/1e−6，先检验平滑小模型，再逐层扩大；报告绝对及相对误差。</p>
+<h2 id="e4-13">E4-13｜独立编程<a class="anchor-link" href="#e4-13" aria-label="本节固定链接">#</a></h2><p class="pair-link"><a href="exercises.html#e4-13">返回原题</a></p>
+<p><strong>参考解法与依据：</strong> 参考实现见实验目录lookup_rows与scatter_add。gather读取副本，成本O(Kd)；dense scatter先分配N×d零表再K次加法，时间O(Nd+Kd)、空间O(Nd)，K为读取次数。无读取应返回空读取或全零梯度；非法索引/维度拒绝。稀疏字典可省初始化但接口和optimizer不同。</p>
+<p><strong>易错原因：</strong> 省略错误输入测试；误称dense scatter始终O(Kd)而忽略零表初始化。</p>
+<p><strong>检查、迁移与评分要点：</strong> 四点：核心实现、四种边界、重复行数值正确、复杂度及替代说明。参考是H4，不是你的作业。</p>
+<h2 id="e4-14">E4-14｜真实源码导航<a class="anchor-link" href="#e4-14" aria-label="本节固定链接">#</a></h2><p class="pair-link"><a href="exercises.html#e4-14">返回原题</a></p>
+<p><strong>参考解法与依据：</strong> 对应NgramHashMapping、MultiHeadEmbedding、Engram.forward与ShortConv。按正文追踪ID、拼接记忆、分支门和值的形状。官方演示没有完整训练循环；不能据前向完成宣称已经训练或复现。</p>
+<p><strong>易错原因：</strong> 搜索到同名符号就宣称已执行；忽略调用者与模式条件。</p>
+<p><strong>检查、迁移与评分要点：</strong> 四点：定位可复核、数据类型/形状、训练/推理条件、上下游关系；来源地图提供入口。</p>
+<h2 id="e4-15">E4-15｜讲给初学者：记忆更新<a class="anchor-link" href="#e4-15" aria-label="本节固定链接">#</a></h2><p class="pair-link"><a href="exercises.html#e4-15">返回原题</a></p>
+<p><strong>参考解法与依据：</strong> 同一行不是读取一次就复制出独立可训练参数；多处使用产生的损失贡献汇总，再统一更新原行。像同一账户合并多笔变化，但梯度不是实际钱数，是局部敏感度，可以正负抵消，优化器也不只做简单账本加减。</p>
+<p><strong>易错原因：</strong> 把读取值的临时副本当独立训练参数；把梯度叫知识摘要。</p>
+<p><strong>检查、迁移与评分要点：</strong> 四点：共享对象、多路径累加、一次更新、敏感度类比边界。</p>
+<h2 id="e4-16">E4-16｜解释训练与推理<a class="anchor-link" href="#e4-16" aria-label="本节固定链接">#</a></h2><p class="pair-link"><a href="exercises.html#e4-16">返回原题</a></p>
+<p><strong>参考解法与依据：</strong> 生成过程中会更新缓存、隐藏状态和序列历史，因此下一次输入条件变了；通常不会optimizer更新永久表参数。显式在线训练或测试时适配是额外算法，需要定义目标、梯度和更新步骤，不能从输出变化自动推断发生。</p>
+<p><strong>易错原因：</strong> 把KV/卷积缓存写入当知识训练；用在线学习可能性替普通推理开脱。</p>
+<p><strong>检查、迁移与评分要点：</strong> 四点：参数/运行状态、前向变化原因、常规无梯度、例外的显式条件。</p>
+<span id="1722"></span><h2 id="topic-0134f729b6">深化任务解析（17–22）<a class="anchor-link" href="#topic-0134f729b6" aria-label="本节固定链接">#</a></h2>
+<p>矩阵梯度必须标方向与形状；同名参数的多次使用必须累加。数值检验通过不等于已完成独立理论证明。</p>
+<h2 id="e4-17">E4-17｜选择矩阵与共享梯度<a class="anchor-link" href="#e4-17" aria-label="本节固定链接">#</a></h2><p class="pair-link"><a href="exercises.html#e4-17">返回原题</a></p>
+<p>A三行分别[0,1,0,0]、[0,0,0,1]、[0,1,0,0]，X=AE逐行取出原表。由线性层反向bar_E=AᵀG，四行依次[0,0]、[5,1]、[0,0]、[0,4]。</p>
+<p>若给定G是求和损失的上游，均值目标把整体除3，可在G中先除或最终统一除，但不两次除；若G已经来自均值则不得再除。A固定不需求整数导数，表E为连续可变数值。</p>
+<h2 id="e4-18">E4-18｜不遗漏主干和投影的反向<a class="anchor-link" href="#e4-18" aria-label="本节固定链接">#</a></h2><p class="pair-link"><a href="exercises.html#e4-18">返回原题</a></p>
+<p>s=(2−2)/sqrt2=0，g=.5，v=[2,1]，y=[2,−1.5]，L=−1.5；探针为任意标量目标，可为负，不是CE。bar_y=[0,1]，bar_v=[0,.5]，bar_g=1，bar_s=.25。</p>
+<p>bar_e=[0,.5]+.25[1,−2]/sqrt2≈[.176777,.146447]，分别为value与key贡献；bar_h=[0,1]+.25[2,1]/sqrt2≈[.353553,1.176777]，分别为残差与query贡献。</p>
+<p>bar_WV=[[0,0],[1,.5]]；bar_WK≈[[.353553,.176777],[−.707107,−.353553]]。外积须是“输出上游×输入转置”，不是反过来。检查bar_e的第二项：key贡献为负，确实可能抵消部分value贡献。</p>
+<span id="e4-19rmsnormvjp"></span><h2 id="e4-19">E4-19｜RMSNorm的VJP<a class="anchor-link" href="#e4-19" aria-label="本节固定链接">#</a></h2><p class="pair-link"><a href="exercises.html#e4-19">返回原题</a></p>
+<p>r=sqrt12.5，c=b⊙γ=[0,1]，x·c=3。bar_x=c/r−x·3/(2r³)≈[−.135765,.181019]；bar_γ=b⊙x/r=[0,.848528]。</p>
+<p>点积x·bar_x≈0，在精确符号运算中为0；这是ε=0、非零输入的尺度不变性。ε&gt;0时该径向导数通常非零。b/r漏掉分母依赖，连第一个坐标的非零梯度都漏了。多位置共享γ对相应bar_γ求和，是否平均取决于总目标已做的归一化。</p>
+<h2 id="e4-20">E4-20｜零卷积仍能开始学习<a class="anchor-link" href="#e4-20" aria-label="本节固定链接">#</a></h2><p class="pair-link"><a href="exercises.html#e4-20">返回原题</a></p>
+<p>z=0，c=SiLU(0)=0；bar_z=2×SiLU'(0)=1。因此bar_w=[.5,1]，而bar_n来自该位置的贡献为bar_z乘零权重，所以两项均0。</p>
+<p>加回直接u路径后bar_u_t至少得到2，仍可传到value与gate以及上游表/投影；卷积参数w可更新，卷积归一化参数此时没有经零w传回的贡献。未给其余前向值，不应编造所有表参数都必有非零梯度。</p>
+<p>全网络所有权重零可能造成对称单元永远一致或链式导数为零。此题只是特定残差卷积分支的局部结论，不支持全网络零初始化。</p>
+<h2 id="e4-21">E4-21｜解析、自动微分和中心差分三方核对<a class="anchor-link" href="#e4-21" aria-label="本节固定链接">#</a></h2><p class="pair-link"><a href="exercises.html#e4-21">返回原题</a></p>
+<p>前向必须保持同一函数：s=(W_K e)·h/sqrt2，y=h+σ(s)W_Ve，返回y₂。遍历每个浮点参数坐标，保存旧值，用±δ分别前向，差商后恢复；不能扰动一个坐标后忘记恢复，污染后续测试。</p>
+<p>FP64、无随机性且该平滑小图下，δ=10⁻⁵时可先用最大绝对误差&lt;10⁻⁷作为检查阈值；另报告其他δ与尺度化误差，不要求误差严格单调。解析值应与E4-18相符；没有运行的实现不得报告实际误差。</p>
+<p>进一步测试示例：
+- RMSNorm用E4-19检验分母耦合，不能只查非零上游同坐标；
+- 非零卷积只让后位置产生loss，检查合法过去u梯度及跨文档阻断；
+- 同行读取两次，确认其梯度等于各次单独贡献之和；
+- 全零输入保留ε，输出/梯度有限，另避开signed sqrt非光滑点。
+至少三项需给明确预期与容差。多组通过也仅覆盖已测试输入，不证明所有生产路径正确。</p>
+<h2 id="e4-22">E4-22｜初始化、采样和更新不能混谈<a class="anchor-link" href="#e4-22" aria-label="本节固定链接">#</a></h2><p class="pair-link"><a href="exercises.html#e4-22">返回原题</a></p>
+<p>独立零均值权重使交叉项期望0，E[y²]=ΣE[w_j²]E[x_j²]=Dσ_w²q。D变4倍而方差不改，二阶矩变4倍；要保持二阶矩，方差缩至1/4、标准差缩至1/2。不得把“方差”和“标准差”都写缩4倍。</p>
+<p>未读行lookup梯度0，但Adam历史m非零会衰减而未必立刻清零，仍可更新；AdamW衰减θ_new包含(1−ηλ)θ，非零参数在λ&gt;0时可动。例θ=2、η=.1、λ=.01，仅衰减就变1.998。当前实际表λ=0不适用这个衰减例，仍需按真实优化器状态判断。</p></article><nav class="chapter-pagination" aria-label="章节翻页"><a href="/engram/ch03/lecture.html">上一章</a><a href="/engram/ch05/lecture.html">下一章</a></nav><footer class="page-footer"><a href="/engram/">Engram</a><a href="/learning/">全部课程</a><a href="https://tavisj.top/project-gallery/">Projects</a></footer></main><aside class="toc" aria-label="本页小节"><p class="toc-label">本页目录</p><nav><a class="depth-2" href="#e4-01">E4-01｜计算图对象</a><a class="depth-2" href="#e4-02">E4-02｜buffer可训练性</a><a class="depth-2" href="#e4-03">E4-03｜离散寻址和学习</a><a class="depth-2" href="#e4-04">E4-04｜重复读取梯度</a><a class="depth-2" href="#e4-05">E4-05｜标量表梯度</a><a class="depth-2" href="#e4-06">E4-06｜门与value的两条梯度</a><a class="depth-2" href="#e4-07">E4-07｜重复行累加手算</a><a class="depth-2" href="#e4-08">E4-08｜有效token归一化</a><a class="depth-2" href="#e4-09">E4-09｜未读行更新</a><a class="depth-2" href="#e4-10">E4-10｜代码审查</a><a class="depth-2" href="#e4-11">E4-11｜反向来自未来</a><a class="depth-2" href="#e4-12">E4-12｜数值梯度检验</a><a class="depth-2" href="#e4-13">E4-13｜独立编程</a><a class="depth-2" href="#e4-14">E4-14｜真实源码导航</a><a class="depth-2" href="#e4-15">E4-15｜讲给初学者：记忆更新</a><a class="depth-2" href="#e4-16">E4-16｜解释训练与推理</a><a class="depth-2" href="#topic-0134f729b6">深化任务解析（17–22）</a><a class="depth-2" href="#e4-17">E4-17｜选择矩阵与共享梯度</a><a class="depth-2" href="#e4-18">E4-18｜不遗漏主干和投影的反向</a><a class="depth-2" href="#e4-19">E4-19｜RMSNorm的VJP</a><a class="depth-2" href="#e4-20">E4-20｜零卷积仍能开始学习</a><a class="depth-2" href="#e4-21">E4-21｜解析、自动微分和中心差分三方核对</a><a class="depth-2" href="#e4-22">E4-22｜初始化、采样和更新不能混谈</a></nav><button class="back-top">返回顶部</button></aside>
+<dialog id="search-dialog" aria-labelledby="search-title"><div class="search-head"><span id="search-title">搜索 Engram（仅本课程）</span><button class="search-close icon-btn" aria-label="关闭搜索">×</button></div><label class="search-field"><input id="search-input" type="search" aria-label="搜索关键词" placeholder="输入知识点、题号或第3章"></label><p id="search-status" role="status">输入知识点、题号或章节名称</p><div id="search-results"></div></dialog><div class="toast" role="status" aria-live="polite"></div></body></html>

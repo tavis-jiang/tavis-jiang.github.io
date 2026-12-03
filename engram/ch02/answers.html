@@ -1,0 +1,92 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light dark"><title>第02章 答案与深度解析：寻址与记忆 · Engram</title><meta name="description" content="Engram中文教材：从必要基础到条件记忆、数学机制与实验分析。"><link rel="canonical" href="https://tavis-jiang.github.io/engram/ch02/answers.html"><link rel="stylesheet" href="/engram/katex.min.css"><link rel="stylesheet" href="/linear-algebra/styles.css"><link rel="stylesheet" href="/engram/styles.css"><script src="/engram/preferences.js"></script><script defer src="/engram/app.js"></script><script defer src="/engram/katex.min.js"></script><script defer src="/engram/auto-render.min.js"></script><script defer src="/engram/enhance.js"></script></head>
+<body class="reader-page" data-page="ch02/answers.html" data-chapter="2" data-kind="answers"><a class="skip" href="#main">跳至正文</a><header class="topbar"><a class="brand" href="/engram/"><span class="brand-mark">E</span><span>Engram<small>TAVIS · STUDY</small></span></a><div class="header-tools"><button class="search-open" aria-label="搜索Engram课程">搜索<span>本课程</span></button><button id="font-size" class="icon-btn" aria-label="调整字号">Aa</button><button id="theme-toggle" class="icon-btn" aria-label="切换深色模式">◐</button><button id="menu-toggle" class="icon-btn mobile-only" aria-label="展开章节目录" aria-controls="sidebar" aria-expanded="false">☰</button></div></header><button class="sidebar-shade" aria-label="关闭章节目录" tabindex="-1"></button><aside id="sidebar" class="sidebar" aria-label="Engram章节目录"><a class="sidebar-home" href="/engram/">Engram 课程首页</a><nav class="side-categories"><a href="/learning/">返回全部课程</a><a href="/engram/lab.html">代码与实验</a><a href="/engram/sources.html">来源与版本</a></nav><nav><a class="chapter-link " href="/engram/ch01/lecture.html"><span class="chapter-num">01</span><span>动机与训练</span></a><a class="chapter-link current" href="/engram/ch02/lecture.html"><span class="chapter-num">02</span><span>寻址与记忆</span></a><a class="chapter-link " href="/engram/ch03/lecture.html"><span class="chapter-num">03</span><span>上下文与融合</span></a><a class="chapter-link " href="/engram/ch04/lecture.html"><span class="chapter-num">04</span><span>代码与梯度</span></a><a class="chapter-link " href="/engram/ch05/lecture.html"><span class="chapter-num">05</span><span>系统成本</span></a><a class="chapter-link " href="/engram/ch06/lecture.html"><span class="chapter-num">06</span><span>实验与研究</span></a></nav></aside>
+<main id="main" class="reader-main"><div class="reading-meta"><a href="/learning/">Study</a> / <a href="/engram/">Engram</a></div><header class="chapter-header"><h1>第02章 答案与深度解析：寻址与记忆</h1></header><nav class="reading-tabs" aria-label="本章内容"><a href="/engram/ch02/lecture.html" >正文</a><a href="/engram/ch02/exercises.html" >练习</a><a href="/engram/ch02/answers.html" aria-current=page>解析</a></nav><details class="mobile-toc"><summary>本页目录</summary><nav><a class="depth-2" href="#e2-01">E2-01｜对象定义</a><a class="depth-2" href="#e2-02">E2-02｜压缩映射</a><a class="depth-2" href="#e2-03">E2-03｜多头碰撞直觉</a><a class="depth-2" href="#e2-04">E2-04｜因果与文档边界</a><a class="depth-2" href="#e2-05">E2-05｜两槽寻址</a><a class="depth-2" href="#e2-06">E2-06｜容量公式推导</a><a class="depth-2" href="#e2-07">E2-07｜新数值估算</a><a class="depth-2" href="#e2-08">E2-08｜张量与偏移</a><a class="depth-2" href="#e2-09">E2-09｜地址与内容</a><a class="depth-2" href="#e2-10">E2-10｜哈希独立性</a><a class="depth-2" href="#e2-11">E2-11｜归一化合并</a><a class="depth-2" href="#e2-12">E2-12｜新增阶数的代价</a><a class="depth-2" href="#e2-13">E2-13｜手动数据流</a><a class="depth-2" href="#e2-14">E2-14｜碰撞实验方案</a><a class="depth-2" href="#e2-15">E2-15｜教会查表</a><a class="depth-2" href="#e2-16">E2-16｜反问扩容</a><a class="depth-2" href="#topic-0134f729b6">深化任务解析（17–22）</a><a class="depth-2" href="#e2-17">E2-17｜鸽巢原理与组合容量</a><a class="depth-2" href="#e2-18">E2-18｜碰撞与占用的不同统计量</a><a class="depth-2" href="#e2-19">E2-19｜频率加权与梯度干扰</a><a class="depth-2" href="#e2-20">E2-20｜等参数不等读量</a><a class="depth-2" href="#e2-21">E2-21｜文档边界与缓存契约</a><a class="depth-2" href="#e2-22">E2-22｜一个可反驳的哈希小实验</a></nav></details><article class="prose"><p class="notice">这里是独立解析。请先保存自己的解题过程，再核对思路与条件。</p>
+<p>这是独立参考文件，含完整解法。打开前先保存原答；阅读或照抄后只能记订正，不自动记H0。开放题允许其他符合条件的方案。</p>
+<p>每题默认4分：结论1、关键理由/过程1、条件或误区1、自检与表达1；开放题按其专门四点。只答一个正确数而无过程最多对应结果分。下列“检查与迁移”也是核对自己解释的标准，不要求背原文。</p>
+<h2 id="e2-01">E2-01｜对象定义<a class="anchor-link" href="#e2-01" aria-label="本节固定链接">#</a></h2><p class="pair-link"><a href="exercises.html#e2-01">返回原题</a></p>
+<p><strong>参考解法与依据：</strong> n-gram是连续n个token组成的局部序列；阶数是n；槽对应阶数与头组合，各有表范围；局部行号在该槽内，全局行号加该槽偏移。token可能是子词、字符或别的单元，不必是汉字。</p>
+<p><strong>易错原因：</strong> 把token强行等同中文词或字；混淆head与n。</p>
+<p><strong>检查、迁移与评分要点：</strong> 选择含英文子词或标点的token示例自检；槽总数由阶数种类数乘每阶头数。</p>
+<h2 id="e2-02">E2-02｜压缩映射<a class="anchor-link" href="#e2-02" aria-label="本节固定链接">#</a></h2><p class="pair-link"><a href="exercises.html#e2-02">返回原题</a></p>
+<p><strong>参考解法与依据：</strong> 前三者是离散标识；压缩ID由固定文本归一化映射得到，哈希行号由局部压缩ID和常量产生；表向量是浮点参数内容。压缩映射固定不等于表内容固定。</p>
+<p><strong>易错原因：</strong> 把token压缩理解成自动学习压缩模型权重。</p>
+<p><strong>检查、迁移与评分要点：</strong> 沿原始ID→压缩ID→行号→向量列类型，避免把编号当内容。</p>
+<h2 id="e2-03">E2-03｜多头碰撞直觉<a class="anchor-link" href="#e2-03" aria-label="本节固定链接">#</a></h2><p class="pair-link"><a href="exercises.html#e2-03">返回原题</a></p>
+<p><strong>参考解法与依据：</strong> 头1共享同一参数行；头2允许独立参数，因此拼接不再被地址结构强制相等。但头2两行可以初始化或训练为相同数值，故只有表达自由度不同，不是内容不同保证。</p>
+<p><strong>易错原因：</strong> 把允许不同说成必然不同。</p>
+<p><strong>检查、迁移与评分要点：</strong> 构造两行都[0,0]的反例；再改其中一行说明可分性。</p>
+<h2 id="e2-04">E2-04｜因果与文档边界<a class="anchor-link" href="#e2-04" aria-label="本节固定链接">#</a></h2><p class="pair-link"><a href="exercises.html#e2-04">返回原题</a></p>
+<p><strong>参考解法与依据：</strong> B开头位置重置，不能把A末尾当B上下文。北京处不足三个B内token，越界处用约定padding，得到[PAD,来到,北京]，教学按从旧到新书写。哈希代码也可按当前到过去组合，需区分展示顺序。</p>
+<p><strong>易错原因：</strong> 只检查数组索引非负，忽视同一数组里有多个文档。</p>
+<p><strong>检查、迁移与评分要点：</strong> 将A末尾任意改掉而固定B，B的地址应不变；这是可运行边界测试。</p>
+<h2 id="e2-05">E2-05｜两槽寻址<a class="anchor-link" href="#e2-05" aria-label="本节固定链接">#</a></h2><p class="pair-link"><a href="exercises.html#e2-05">返回原题</a></p>
+<p><strong>参考解法与依据：</strong> 2×3=6即110，1×5=5即101，逐位异或得011即3。两个局部行号3%7=3、3%11=3；全局行号3与10。XOR不是加法也不是乘方。</p>
+<p><strong>易错原因：</strong> 把6 XOR5算成11；或第二槽忘加7。</p>
+<p><strong>检查、迁移与评分要点：</strong> 全局行号应分别位于[0,7)、[7,18)；取回偏移应得到合法局部范围。</p>
+<h2 id="e2-06">E2-06｜容量公式推导<a class="anchor-link" href="#e2-06" aria-label="本节固定链接">#</a></h2><p class="pair-link"><a href="exercises.html#e2-06">返回原题</a></p>
+<p><strong>参考解法与依据：</strong> 槽数S=KM；参数SN d；每token每槽读1行，读Sd个数，拼接维度D=Sd。不同N_s时表参数dΣ_sN_s，读取仍Sd。忽略投影/归一化等附加参数，不能称其为整个模型总参数。</p>
+<p><strong>易错原因：</strong> 参数公式把每token读一行误写读整个表；忽视附加读取器参数。</p>
+<p><strong>检查、迁移与评分要点：</strong> N翻倍只改变表容量项；S或d翻倍同时改变读数和D。</p>
+<h2 id="e2-07">E2-07｜新数值估算<a class="anchor-link" href="#e2-07" aria-label="本节固定链接">#</a></h2><p class="pair-link"><a href="exercises.html#e2-07">返回原题</a></p>
+<p><strong>参考解法与依据：</strong> S=3×2=6；参数6×1000×8=48000；每token读48个数，拼接48维。N变2000后参数96000，读数与拼接仍48。</p>
+<p><strong>易错原因：</strong> 把阶数4当4种阶数，或把扩容当增加槽数。</p>
+<p><strong>检查、迁移与评分要点：</strong> 直接列出(2,头1),(2,头2)…共6槽，防止计数错。</p>
+<h2 id="e2-08">E2-08｜张量与偏移<a class="anchor-link" href="#e2-08" aria-label="本节固定链接">#</a></h2><p class="pair-link"><a href="exercises.html#e2-08">返回原题</a></p>
+<p><strong>参考解法与依据：</strong> 形状[2,3]共6；[2,3,4]共24；[2,3,4,5]共120；[2,3,20]共120。偏移[0,7,18,31]，总行数48。flatten不能改变元素总数。</p>
+<p><strong>易错原因：</strong> 把flatten误当求和；偏移包含当前槽大小而非之前大小总和。</p>
+<p><strong>检查、迁移与评分要点：</strong> 用最后槽起点31+17=48与总和对照；记忆前后元素数相等。</p>
+<h2 id="e2-09">E2-09｜地址与内容<a class="anchor-link" href="#e2-09" aria-label="本节固定链接">#</a></h2><p class="pair-link"><a href="exercises.html#e2-09">返回原题</a></p>
+<p><strong>参考解法与依据：</strong> 不同地址可以存相同数值。Engram通常由局部n-gram共同寻址，同当前token但前文局部token不同可有不同地址；即使组合不同也可能碰撞。只有同组合、同槽和固定寻址设置才能保证地址相同。</p>
+<p><strong>易错原因：</strong> 第一句混内容与位置，第二句把单token embedding与多token表混淆。</p>
+<p><strong>检查、迁移与评分要点：</strong> 分别构造两行同值、当前token相同但前一token不同的例子；不得反过来保证地址一定不同。</p>
+<h2 id="e2-10">E2-10｜哈希独立性<a class="anchor-link" href="#e2-10" aria-label="本节固定链接">#</a></h2><p class="pair-link"><a href="exercises.html#e2-10">返回原题</a></p>
+<p><strong>参考解法与依据：</strong> 1/N依赖近似均匀与具体输入分布；乘积依赖头间独立，当前共享混合结构不能直接假定。即使独立且每头1/N，全碰撞概率仍正数，不是零；频率偏斜和很多组合也影响总体碰撞。</p>
+<p><strong>易错原因：</strong> 把概率小当不可能，或把不同模数当严格统计独立证明。</p>
+<p><strong>检查、迁移与评分要点：</strong> 用共享混合值可相关的构造检查前提；实验统计是证据但不是任意输入无碰撞证明。</p>
+<h2 id="e2-11">E2-11｜归一化合并<a class="anchor-link" href="#e2-11" aria-label="本节固定链接">#</a></h2><p class="pair-link"><a href="exercises.html#e2-11">返回原题</a></p>
+<p><strong>参考解法与依据：</strong> 可能共享大小写变体的统计、减少重复；可能丢掉品牌与普通词等区分。只要主干仍看到原始ID/其他上下文，整个模型不被强迫相同；受影响的是该寻址分支的可区分性。</p>
+<p><strong>易错原因：</strong> 把一个分支丢信息推广到全模型完全丢信息。</p>
+<p><strong>检查、迁移与评分要点：</strong> 固定其他局部压缩ID后可说明地址相同，再指出hidden仍可能不同。</p>
+<h2 id="e2-12">E2-12｜新增阶数的代价<a class="anchor-link" href="#e2-12" aria-label="本节固定链接">#</a></h2><p class="pair-link"><a href="exercises.html#e2-12">返回原题</a></p>
+<p><strong>参考解法与依据：</strong> 原S8,D128，新S12,D192，读取增加50%。每个D→H线性矩阵有HD参数；两条投影从256H到384H，也增50%。N不变时表容量随新增槽增50%。增加阶数不是免费。</p>
+<p><strong>易错原因：</strong> 只看每槽一行，却忘总槽数增加；忽略读取器宽度。</p>
+<p><strong>检查、迁移与评分要点：</strong> 列两项投影的形状H×D即可推数量，不必背比例。</p>
+<h2 id="e2-13">E2-13｜手动数据流<a class="anchor-link" href="#e2-13" aria-label="本节固定链接">#</a></h2><p class="pair-link"><a href="exercises.html#e2-13">返回原题</a></p>
+<p><strong>参考解法与依据：</strong> 可取IDs[1,2,3,4]、positions[0,1,0,1]、pad0。当前位置窗口只读本段；例如2-gram在第三项为[0,3]，第四项[3,4]；3-gram第四项[0,3,4]。选明确混合乘数逐项算。测试改变未来不改前缀、改变前段不改后段窗口、改变当前允许变但可能碰撞。</p>
+<p><strong>易错原因：</strong> 题目自定规则却在计算中换顺序；用输出相同单例宣称哈希完全正确。</p>
+<p><strong>检查、迁移与评分要点：</strong> 四点：完整规则、两处手算、因果测试、边界测试；数值不同的合法方案都可。</p>
+<h2 id="e2-14">E2-14｜碰撞实验方案<a class="anchor-link" href="#e2-14" aria-label="本节固定链接">#</a></h2><p class="pair-link"><a href="exercises.html#e2-14">返回原题</a></p>
+<p><strong>参考解法与依据：</strong> 枚举或采样有明确来源的不同n-gram，记录每槽局部地址及整组地址元组。分别统计不同组合映到同一地址/同一元组的次数或比例，声明分母是组合对还是样本。固定输入集比较头数，换种子/频率分布复核。统计的是地址不是向量语义，也不是质量提升。</p>
+<p><strong>易错原因：</strong> 混用碰撞条数、样本数和配对数，或未固定输入就比较。</p>
+<p><strong>检查、迁移与评分要点：</strong> 四点：定义分母、区分单头/元组、控制输入及重复、结论局限。</p>
+<h2 id="e2-15">E2-15｜教会查表<a class="anchor-link" href="#e2-15" aria-label="本节固定链接">#</a></h2><p class="pair-link"><a href="exercises.html#e2-15">返回原题</a></p>
+<p><strong>参考解法与依据：</strong> 先拿当前及前面规定长度token的编号；固定规则算每个槽的行号，去各自表取一行，再首尾连接。行号如3是位置，内容如[.2,−.4]是可训练数；换表数值但不换编号，地址不变而内容变。</p>
+<p><strong>易错原因：</strong> 跳过窗口和槽，直接说“模型检索知识”；误导为理解内容后搜索。</p>
+<p><strong>检查、迁移与评分要点：</strong> 四点：窗口、确定寻址、位置/内容例子、拼接而非求和。</p>
+<h2 id="e2-16">E2-16｜反问扩容<a class="anchor-link" href="#e2-16" aria-label="本节固定链接">#</a></h2><p class="pair-link"><a href="exercises.html#e2-16">返回原题</a></p>
+<p><strong>参考解法与依据：</strong> 存储与optimizer状态随容量增长；数据有限时许多行训练不足；物理带宽/cache/通信可能变差；固定读取器表达与主干能力也可能成瓶颈。逻辑读取量不变只控制一个成本项，不证明质量单调或总成本不变。</p>
+<p><strong>易错原因：</strong> 把O(Sd)读数误当O(1)总工程代价和无限有效容量。</p>
+<p><strong>检查、迁移与评分要点：</strong> 四点：逻辑条件、存储限制、数据/优化限制、系统限制；不要求列所有硬件细节。</p>
+<span id="1722"></span><h2 id="topic-0134f729b6">深化任务解析（17–22）<a class="anchor-link" href="#topic-0134f729b6" aria-label="本节固定链接">#</a></h2>
+<p>长任务按结论、推导/实现、前提、反例四项判读。枚举结果是教学输入的参考，不是生产哈希分布的测量。</p>
+<h2 id="e2-17">E2-17｜鸽巢原理与组合容量<a class="anchor-link" href="#e2-17" aria-label="本节固定链接">#</a></h2><p class="pair-link"><a href="exercises.html#e2-17">返回原题</a></p>
+<p>完整元组最多3×5=15种；16个不同组合装入15种元组，至少一个元组接收两个，否则最多15个。10种时只是“可能无碰撞”，并无保证，例如哈希都映到同元组。</p>
+<p>地址不同不强制表值不同，所有行初始化或学习成相同向量就是反例。两个表只有(3+5)d个标量参数，不是15d个独立行参数；组合表示有共享约束。满分需区分地址容量、表参数自由度、实际数值不同。</p>
+<h2 id="e2-18">E2-18｜碰撞与占用的不同统计量<a class="anchor-link" href="#e2-18" aria-label="本节固定链接">#</a></h2><p class="pair-link"><a href="exercises.html#e2-18">返回原题</a></p>
+<p>指定一对概率1/3；共有C(4,2)=6对，期望碰撞对6/3=2。期望占用=3[1−(2/3)^4]=65/27≈2.407407。至少一对碰撞概率为1，因为4键大于3行，不能把期望对数2解读为概率2。</p>
+<p>四次是同一键时，只占一行，不是四个独立新地址；按“不同键冲突”定义没有两个不同键相撞。重复读取次数可为4，但不能用U=4代入不同键模型。合格答案须说明计数单位，不能笼统说“一切碰撞数都为0”。</p>
+<h2 id="e2-19">E2-19｜频率加权与梯度干扰<a class="anchor-link" href="#e2-19" aria-label="本节固定链接">#</a></h2><p class="pair-link"><a href="exercises.html#e2-19">返回原题</a></p>
+<p>梯度和9×1−3=6；token平均为.6，正学习率SGD让参数减小。局部一阶意义下，A的loss随减小参数下降，B梯度为负则其loss可能上升；有限步或其他共享路径不能仅由此保证最终结果。</p>
+<p>碰撞键数没有包含频率与方向。若A/B梯度均为+1，则局部更新需求同向；但仍不是对所有未来上下文“碰撞有益”的定理。评分关键是承认表行梯度是混合信号，而非后来的token覆盖旧知识。</p>
+<h2 id="e2-20">E2-20｜等参数不等读量<a class="anchor-link" href="#e2-20" aria-label="本节固定链接">#</a></h2><p class="pair-link"><a href="exercises.html#e2-20">返回原题</a></p>
+<p>S=3时N=96000/(3×16)=2000，D=48，每token读48个数，两投影参数2HD=12288。S=6时N=1000，D=96，读96个，两投影24576。</p>
+<p>若S=6、D=48，d=8，N=96000/(6×8)=2000，两投影又为12288。单头宽变窄，不能在忽略表达能力时宣称无损。表、投影预算是分项，题目仅固定表P；若宣称总模型等参数还需把投影计入。</p>
+<h2 id="e2-21">E2-21｜文档边界与缓存契约<a class="anchor-link" href="#e2-21" aria-label="本节固定链接">#</a></h2><p class="pair-link"><a href="exercises.html#e2-21">返回原题</a></p>
+<p>五个3-gram依次[P,P,2]、[P,2,5]、[P,P,7]、[P,7,3]、[7,3,9]。最后位置4-gram为[P,7,3,9]。</p>
+<p>第一块末尾7属于新文档，第二块应继承这个文档的7及其position；前文档的2、5不得当有效历史。历史不足时补pad。若position是10等非零起点，仅position≥delay可能放行跨文档项；需要正确重置或显式文档边界协议，不能靠数字“跳得很远”推断重置。</p>
+<h2 id="e2-22">E2-22｜一个可反驳的哈希小实验<a class="anchor-link" href="#e2-22" aria-label="本节固定链接">#</a></h2><p class="pair-link"><a href="exercises.html#e2-22">返回原题</a></p>
+<p>参考核心流程：枚举16个不同(a,b)，算mixed=(3b) XOR (5a)，分别累计两头局部行频数和完整局部元组频数；每组计数c贡献c(c−1)/2对。全局偏移只隔离不同槽，不改变同槽碰撞统计。</p>
+<p>模数(5,7)时，单头占用数[5,6]，碰撞对[18,18]，整组碰撞对12；模数(5,5)时，占用[5,5]、碰撞对[18,18]、整组18。第二个模数5的全局偏移仍设5，因此两槽不同地址空间，但两个局部碰撞事件完全重合。</p>
+<p>手算：(a,b)=(0,1)给mixed3、全局行(3,8)；(1,2)给6 XOR 5=3，仍(3,8)。两个不同键在mixed阶段已合并，后面换任何模数都无法再区分。这比仅算1/N更能解释本例。</p>
+<p>程序验收需至少包括16个键、频数总和16、上述手算、占用与碰撞分开、对照结果；不要求代码形式与参考一致。本小输入不证明其他输入、更大字宽或生产配置的均匀性。</p></article><nav class="chapter-pagination" aria-label="章节翻页"><a href="/engram/ch01/lecture.html">上一章</a><a href="/engram/ch03/lecture.html">下一章</a></nav><footer class="page-footer"><a href="/engram/">Engram</a><a href="/learning/">全部课程</a><a href="https://tavisj.top/project-gallery/">Projects</a></footer></main><aside class="toc" aria-label="本页小节"><p class="toc-label">本页目录</p><nav><a class="depth-2" href="#e2-01">E2-01｜对象定义</a><a class="depth-2" href="#e2-02">E2-02｜压缩映射</a><a class="depth-2" href="#e2-03">E2-03｜多头碰撞直觉</a><a class="depth-2" href="#e2-04">E2-04｜因果与文档边界</a><a class="depth-2" href="#e2-05">E2-05｜两槽寻址</a><a class="depth-2" href="#e2-06">E2-06｜容量公式推导</a><a class="depth-2" href="#e2-07">E2-07｜新数值估算</a><a class="depth-2" href="#e2-08">E2-08｜张量与偏移</a><a class="depth-2" href="#e2-09">E2-09｜地址与内容</a><a class="depth-2" href="#e2-10">E2-10｜哈希独立性</a><a class="depth-2" href="#e2-11">E2-11｜归一化合并</a><a class="depth-2" href="#e2-12">E2-12｜新增阶数的代价</a><a class="depth-2" href="#e2-13">E2-13｜手动数据流</a><a class="depth-2" href="#e2-14">E2-14｜碰撞实验方案</a><a class="depth-2" href="#e2-15">E2-15｜教会查表</a><a class="depth-2" href="#e2-16">E2-16｜反问扩容</a><a class="depth-2" href="#topic-0134f729b6">深化任务解析（17–22）</a><a class="depth-2" href="#e2-17">E2-17｜鸽巢原理与组合容量</a><a class="depth-2" href="#e2-18">E2-18｜碰撞与占用的不同统计量</a><a class="depth-2" href="#e2-19">E2-19｜频率加权与梯度干扰</a><a class="depth-2" href="#e2-20">E2-20｜等参数不等读量</a><a class="depth-2" href="#e2-21">E2-21｜文档边界与缓存契约</a><a class="depth-2" href="#e2-22">E2-22｜一个可反驳的哈希小实验</a></nav><button class="back-top">返回顶部</button></aside>
+<dialog id="search-dialog" aria-labelledby="search-title"><div class="search-head"><span id="search-title">搜索 Engram（仅本课程）</span><button class="search-close icon-btn" aria-label="关闭搜索">×</button></div><label class="search-field"><input id="search-input" type="search" aria-label="搜索关键词" placeholder="输入知识点、题号或第3章"></label><p id="search-status" role="status">输入知识点、题号或章节名称</p><div id="search-results"></div></dialog><div class="toast" role="status" aria-live="polite"></div></body></html>

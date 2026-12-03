@@ -1,0 +1,94 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light dark"><title>在CPU上看清Engram的每一步 · Engram</title><meta name="description" content="Engram中文教材：从必要基础到条件记忆、数学机制与实验分析。"><link rel="canonical" href="https://tavis-jiang.github.io/engram/lab.html"><link rel="stylesheet" href="/engram/katex.min.css"><link rel="stylesheet" href="/linear-algebra/styles.css"><link rel="stylesheet" href="/engram/styles.css"><script src="/engram/preferences.js"></script><script defer src="/engram/app.js"></script><script defer src="/engram/katex.min.js"></script><script defer src="/engram/auto-render.min.js"></script><script defer src="/engram/enhance.js"></script></head>
+<body class="reader-page" data-page="lab.html" data-chapter="0" data-kind="lab"><a class="skip" href="#main">跳至正文</a><header class="topbar"><a class="brand" href="/engram/"><span class="brand-mark">E</span><span>Engram<small>TAVIS · STUDY</small></span></a><div class="header-tools"><button class="search-open" aria-label="搜索Engram课程">搜索<span>本课程</span></button><button id="font-size" class="icon-btn" aria-label="调整字号">Aa</button><button id="theme-toggle" class="icon-btn" aria-label="切换深色模式">◐</button><button id="menu-toggle" class="icon-btn mobile-only" aria-label="展开章节目录" aria-controls="sidebar" aria-expanded="false">☰</button></div></header><button class="sidebar-shade" aria-label="关闭章节目录" tabindex="-1"></button><aside id="sidebar" class="sidebar" aria-label="Engram章节目录"><a class="sidebar-home" href="/engram/">Engram 课程首页</a><nav class="side-categories"><a href="/learning/">返回全部课程</a><a href="/engram/lab.html">代码与实验</a><a href="/engram/sources.html">来源与版本</a></nav><nav><a class="chapter-link " href="/engram/ch01/lecture.html"><span class="chapter-num">01</span><span>动机与训练</span></a><a class="chapter-link " href="/engram/ch02/lecture.html"><span class="chapter-num">02</span><span>寻址与记忆</span></a><a class="chapter-link " href="/engram/ch03/lecture.html"><span class="chapter-num">03</span><span>上下文与融合</span></a><a class="chapter-link " href="/engram/ch04/lecture.html"><span class="chapter-num">04</span><span>代码与梯度</span></a><a class="chapter-link " href="/engram/ch05/lecture.html"><span class="chapter-num">05</span><span>系统成本</span></a><a class="chapter-link " href="/engram/ch06/lecture.html"><span class="chapter-num">06</span><span>实验与研究</span></a></nav></aside>
+<main id="main" class="reader-main"><div class="reading-meta"><a href="/learning/">Study</a> / <a href="/engram/">Engram</a></div><header class="chapter-header"><h1>在CPU上看清Engram的每一步</h1></header><details class="mobile-toc"><summary>本页目录</summary><nav><a class="depth-2" href="#section-0">0 这是什么，不是什么</a><a class="depth-2" href="#section-1">1 先手算，再运行</a><a class="depth-2" href="#section-2">2 操作入口</a><a class="depth-2" href="#section-3">3 先读伪代码</a><a class="depth-2" href="#section-4">4 逐段读代码</a><a class="depth-3" href="#topic-d6a3559dab">为什么需要独立的离线卷积测试</a><a class="depth-2" href="#section-5">5 三个梯度实验</a><a class="depth-3" href="#topic-4ad2fa38d6">实验A：标量最小模型</a><a class="depth-3" href="#topic-0b95aa1f4a">实验B：重复读取同一行</a><a class="depth-3" href="#topic-d21ff09787">实验C：门和value双路线</a><a class="depth-2" href="#section-6">6 修改任务（先写预测再改你的副本）</a><a class="depth-2" href="#section-7">7 独立项目（不要改参考文件）</a><a class="depth-2" href="#section-8">8 成本模型与可选替代</a><a class="depth-2" href="#section-9">9 不在本轮代办的工作</a></nav></details><article class="prose"><p><a href="code/engram_lab.py" download>下载教学程序</a> · <a href="code/test_engram_lab.py" download>下载配套测试</a></p>
+<span id="0"></span><h2 id="section-0">0 这是什么，不是什么<a class="anchor-link" href="#section-0" aria-label="本节固定链接">#</a></h2>
+<p>这是导师提供的完整参考示范（H4）。只使用Python标准库，在CPU上几毫秒级运行，不下载模型、不提交训练、不访问数据集、不修改生产代码。其目的不是跑出论文成绩，而是让你看见数字怎样流动，并检查解释有没有算错。</p>
+<p>它保留：因果窗口、文档reset、XOR/取模、槽偏移、查表拼接、key/query/value、RMSNorm、signed sqrt门、残差、因果逐通道卷积与SiLU、重复行梯度。
+它简化：单样本Python列表、手工小乘数/模数、无token归一化映射、无64位溢出约定、无GPU/分片、gamma固定1、无bias、无自动微分引擎、无Adam、没有完整主干。fuse先算直接分支，StreamingConv另算c后再相加。它不是“另一个完全等价Megatron”。</p>
+<p>输入ID约定为非负整数；窗口的position从0开始，段内递增1，0表示新文档。教学窗口返回当前到过去的顺序，与正文展示自然语言的从旧到新顺序不同；哈希必须以代码约定为准。
+尚未用真实tokenizer、混合精度、分布式通信或生产检查点做等价测试；不能把本实验通过推广到这些路径。</p>
+<span id="1"></span><h2 id="section-1">1 先手算，再运行<a class="anchor-link" href="#section-1" aria-label="本节固定链接">#</a></h2>
+<p>纸上算两槽例子：
+1. 当前2、前一1，乘数3和5：6 XOR 5=3。
+2. 模7和11得局部行号3、3；偏移0、7得全局3、10。
+3. 表第3行[1,0]，第10行[0,1]，拼接e=[1,0,0,1]。
+4. Wk取e前两项；Wv输出[2e0,−e3]；h=[1,1]。
+5. 设gamma1、忽略epsilon：k=[sqrt2,0]，q=[1,1]；s1，gate≈.73105858。
+6. v=[2,−1]，u=[1.46211716,−.73105858]，h'=[2.46211716,.26894142]。
+7. 玩具输出头取恒等变换，直接把h'作为两类logit，目标0；logit差3gate，CE=ln(1+exp(−3gate))≈.10576613829。</p>
+<p>第7步仅为教学输出头，不表示真实模型hidden直接等于全词表logits；真实输出需要H→V的映射。
+不用背这些小数；用方向检查：正score→门&gt;.5；第0logit大→p0&gt;.5→CE&lt;ln2。</p>
+<span id="2"></span><h2 id="section-2">2 操作入口<a class="anchor-link" href="#section-2" aria-label="本节固定链接">#</a></h2>
+<p>阅读本页无需运行命令。需要编程实践时，下载下方两个公开文件到同一目录，使用Python 3.10或更新版本：</p>
+<pre><code class="language-bash">python engram_lab.py
+python -m unittest test_engram_lab -v
+</code></pre>
+<p>这只验证标准库教学实现，不是论文训练复现。</p>
+<span id="3"></span><h2 id="section-3">3 先读伪代码<a class="anchor-link" href="#section-3" aria-label="本节固定链接">#</a></h2>
+<pre><code class="language-text">对每个位置：
+    用位置重置判断哪些历史token有效
+    按各槽规则计算行号
+    读各行浮点向量并拼接成e
+    k=RMSNorm(Wk e)，q=RMSNorm(h)，v=Wv e
+    s=点积(k,q)/sqrt(H)，g=sigmoid(signed_sqrt(s))
+    u=g*v
+    c=SiLU(对RMSNorm(u历史)的因果逐通道卷积)
+    h'=h+u+c
+训练概念：
+    从预测和目标计算loss
+    各读取位置得到上游梯度
+    将同一行的贡献相加
+    按loss定义归一化，优化器更新
+</code></pre>
+<p>程序没有实现完整自动微分；梯度测试用可手推子问题的解析式与中心差分相互校验。这能验证所选路径，不等于证明所有代码正确。</p>
+<span id="4"></span><h2 id="section-4">4 逐段读代码<a class="anchor-link" href="#section-4" aria-label="本节固定链接">#</a></h2>
+<ul>
+<li>causal_window：检查positions连续或reset；lag超过段内位置则补pad。不要只查index−lag是否非负。</li>
+<li>hash_row：先整数乘，再逐位XOR，再取模，最后加偏移。Python整数没有固定宽度溢出，生产哈希须另外核对。</li>
+<li>lookup_rows：返回值副本以方便教学；实际张量查表由autograd或自定义backward关联原参数。副本不说明参数不共享，关联规则需由反向明确实现。</li>
+<li>scatter_add：先创建整张零梯度表，再把每次上游加回指定行；同地址出现两次就加两次。没有偷偷按该行出现次数平均。</li>
+<li>matvec与rms_norm：直接循环展示乘加和分母；没有交给第三方黑盒。</li>
+<li>sigmoid、signed_sqrt、cross_entropy：分别防指数溢出、保留源码截断语义、使用稳定log-sum-exp；浮点极端仍会饱和，不声称精确实数。</li>
+<li>fuse：用记忆产生key/value，用hidden产生query。返回所有中间量方便逐步检查；暂不含卷积c。</li>
+<li>StreamingConv.step：保存必要的归一化u历史，按间隔取权重对应位置，每个特征独立卷积；经过SiLU。新文档clear，最后裁去不会再用的历史。</li>
+<li>finite_difference：调用两次目标函数。它是检查器，不是大模型训练的梯度算法。</li>
+<li>demo：将小例子的打印与标量SGD更新串起来。</li>
+</ul>
+<span id="_1"></span><h3 id="topic-d6a3559dab">为什么需要独立的离线卷积测试<a class="anchor-link" href="#topic-d6a3559dab" aria-label="本节固定链接">#</a></h3>
+<p>若“批量版本”只是循环调用同一个step，再与step比较，是同一逻辑自证。测试中另外从完整序列按绝对索引和positions计算卷积，才有机会发现缓存保留长度、reset和延迟错误。两种实现仍可能共同误解定义，因此还加了当前u0但历史贡献非零等手算反例。</p>
+<span id="5"></span><h2 id="section-5">5 三个梯度实验<a class="anchor-link" href="#section-5" aria-label="本节固定链接">#</a></h2>
+<span id="a"></span><h3 id="topic-4ad2fa38d6">实验A：标量最小模型<a class="anchor-link" href="#topic-4ad2fa38d6" aria-label="本节固定链接">#</a></h3>
+<p>logits=[e,0]、目标0。先推dL/de=σ(e)−1。程序在e=−2、0、2比较解析和中心差分，再检查e0、η.1更新成.05后CE下降。
+提交应包含推导、你预期的符号、数值误差，而非只贴“OK”。</p>
+<span id="b"></span><h3 id="topic-0b95aa1f4a">实验B：重复读取同一行<a class="anchor-link" href="#topic-0b95aa1f4a" aria-label="本节固定链接">#</a></h3>
+<p>读取rows=[0,1,0]，目标[0,1,1]。分别算每个读取位置的导数，再scatter_add。数值法只扰动原表一行，它会同时影响所有读取该行的位置；两者应一致。
+这说明重复行不是最后一次覆盖，也不是按行平均。换目标使梯度抵消，解释为什么允许。</p>
+<span id="cvalue"></span><h3 id="topic-d21ff09787">实验C：门和value双路线<a class="anchor-link" href="#topic-d21ff09787" aria-label="本节固定链接">#</a></h3>
+<p>测试用memory=[1,.4]、hidden=[1,1]，非零score远离截断点，关闭卷积。依据第04章推导，分别计算value路线、key→RMSNorm→gate路线并相加，与扰动memory坐标的中心差分比较。
+如果故意删掉key路线，应出现差异。这是“只沿value更新表”为什么不完整的可计算反例。不要把这里对理想signed sqrt的非零导数套到零点。</p>
+<span id="6"></span><h2 id="section-6">6 修改任务（先写预测再改你的副本）<a class="anchor-link" href="#section-6" aria-label="本节固定链接">#</a></h2>
+<ul>
+<li>M1：保持e与表不变，将h改成[−1,1]和[2,2]，预测g及value是否变。前者可能变门，后者在忽略epsilon时门相同。</li>
+<li>M2：把表行数增加但槽数/维度不变，检查读取列表长度；同时指出本小程序没有真实测大表网络成本。</li>
+<li>M3：卷积kernel2、权重[[1],[0]]，先u=[1]再u=[0]，观察第二次仍有输出；reset后再测。</li>
+<li>M4：构造两个文档，改变第一个文档最后token，确认第二个文档地址不变。</li>
+<li>M5：在自己的副本故意把scatter加法改覆盖，运行重复行测试，解释为什么非重复行测试可能发现不了问题。</li>
+</ul>
+<p>参考结果用于带示范学习；独立检验请另用未看过答案的任务。要验证独立能力，用下面新规格自己实现并保留原稿。</p>
+<span id="7"></span><h2 id="section-7">7 独立项目（不要改参考文件）<a class="anchor-link" href="#section-7" aria-label="本节固定链接">#</a></h2>
+<p>建议你自行新建student目录，实现接口：</p>
+<pre><code class="language-text">build_addresses(tokens, positions, orders, slot_specs) -&gt; 每位置每槽全局行号
+gather(table, row_ids) -&gt; 向量列表
+scatter(row_count, width, row_ids, gradients) -&gt; 表梯度
+</code></pre>
+<p>规格：orders=[2,3]，每阶2槽；模数[5,7,11,13]，偏移为前面模数累加；乘数前缀[3,5,7]；pad0。ID为非负整数。先明确每阶的两个槽共享该阶乘数前缀，不声称头间独立。不能调用参考函数作为核心实现。</p>
+<p>用你自己选的小序列，至少包括开头、不足3项、文档重置、重复行、非法索引、未来变化；至少两处地址手算对照，梯度一处中心差分。提交代码、原始预测、运行结果、差异解释。不要只提交助手产生的文件。</p>
+<p>验收：规格自洽、无未来/跨文档读取、地址范围合法、重复行梯度正确、测试能揭露故意错误、能解释复杂度。若卡住先记录具体函数和输入，不需要先学整个PyTorch。</p>
+<span id="8"></span><h2 id="section-8">8 成本模型与可选替代<a class="anchor-link" href="#section-8" aria-label="本节固定链接">#</a></h2>
+<p>令T是token数，S槽数，最大阶数n，d行宽，H主干宽，N总行数，K卷积核长。
+算法主线可实现为寻址O(TSn)、读取O(TSd)、两投影O(THSd)、卷积O(TKH)；表空间O(Nd)，卷积缓存O((K−1)dilation×H)。
+<strong>当前教学causal_window每次会验证整个输入序列。</strong> 若在所有T位置/槽重复调用，额外验证成本可达O(ST²)，不应把概念算法复杂度冒称本参考的实际复杂度。工程版可先一次验证，再执行局部窗口。
+dense scatter初始化O(Nd)，再累加O(读取次数×d)；稀疏字典可降低空行成本，但需兼容优化器。list拼接、对象和解释器还有额外常数成本；不要据本程序时延推算GPU吞吐。</p>
+<span id="9"></span><h2 id="section-9">9 不在本轮代办的工作<a class="anchor-link" href="#section-9" aria-label="本节固定链接">#</a></h2>
+<p>真实大模型训练、远程集群微基准、真实tokenizer等价和多卡梯度验证没有执行。它们是后续明确授权和资源准备后的工程任务；本课程不会把教学资料生成当作授权提交作业。</p></article><footer class="page-footer"><a href="/engram/">Engram</a><a href="/learning/">全部课程</a><a href="https://tavisj.top/project-gallery/">Projects</a></footer></main><aside class="toc" aria-label="本页小节"><p class="toc-label">本页目录</p><nav><a class="depth-2" href="#section-0">0 这是什么，不是什么</a><a class="depth-2" href="#section-1">1 先手算，再运行</a><a class="depth-2" href="#section-2">2 操作入口</a><a class="depth-2" href="#section-3">3 先读伪代码</a><a class="depth-2" href="#section-4">4 逐段读代码</a><a class="depth-3" href="#topic-d6a3559dab">为什么需要独立的离线卷积测试</a><a class="depth-2" href="#section-5">5 三个梯度实验</a><a class="depth-3" href="#topic-4ad2fa38d6">实验A：标量最小模型</a><a class="depth-3" href="#topic-0b95aa1f4a">实验B：重复读取同一行</a><a class="depth-3" href="#topic-d21ff09787">实验C：门和value双路线</a><a class="depth-2" href="#section-6">6 修改任务（先写预测再改你的副本）</a><a class="depth-2" href="#section-7">7 独立项目（不要改参考文件）</a><a class="depth-2" href="#section-8">8 成本模型与可选替代</a><a class="depth-2" href="#section-9">9 不在本轮代办的工作</a></nav><button class="back-top">返回顶部</button></aside>
+<dialog id="search-dialog" aria-labelledby="search-title"><div class="search-head"><span id="search-title">搜索 Engram（仅本课程）</span><button class="search-close icon-btn" aria-label="关闭搜索">×</button></div><label class="search-field"><input id="search-input" type="search" aria-label="搜索关键词" placeholder="输入知识点、题号或第3章"></label><p id="search-status" role="status">输入知识点、题号或章节名称</p><div id="search-results"></div></dialog><div class="toast" role="status" aria-live="polite"></div></body></html>

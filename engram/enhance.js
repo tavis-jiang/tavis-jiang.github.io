@@ -1,0 +1,5 @@
+if(window.renderMathInElement){renderMathInElement(document.querySelector('.prose'),{delimiters:[{left:'\\[',right:'\\]',display:true},{left:'$$',right:'$$',display:true}],throwOnError:false});}
+document.querySelectorAll('pre').forEach(block=>{const code=block.querySelector('code');if(!code)return;const button=document.createElement('button');button.className='copy-code';button.textContent='复制代码';button.addEventListener('click',async()=>{try{await navigator.clipboard.writeText(code.textContent);button.textContent='已复制';}catch{button.textContent='请选择代码复制';}setTimeout(()=>button.textContent='复制代码',1800);});block.append(button);});
+document.querySelector('#search-dialog').addEventListener('keydown',event=>{if(event.key==='Escape'){event.preventDefault();event.currentTarget.close();}});
+document.addEventListener('keydown',event=>{if(event.key==='Escape'&&document.querySelector('#sidebar').contains(event.target)){document.querySelector('#menu-toggle').focus();}});
+document.querySelectorAll('.sidebar a').forEach(link=>link.addEventListener('click',()=>{document.body.classList.remove('menu-open');}));

@@ -1,0 +1,233 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light dark"><title>第04章 代码与梯度 · Engram</title><meta name="description" content="Engram中文教材：从必要基础到条件记忆、数学机制与实验分析。"><link rel="canonical" href="https://tavis-jiang.github.io/engram/ch04/lecture.html"><link rel="stylesheet" href="/engram/katex.min.css"><link rel="stylesheet" href="/linear-algebra/styles.css"><link rel="stylesheet" href="/engram/styles.css"><script src="/engram/preferences.js"></script><script defer src="/engram/app.js"></script><script defer src="/engram/katex.min.js"></script><script defer src="/engram/auto-render.min.js"></script><script defer src="/engram/enhance.js"></script></head>
+<body class="reader-page" data-page="ch04/lecture.html" data-chapter="4" data-kind="lecture"><a class="skip" href="#main">跳至正文</a><header class="topbar"><a class="brand" href="/engram/"><span class="brand-mark">E</span><span>Engram<small>TAVIS · STUDY</small></span></a><div class="header-tools"><button class="search-open" aria-label="搜索Engram课程">搜索<span>本课程</span></button><button id="font-size" class="icon-btn" aria-label="调整字号">Aa</button><button id="theme-toggle" class="icon-btn" aria-label="切换深色模式">◐</button><button id="menu-toggle" class="icon-btn mobile-only" aria-label="展开章节目录" aria-controls="sidebar" aria-expanded="false">☰</button></div></header><button class="sidebar-shade" aria-label="关闭章节目录" tabindex="-1"></button><aside id="sidebar" class="sidebar" aria-label="Engram章节目录"><a class="sidebar-home" href="/engram/">Engram 课程首页</a><nav class="side-categories"><a href="/learning/">返回全部课程</a><a href="/engram/lab.html">代码与实验</a><a href="/engram/sources.html">来源与版本</a></nav><nav><a class="chapter-link " href="/engram/ch01/lecture.html"><span class="chapter-num">01</span><span>动机与训练</span></a><a class="chapter-link " href="/engram/ch02/lecture.html"><span class="chapter-num">02</span><span>寻址与记忆</span></a><a class="chapter-link " href="/engram/ch03/lecture.html"><span class="chapter-num">03</span><span>上下文与融合</span></a><a class="chapter-link current" href="/engram/ch04/lecture.html"><span class="chapter-num">04</span><span>代码与梯度</span></a><a class="chapter-link " href="/engram/ch05/lecture.html"><span class="chapter-num">05</span><span>系统成本</span></a><a class="chapter-link " href="/engram/ch06/lecture.html"><span class="chapter-num">06</span><span>实验与研究</span></a></nav></aside>
+<main id="main" class="reader-main"><div class="reading-meta"><a href="/learning/">Study</a> / <a href="/engram/">Engram</a></div><header class="chapter-header"><h1>第04章 代码与梯度</h1></header><nav class="reading-tabs" aria-label="本章内容"><a href="/engram/ch04/lecture.html" aria-current=page>正文</a><a href="/engram/ch04/exercises.html" >练习</a><a href="/engram/ch04/answers.html" >解析</a></nav><details class="mobile-toc"><summary>本页目录</summary><nav><a class="depth-2" href="#section-18">专题18 梯度如何更新记忆</a><a class="depth-3" href="#section-18.1">18.1 整数地址不可导不妨碍表值学习</a><a class="depth-3" href="#section-18.2">18.2 记忆有多条梯度路径</a><a class="depth-3" href="#section-18.3">18.3 重复读取同一行要相加</a><a class="depth-3" href="#section-18.4">18.4 没读到的行是否永远不变</a><a class="depth-3" href="#section-18.5">18.5 记忆学到的是共享表示</a><a class="depth-3" href="#section-18.6">18.6 完整手算一次表值更新</a><a class="depth-3" href="#section-18.7">18.7 为什么初始值随机却能变得有用</a><a class="depth-2" href="#section-25">专题25 从源码定位每一步</a><a class="depth-3" href="#section-25.1">25.1 先掌握少量 Python 阅读词汇</a><a class="depth-3" href="#section-25.2a">25.2a 先读公开的官方演示：怎样把张量一路追踪到底</a><a class="depth-3" href="#section-25.4">25.4 理解一个教学伪代码</a><a class="depth-2" href="#topic-43fc3eea0c">补充推导：不是只沿value一条路学习</a><a class="depth-3" href="#topic-690bfb6621">RMSNorm反向不必死背，但要知道坐标会相互影响</a><a class="depth-3" href="#topic-dd21fde030">共享行的严格表达</a><a class="depth-2" href="#topic-c9da4ba98d">深化单元4A：从“梯度会回来”到独立写出完整反向</a><a class="depth-3" href="#section-4a.1">4A.1 反向模式为什么不用保存一个巨大的总雅可比</a><a class="depth-3" href="#section-4a.2">4A.2 线性层的三条规则</a><a class="depth-3" href="#section-4a.3">4A.3 单位置Engram反向清单</a><a class="depth-3" href="#section-4a.4">4A.4 把RMSNorm雅可比收缩成实用公式</a><a class="depth-3" href="#section-4a.5">4A.5 一次可独立复算的双路径例子</a><a class="depth-3" href="#section-4a.6">4A.6 gather和scatter-add是同一线性算子的正反面</a><a class="depth-2" href="#topic-9a566c143a">深化单元4B：卷积反向、零初始化和跨时间误差</a><a class="depth-2" href="#topic-ba72aa58d3">深化单元4C：初始化与数值验证各能保证什么</a><a class="depth-2" href="#topic-8818541928">本章自检与下一步</a></nav></details><article class="prose">
+<p>前面得到输出，现在反过来问：预测错了，究竟改哪些数？本章把“读出行”和“学习该行”接起来，避免把新token到来误解成直接写入。</p>
+<p>先读专题18看计算图，再读专题25把符号定位到真实代码。你不需要先懂整套Megatron，但需要懂索引、函数返回、矩阵乘法和链式法则。</p>
+<p>通过时，应能独立算共享行的梯度累加，解释为什么离散寻址不需要可导也能学习表，区分参数注册、自动微分和优化器管理。</p>
+<p>本书的专题编号与原论文节号不同。基础教学、实现示例与论文结论分别标明。</p>
+<p>本章分为共享参数与索引、单位置完整反向、跨时间反向、数值验证四个学习单元。专题18/25及已有导数之后，依次读深化4A–4C，并完成17–22号任务；源码定位与数学正确性分别验收。</p>
+<span id="18"></span><h2 id="section-18">专题18 梯度如何更新记忆<a class="anchor-link" href="#section-18" aria-label="本节固定链接">#</a></h2>
+<span id="181"></span><h3 id="section-18.1">18.1 整数地址不可导不妨碍表值学习<a class="anchor-link" href="#section-18.1" aria-label="本节固定链接">#</a></h3>
+<p>固定地址 a 查表，<code>e=E[a]</code>。对选中行的数值而言，这是复制/选取操作：输出 e 的第 j 个数，就来自 <code>E[a,j]</code>。</p>
+<p>因此如果损失对 e 的梯度是 <code>[0.2,-0.4]</code>，这份梯度就能回到被读取行对应坐标。训练不需要先对 a 求导。</p>
+<p>类比书架：取哪本书由书号决定；训练改变的是被取出页上的数值内容。这个类比只帮助区分“索引”和“内容”，不是把表行解释成可读书页。</p>
+<span id="182"></span><h3 id="section-18.2">18.2 记忆有多条梯度路径<a class="anchor-link" href="#section-18.2" aria-label="本节固定链接">#</a></h3>
+<pre><code class="language-text">e → value 投影 → gated value → 融合 → 后续模型 → 损失
+e → key 投影 → gate ────────→ gated value → … → 损失
+</code></pre>
+<p>同一 e 同时影响 value 与 gate，这两条影响的导数都要计入。卷积还可能让早期位置的记忆影响后面多个位置的损失。</p>
+<p>如果用简化符号 <code>u(e)=α(e)v(e)</code>，乘积求导的直觉是两部分相加：一部分来自 value 变化，一部分来自 gate 变化。不能只给表行乘一个 gate 就声称完成了全部反向传播。</p>
+<span id="183"></span><h3 id="section-18.3">18.3 重复读取同一行要相加<a class="anchor-link" href="#section-18.3" aria-label="本节固定链接">#</a></h3>
+<p>假设同一批次两个位置访问同一行，分别贡献 <code>[0.2,-0.4]</code> 和 <code>[0.3,0.1]</code>，合计是 <code>[0.5,-0.3]</code>。</p>
+<p>若先不考虑平均，SGD 学习率 0.1，原行 <code>[1,2]</code> 变为 <code>[0.95,2.03]</code>。若目标是多个有效 token 的平均损失，还要按一致规则做归一化；这个例子只演示求和与一次简化更新。</p>
+<p>源码中的 <code>index_add_</code> 就承担按索引累加的工作，而不是后来的请求覆盖前面的请求。</p>
+<span id="184"></span><h3 id="section-18.4">18.4 没读到的行是否永远不变<a class="anchor-link" href="#section-18.4" aria-label="本节固定链接">#</a></h3>
+<p>通过本次直接 lookup 路径，未读取行的损失梯度为零。但这不保证完整优化器更新时这些行的数值永远不动。</p>
+<p>例如 Adam 保存了历史动量：某行上一步有梯度，这一步为零，历史统计仍可能带来更新；开启权重衰减也可能改变它。当前表使用普通 FP32 Adam 系列路径，并为本地表分片构造稠密梯度，不是仅保存当前命中行状态的 SparseAdam。</p>
+<p>所以“稀疏读取”不等于“训练时存储、梯度清零和优化器工作全部都只与命中行数成正比”。这是理解大表成本的关键。</p>
+<span id="185"></span><h3 id="section-18.5">18.5 记忆学到的是共享表示<a class="anchor-link" href="#section-18.5" aria-label="本节固定链接">#</a></h3>
+<p>同一 n-gram 在不同样本中可有不同后续。它对应的向量会接受多个训练信号，而不是每出现一个新 token 就把旧向量替换成新答案。</p>
+<p>如果一个局部组合的后续本来就多样，主干需要结合更长上下文；如果局部组合很少出现，对应行可能训练不足；如果发生碰撞，还会混入其他组合的信号。表大不等于每一行都获得了可靠知识。</p>
+<span id="186"></span><h3 id="section-18.6">18.6 完整手算一次表值更新<a class="anchor-link" href="#section-18.6" aria-label="本节固定链接">#</a></h3>
+<p>为了把“loss 传回表”讲到可计算，这里再建一个比真实 Engram 简单得多的二分类模型。只有一个被读取的表数值 e，没有门控、卷积和剩余主干。两个候选分数为 <code>[e,0]</code>，标签是第一个候选。</p>
+<p>设 e=0，则两候选概率为 <code>[0.5,0.5]</code>，损失是 <code>-ln(0.5)≈0.693</code>。</p>
+<p>用 SGD、学习率 0.1 更新：<code>e_new=0-0.1×(-0.5)=0.05</code>。重新前向，第一项概率为 <code>exp(0.05)/(exp(0.05)+1)≈0.5125</code>，损失约 0.668，低于原来的 0.693。</p>
+<p>这次没有把答案文字写入表。我们只把一个浮点数从 0 改成 0.05，它通过后续计算提高了目标概率。真实 Engram 中的 e 是向量且经过更多运算，自动微分承担同类链式计算。</p>
+<span id="187"></span><h3 id="section-18.7">18.7 为什么初始值随机却能变得有用<a class="anchor-link" href="#section-18.7" aria-label="本节固定链接">#</a></h3>
+<p><strong>初始化（initialization）</strong>是训练前给参数设置初始数值。当前表采用按固定全局块生成的小尺度随机数；配置的 <code>init_std=0.02</code> 控制正态分布的标准差。</p>
+<p><strong>正态分布（normal distribution）</strong>是中间密集、两侧逐渐稀少的钟形分布；标准差控制典型偏离均值的尺度。这里没有必要把 0.02 理解成“2% 正确率”。</p>
+<p>初始随机向量没有预先可靠的语言知识，但能通过后续投影影响预测，因此获得梯度。多次有结构的数据更新，使这些参数逐渐形成有用关系。随机初始化提供起点，不是训练效果的来源；数据、目标、结构和优化共同决定学习结果。</p>
+<span id="25"></span><h2 id="section-25">专题25 从源码定位每一步<a class="anchor-link" href="#section-25" aria-label="本节固定链接">#</a></h2>
+<span id="251-python"></span><h3 id="section-25.1">25.1 先掌握少量 Python 阅读词汇<a class="anchor-link" href="#section-25.1" aria-label="本节固定链接">#</a></h3>
+<p><code>class</code> 定义一种对象；<code>self</code> 表示当前对象；<code>def</code> 定义函数；<code>return</code> 返回结果。<code>config</code> 保存设置。<code>forward</code> 通常是模块的前向计算入口。</p>
+<p><code>nn.Module</code> 是 PyTorch 的模块基类，帮助组织子模块、参数和状态。<code>nn.Parameter</code> 通常会自动登记为可训练参数；<code>register_buffer</code> 登记随模块保存或移动、但不按普通参数列表管理的张量。</p>
+<p>一个张量能否参与 autograd 还取决于 <code>requires_grad</code> 等条件。当前表先以 buffer 管理，构建优化器后显式启用梯度并交给独立优化器，因此不能只看它不是 <code>nn.Parameter</code> 就断言不可训练。</p>
+<p><code>detach()</code> 创建脱离当前自动微分依赖的视图/张量关系；这里它常用于管理表叶子或推理状态，并不自动意味着磁盘上的数据被删除。后缀 <code>_</code> 的 PyTorch 方法通常表示原地修改，如 <code>index_add_</code>，要注意它会改变目标张量。</p>
+<span id="252a"></span><h3 id="section-25.2a">25.2a 先读公开的官方演示：怎样把张量一路追踪到底<a class="anchor-link" href="#section-25.2a" aria-label="本节固定链接">#</a></h3>
+<p>公开读者可从<a href="https://github.com/deepseek-ai/Engram/blob/fb7f84a21f91223715394a33a1dc24bbfb7f788e/engram_demo_v1.py">官方engram_demo_v1.py固定版本</a>开始。本节核对的是2026-12-03取得的演示文件，不是完整训练系统；代码下载和逐段阅读不等于已经运行。文件开头明确省略或模拟了主干和复杂连接。</p>
+<p>把输入设为一个batch含2条、每条5个token。<code>B=2</code>表示样本数，<code>T=5</code>表示序列长度。演示配置采用2/3-gram，每阶8头，因此每个token取16行；每阶总维度512，每行维度为512/8=64。注意“每阶总维度”不等于“每行维度”。</p>
+<p>沿着公开函数逐步检查：</p>
+<table>
+<thead>
+<tr>
+<th>阶段</th>
+<th>张量尺寸</th>
+<th>为什么得到这个形状</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>输入ID</td>
+<td><code>[2,5]</code></td>
+<td>每个位置一个整数ID</td>
+</tr>
+<tr>
+<td><code>NgramHashMapping.hash</code></td>
+<td>每层一个<code>[2,5,16]</code></td>
+<td>每位置、每阶、每头一个地址</td>
+</tr>
+<tr>
+<td><code>MultiHeadEmbedding.forward</code></td>
+<td><code>[2,5,16,64]</code></td>
+<td>每个地址读取64个数</td>
+</tr>
+<tr>
+<td>展平最后两轴</td>
+<td><code>[2,5,1024]</code></td>
+<td>按槽次序拼接，16×64=1024</td>
+</tr>
+<tr>
+<td>共享value投影</td>
+<td><code>[2,5,1024]</code></td>
+<td>此演示的隐藏宽度也是1024，二者碰巧相等</td>
+</tr>
+<tr>
+<td>各分支的key与hidden</td>
+<td>各为<code>[2,5,1024]</code></td>
+<td>每分支单独匹配</td>
+</tr>
+<tr>
+<td>收集4个分支门值</td>
+<td><code>[2,5,4,1]</code></td>
+<td>每分支一个标量，不是每通道一个门</td>
+</tr>
+<tr>
+<td>广播乘value</td>
+<td><code>[2,5,4,1024]</code></td>
+<td>共享内容经过不同门值缩放</td>
+</tr>
+</tbody>
+</table>
+<p>这里需要理解<strong>广播（broadcasting）</strong>：<code>[2,5,1,1024]</code>的value可以沿长度1的分支轴供4个分支使用，<code>[2,5,4,1]</code>的门可以沿最后轴供1024个通道使用。不是把维度强行相加，而是长度1的轴重复用于对应运算。例如value=[2,−1]、两分支门=.2和.8，分别得到[.4,−.2]与[1.6,−.8]。</p>
+<p>这也纠正一个易混点：<strong>哈希头与残差分支不是同一种“头”</strong>。16个查表槽先拼成记忆；4个分支各有key投影与门，value投影共享。既不能说每个查表头独立门控，也不能把官方多分支演示误写成整层只有一个门。</p>
+<p>另外，官方演示也在点积分数与sigmoid之间执行带符号平方根及绝对值下限截断；论文第2节公式（4）的简写并未列出这一步。第三章分析这一操作时，不能理解成“只有某个私人适配器才这样做”。核对层次应是：论文正文公式、固定版本官方代码、其他适配实现，逐项比较，而不是默认三者逐字符相同。</p>
+<p>寻址时同一阶各头使用同一个乘法/XOR混合值，但对不同的质数取模。多头减少完全相撞的机会，<strong>不意味着这些哈希函数已经被证明相互独立</strong>。理论概率估算里的独立均匀假设不能直接当代码性质。</p>
+<p><code>MultiHeadEmbedding</code>把多个逻辑表排进一张大表，用offset标明每张表的起点。若逻辑表A有5行、B有7行，A的第2行全局地址2，B的第2行全局地址5+2=7。行内索引相同并不代表是同一个参数；这一点和第二章的“槽名+行号”一致。</p>
+<p>然后看<code>ShortConv</code>：先对各分支归一化，再把分支和特征合为通道轴，采用逐通道因果卷积，裁掉右侧补齐产生的输出，再恢复形状。此处groups等于通道数，意味着不在这个卷积里混合不同通道；时间上仍可汇入多个过去位置。</p>
+<p>初始化也要逐项看：这个演示的<code>ShortConv</code>构造处没有显式将卷积权重清零。不能仅凭论文的训练设置，就声称该演示已执行同样初始化；也不能反过来用演示默认行为否定论文报告的训练设置。</p>
+<p>最后看<code>TransformerBlock</code>：Engram返回增量，调用方才加回hidden。演示中的attention和MoE是占位恒等函数，连接也被模拟；即便出现“Forward Complete”，也不代表训练出语言模型，更不代表复现论文指标。默认表和词表不小，不建议初学者直接照默认配置下载并运行；先用本书标准库小实验观察同样的数据流。</p>
+<span id="254"></span><h3 id="section-25.4">25.4 理解一个教学伪代码<a class="anchor-link" href="#section-25.4" aria-label="本节固定链接">#</a></h3>
+<pre><code class="language-text">输入：token ID、position ID、主干到注入点的隐藏状态
+压缩 ID = 固定映射(token ID)
+行号 = 多阶多头哈希(压缩 ID, position ID)
+记忆 = 查表(行号)，并拼接
+key = 归一化(记忆投影)
+query = 归一化(隐藏状态)
+gate = sigmoid(处理后的缩放点积)
+u = gate × value 投影(记忆)
+输出 = 隐藏状态 + u + 因果卷积处理(u)
+</code></pre>
+<p>它省略通信、请求状态、dtype 转换和检查点，不是可直接替代生产实现的代码。但如果每行都能解释输入输出，说明你已经抓住核心数据流。</p>
+<span id="value"></span><h2 id="topic-43fc3eea0c">补充推导：不是只沿value一条路学习<a class="anchor-link" href="#topic-43fc3eea0c" aria-label="本节固定链接">#</a></h2>
+<p>先关闭卷积分支，只分析单位置h'=h+g v；e是拼接记忆，v=Wv e，g=σ(f(s))，s=k·q/sqrt(H)，k=RMSNorm(Wk e)。固定h，损失从上游传来的向量记作a=∂L/∂h'，它与h同维。</p>
+<ol>
+<li>对value求导：h'_i=h_i+g v_i，所以∂L/∂v_i=a_i g。向量写成g a。</li>
+<li>对门求导：每个输出坐标都依赖同一个g，因此∂L/∂g=Σ_i a_i v_i=a·v，不是只取一个坐标。</li>
+<li>sigmoid的导数是g(1−g)，所以∂L/∂f=(a·v)g(1−g)。</li>
+<li>理想signed sqrt在s≠0处导数为1/(2sqrt(|s|))，于是∂L/∂s=(a·v)g(1−g)/(2sqrt(|s|))。这一步不适用于源码截断区及s=0；做数值检验应避开非光滑点或按实现分段。</li>
+<li>点积对k的导数是q/sqrt(H)，乘上一行的标量得到∂L/∂k。</li>
+<li>value路线到e的梯度是Wv的转置乘(g a)；key路线先经过归一化，再经过Wk转置。两条路线相加得到e梯度。</li>
+</ol>
+<p>为什么矩阵反向要转置？若y_i=Σ_j W_ij e_j，则∂L/∂e_j=Σ_i (∂L/∂y_i)W_ij；固定输入j、对输出i求和，正是W转置的第j行与上游梯度点积。不是转置有魔法，而是求和轴交换了。</p>
+<span id="rmsnorm"></span><h3 id="topic-690bfb6621">RMSNorm反向不必死背，但要知道坐标会相互影响<a class="anchor-link" href="#topic-690bfb6621" aria-label="本节固定链接">#</a></h3>
+<p>设r=sqrt(Σ_j x_j²/H+ε)，y_i=γ_i x_i/r。
+因为∂r/∂x_j=x_j/(Hr)，再由乘积/倒数法则：
+∂y_i/∂x_j=γ_i(δ_ij/r−x_i x_j/(H r³))。
+δ_ij在i=j时是1，否则0。第一项来自分子直接变化；第二项来自所有坐标共同改变分母。若上游为b_i，则对每个j求Σ_i b_i∂y_i/∂x_j。这样能看出“只把上游除以r”漏掉了分母依赖。</p>
+<p>加回卷积后，一个u_t还可能影响后续位置的卷积输出；反向也需累加来自这些位置的信号。这不违反前向因果性：训练时梯度可以由后续预测误差回到前缀表示，前向预测却没有读未来token。</p>
+<span id="_1"></span><h3 id="topic-dd21fde030">共享行的严格表达<a class="anchor-link" href="#topic-dd21fde030" aria-label="本节固定链接">#</a></h3>
+<p>令e_t=E[row_t]，上游为b_t。对于任意行r：∂L/∂E[r]=Σ_{t:row_t=r} b_t。把多次使用的同一变量梯度相加，是链式法则，不是额外经验规则。若损失定义为平均，这个平均系数要算一次；先累加后统一除、或各项先除再加在精确算术中等价。</p>
+<span id="4a"></span><h2 id="topic-c9da4ba98d">深化单元4A：从“梯度会回来”到独立写出完整反向<a class="anchor-link" href="#topic-c9da4ba98d" aria-label="本节固定链接">#</a></h2>
+<p>先完成专题18与RMSNorm雅可比推导，再做 E4-17、E4-18、E4-19。本单元使用列向量，所有矩阵形状写在旁边。先不含卷积，下一单元再接上。</p>
+<span id="4a1"></span><h3 id="section-4a.1">4A.1 反向模式为什么不用保存一个巨大的总雅可比<a class="anchor-link" href="#section-4a.1" aria-label="本节固定链接">#</a></h3>
+<p>若中间向量y=F(x)，总损失是标量L，已知上游b=∂L/∂y，只需算J_Fᵀb，不需要把所有输入输出两两导数组成的大矩阵完整存下来。这叫向量—雅可比乘积（VJP，按行向量约定写bᵀJ_F）。自动微分记录前向运算的依赖，按相反顺序调用局部反向规则。</p>
+<p>符号bar_x表示∂L/∂x，不是平均值。若一个变量通向多个后继节点，其bar值累加。优化器在这之后才使用bar_θ更新θ；backward本身通常只是计算并累积梯度。</p>
+<span id="4a2"></span><h3 id="section-4a.2">4A.2 线性层的三条规则<a class="anchor-link" href="#section-4a.2" aria-label="本节固定链接">#</a></h3>
+<p>y=Wx，W形状[输出维,输入维]，上游b与y同维。由y_i=Σ_jW_ij x_j：</p>
+<pre><code>bar_x=Wᵀb
+bar_W=b xᵀ
+若有bias，bar_bias=b
+</code></pre>
+<p>第二式是外积：第(i,j)项为b_i x_j，不是点积。多个样本共享W时，外积按样本求和；平均损失的系数必须统一算一次。</p>
+<span id="4a3-engram"></span><h3 id="section-4a.3">4A.3 单位置Engram反向清单<a class="anchor-link" href="#section-4a.3" aria-label="本节固定链接">#</a></h3>
+<p>前向记为：</p>
+<pre><code>a=W_K e，k=R_K(a)，q=R_Q(h)
+s=k·q/sqrt(H)，g=σ(f(s))
+v=W_V e，y=h+g v
+</code></pre>
+<p>这里a是原始key，不再沿用旧段中“上游a”的命名；上游改记bar_y，避免一个字母同时指两件事。R_K、R_Q是两套RMSNorm。</p>
+<p>按反向顺序，所有右侧使用本次前向的旧数值：</p>
+<pre><code>bar_v=g bar_y
+bar_g=bar_y·v
+bar_s=bar_g g(1−g) f'(s)
+bar_k=bar_s q/sqrt(H)，bar_q=bar_s k/sqrt(H)
+bar_a=R_K的VJP(a,bar_k)
+bar_h=bar_y + R_Q的VJP(h,bar_q)
+bar_WV=bar_v eᵀ，bar_WK=bar_a eᵀ
+bar_e=W_Vᵀbar_v + W_Kᵀbar_a
+</code></pre>
+<p>bar_h有直接残差和query两条路；只分析表梯度就容易漏掉主干也受门控反向影响。f关闭时f'=1；默认signed sqrt需按第3章的分段规则。</p>
+<p>RMSNorm的γ也是参数，需计算bar_γ_i=bar_output_i·x_i/r。不同位置共享同一γ时仍累加。不能画出γ就忘记训练它。</p>
+<span id="4a4-rmsnorm"></span><h3 id="section-4a.4">4A.4 把RMSNorm雅可比收缩成实用公式<a class="anchor-link" href="#section-4a.4" aria-label="本节固定链接">#</a></h3>
+<p>令b为归一化上游，c=b⊙γ，r=sqrt(x·x/H+ε)。将前文雅可比按输出坐标求和：</p>
+<pre><code>bar_x=c/r − x(x·c)/(H r³)
+bar_γ=b⊙x/r
+</code></pre>
+<p>第一项是把上游按尺度还原；第二项扣除分母随输入改变的影响。全部是向量运算，无需构造H×H矩阵。</p>
+<p>用x=[3,4]、b=[1,0]、γ=[1,1]、ε=0手算：r=sqrt(12.5)，x·c=3，得bar_x≈[.181019,−.135765]，bar_γ≈[.848528,0]。虽然b第二坐标是0，bar_x第二坐标却非零，因为改变x₂会改变输出第一坐标的分母。</p>
+<p>还可自检x·bar_x=0：忽略ε时沿整体缩放方向不改变归一化输出，因此该方向导数为0。ε&gt;0时一般不精确为0。这个几何检验比只对照一组小数更能暴露漏项。</p>
+<span id="4a5"></span><h3 id="section-4a.5">4A.5 一次可独立复算的双路径例子<a class="anchor-link" href="#section-4a.5" aria-label="本节固定链接">#</a></h3>
+<p>为隔离反向规则，此例明确关闭两套归一化、signed sqrt和卷积，不冒充完整本地前向。取H=D=2，W_K=W_V=I，e=[1,2]、h=[2,−1]，仍除sqrt(2)，损失探针L=y₁，即读取输出第一个坐标，不是语言模型CE。</p>
+<p>s=(2−2)/sqrt2=0，g=.5，v=[1,2]，y=[2.5,0]，上游bar_y=[1,0]。于是：</p>
+<pre><code>bar_v=[.5,0]，bar_g=1，bar_s=.25
+bar_e=[.5,0]+.25[2,−1]/sqrt2
+     ≈[.853553,−.176777]
+bar_h=[1,0]+.25[1,2]/sqrt2
+     ≈[1.176777,.353553]
+bar_WV=[[.5,1],[0,0]]
+bar_WK≈[[.353553,.707107],[−.176777,−.353553]]
+</code></pre>
+<p>若只保留value路径，会错误地得到bar_e=[.5,0]。若忽略query路径，会错误地得到bar_h=[1,0]。线性探针可检验中间模块的VJP；接回实际CE后，改变的是后续网络给出的bar_y，局部规则不变。</p>
+<span id="4a6-gatherscatter-add"></span><h3 id="section-4a.6">4A.6 gather和scatter-add是同一线性算子的正反面<a class="anchor-link" href="#section-4a.6" aria-label="本节固定链接">#</a></h3>
+<p>三行表E，每行d维；读取顺序[2,0,2]可写为X=AE：</p>
+<pre><code>A=[[0,0,1],
+   [1,0,0],
+   [0,0,1]]
+</code></pre>
+<p>A只负责选行，固定后不是待训练量。上游G形状[3,d]，梯度bar_E=AᵀG。矩阵乘法自然把读取位置0和2的上游加到原表第2行；这就是scatter-add。写成赋值覆盖，等于丢掉计算图的一条使用路径。</p>
+<p>这个表达也解释“对地址不可导”和“对表可导”并不矛盾：本次图里A固定，E连续可变。若想学习离散地址选择，那是另一个需要特殊估计或松弛的研究问题，本实现并未因此自动具备。</p>
+<span id="4b"></span><h2 id="topic-9a566c143a">深化单元4B：卷积反向、零初始化和跨时间误差<a class="anchor-link" href="#topic-9a566c143a" aria-label="本节固定链接">#</a></h2>
+<p>对应 E4-20。令n_t=RMSNorm(u_t)，z_tj=Σ_r w_jr n_(t−delay(r)),j，c_tj=SiLU(z_tj)，y_t=h_t+u_t+c_t。所有非法跨文档项都从和式中去掉。</p>
+<p>先从SiLU(x)=xσ(x)用乘积法则推得：</p>
+<pre><code>SiLU'(x)=σ(x)+xσ(x)(1−σ(x))
+bar_z_tj=bar_c_tj·SiLU'(z_tj)
+</code></pre>
+<p>于是卷积权重与输入的梯度为：</p>
+<pre><code>bar_w_jr=Σ_合法t bar_z_tj n_(t−delay(r)),j
+bar_n_τj=Σ_{t,r: t−delay(r)=τ且合法} bar_z_tj w_jr
+bar_u_t=直接支路bar_y_t + RMSNorm的VJP(u_t,bar_n_t)
+</code></pre>
+<p>先完成这个跨时间累加，再把bar_u代入乘法门反向。不能每个位置只看它自己的loss。</p>
+<p>零初始化w=0时，z=0、c=0，但SiLU'(0)=1/2。因此若输入n和上游不为0，bar_w仍可非零，卷积第一步就能开始学习；bar_n通过卷积权重的路线此时为0，归一化γ也没有来自该路线的梯度。直接u分支仍有训练信号。</p>
+<p>这反驳“所有零初始化都学不动”。真正危险的是具体结构中的对称性或所有梯度路径被堵住。例如两个完全同构隐藏单元采用完全相同初始化、输入、更新且无破坏对称性的机制，梯度可能始终相同，无法分化；但不是任何一个参数初始化为0都导致失败。</p>
+<span id="4c"></span><h2 id="topic-ba72aa58d3">深化单元4C：初始化与数值验证各能保证什么<a class="anchor-link" href="#topic-ba72aa58d3" aria-label="本节固定链接">#</a></h2>
+<p>对应 E4-21、E4-22。以下为普通线性层的尺度分析，不用它替代本地表init_std设置。</p>
+<p>设y=Σ_{j=1}^D w_j x_j，w各自零均值、方差σ_w²，彼此独立且与输入独立，输入每坐标二阶矩为q，则交叉项期望为0：</p>
+<pre><code>E[y²]=Σ_j E[w_j²]E[x_j²]=Dσ_w²q
+</code></pre>
+<p>为了不让宽度D一增大就放大输出尺度，可取σ_w²约1/D。非线性激活、残差、多层相关性会改变合适的初始化，不能仅凭这条式子证明整网稳定。随机性打破对称和控制初始尺度，不等于预先赋予知识。</p>
+<p>中心差分使用：</p>
+<pre><code>数值梯度_j=[L(θ+δe_j)−L(θ−δe_j)]/(2δ)
+</code></pre>
+<p>e_j是只有第j项为1的方向向量，不是Engram读出的e。相减抵消偶次泰勒项，对足够光滑函数误差通常为O(δ²)；δ太小时相近浮点数相减产生舍入误差。应试几档δ，而不是“越小越准”。</p>
+<p>可执行的检验顺序：
+1. 用FP64、固定输入、关闭随机性，不调用optimizer更新；复制参数以避免扰动未恢复。
+2. 先检验线性层、RMSNorm、sigmoid，再检验整个小图；远离signed sqrt的0与截断点。
+3. 比较绝对误差与相对误差。真梯度近0时不能只用相对误差；可用分母max(1,|解析|,|数值|)做尺度化检查。
+4. 验证多个参数坐标、重复行、全零输入时的ε分支；未读取行的lookup梯度应为0。
+5. 加入非零卷积与文档边界，确认后位置loss可影响合法过去项而不能跨文档。</p>
+<p>一次梯度核对仅验证该配置/输入附近，不证明优化有效、分布式聚合正确或模型有推理能力。通过这些测试也不自动证明学习者能独立推导，仍需未曝光变式。</p>
+<span id="_2"></span><h2 id="topic-8818541928">本章自检与下一步<a class="anchor-link" href="#topic-8818541928" aria-label="本节固定链接">#</a></h2>
+<p>合上正文，说明本章对象是什么、解决什么问题、给一个数值例子、列出成立条件和反例。说不出“为什么”时，先回相应专题，不靠多背术语。</p>
+<p>按<a href="/engram/ch04/exercises.html">本章练习</a>完成基础组，再做纠错与综合组；讲义中的示范不是你的独立成绩。下一章：<a href="/engram/ch05/lecture.html">系统成本</a>。</p></article><nav class="chapter-pagination" aria-label="章节翻页"><a href="/engram/ch03/lecture.html">上一章</a><a href="/engram/ch05/lecture.html">下一章</a></nav><footer class="page-footer"><a href="/engram/">Engram</a><a href="/learning/">全部课程</a><a href="https://tavisj.top/project-gallery/">Projects</a></footer></main><aside class="toc" aria-label="本页小节"><p class="toc-label">本页目录</p><nav><a class="depth-2" href="#section-18">专题18 梯度如何更新记忆</a><a class="depth-3" href="#section-18.1">18.1 整数地址不可导不妨碍表值学习</a><a class="depth-3" href="#section-18.2">18.2 记忆有多条梯度路径</a><a class="depth-3" href="#section-18.3">18.3 重复读取同一行要相加</a><a class="depth-3" href="#section-18.4">18.4 没读到的行是否永远不变</a><a class="depth-3" href="#section-18.5">18.5 记忆学到的是共享表示</a><a class="depth-3" href="#section-18.6">18.6 完整手算一次表值更新</a><a class="depth-3" href="#section-18.7">18.7 为什么初始值随机却能变得有用</a><a class="depth-2" href="#section-25">专题25 从源码定位每一步</a><a class="depth-3" href="#section-25.1">25.1 先掌握少量 Python 阅读词汇</a><a class="depth-3" href="#section-25.2a">25.2a 先读公开的官方演示：怎样把张量一路追踪到底</a><a class="depth-3" href="#section-25.4">25.4 理解一个教学伪代码</a><a class="depth-2" href="#topic-43fc3eea0c">补充推导：不是只沿value一条路学习</a><a class="depth-3" href="#topic-690bfb6621">RMSNorm反向不必死背，但要知道坐标会相互影响</a><a class="depth-3" href="#topic-dd21fde030">共享行的严格表达</a><a class="depth-2" href="#topic-c9da4ba98d">深化单元4A：从“梯度会回来”到独立写出完整反向</a><a class="depth-3" href="#section-4a.1">4A.1 反向模式为什么不用保存一个巨大的总雅可比</a><a class="depth-3" href="#section-4a.2">4A.2 线性层的三条规则</a><a class="depth-3" href="#section-4a.3">4A.3 单位置Engram反向清单</a><a class="depth-3" href="#section-4a.4">4A.4 把RMSNorm雅可比收缩成实用公式</a><a class="depth-3" href="#section-4a.5">4A.5 一次可独立复算的双路径例子</a><a class="depth-3" href="#section-4a.6">4A.6 gather和scatter-add是同一线性算子的正反面</a><a class="depth-2" href="#topic-9a566c143a">深化单元4B：卷积反向、零初始化和跨时间误差</a><a class="depth-2" href="#topic-ba72aa58d3">深化单元4C：初始化与数值验证各能保证什么</a><a class="depth-2" href="#topic-8818541928">本章自检与下一步</a></nav><button class="back-top">返回顶部</button></aside>
+<dialog id="search-dialog" aria-labelledby="search-title"><div class="search-head"><span id="search-title">搜索 Engram（仅本课程）</span><button class="search-close icon-btn" aria-label="关闭搜索">×</button></div><label class="search-field"><input id="search-input" type="search" aria-label="搜索关键词" placeholder="输入知识点、题号或第3章"></label><p id="search-status" role="status">输入知识点、题号或章节名称</p><div id="search-results"></div></dialog><div class="toast" role="status" aria-live="polite"></div></body></html>

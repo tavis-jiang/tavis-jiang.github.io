@@ -1,0 +1,93 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light dark"><title>第01章 答案与深度解析：动机与训练 · Engram</title><meta name="description" content="Engram中文教材：从必要基础到条件记忆、数学机制与实验分析。"><link rel="canonical" href="https://tavis-jiang.github.io/engram/ch01/answers.html"><link rel="stylesheet" href="/engram/katex.min.css"><link rel="stylesheet" href="/linear-algebra/styles.css"><link rel="stylesheet" href="/engram/styles.css"><script src="/engram/preferences.js"></script><script defer src="/engram/app.js"></script><script defer src="/engram/katex.min.js"></script><script defer src="/engram/auto-render.min.js"></script><script defer src="/engram/enhance.js"></script></head>
+<body class="reader-page" data-page="ch01/answers.html" data-chapter="1" data-kind="answers"><a class="skip" href="#main">跳至正文</a><header class="topbar"><a class="brand" href="/engram/"><span class="brand-mark">E</span><span>Engram<small>TAVIS · STUDY</small></span></a><div class="header-tools"><button class="search-open" aria-label="搜索Engram课程">搜索<span>本课程</span></button><button id="font-size" class="icon-btn" aria-label="调整字号">Aa</button><button id="theme-toggle" class="icon-btn" aria-label="切换深色模式">◐</button><button id="menu-toggle" class="icon-btn mobile-only" aria-label="展开章节目录" aria-controls="sidebar" aria-expanded="false">☰</button></div></header><button class="sidebar-shade" aria-label="关闭章节目录" tabindex="-1"></button><aside id="sidebar" class="sidebar" aria-label="Engram章节目录"><a class="sidebar-home" href="/engram/">Engram 课程首页</a><nav class="side-categories"><a href="/learning/">返回全部课程</a><a href="/engram/lab.html">代码与实验</a><a href="/engram/sources.html">来源与版本</a></nav><nav><a class="chapter-link current" href="/engram/ch01/lecture.html"><span class="chapter-num">01</span><span>动机与训练</span></a><a class="chapter-link " href="/engram/ch02/lecture.html"><span class="chapter-num">02</span><span>寻址与记忆</span></a><a class="chapter-link " href="/engram/ch03/lecture.html"><span class="chapter-num">03</span><span>上下文与融合</span></a><a class="chapter-link " href="/engram/ch04/lecture.html"><span class="chapter-num">04</span><span>代码与梯度</span></a><a class="chapter-link " href="/engram/ch05/lecture.html"><span class="chapter-num">05</span><span>系统成本</span></a><a class="chapter-link " href="/engram/ch06/lecture.html"><span class="chapter-num">06</span><span>实验与研究</span></a></nav></aside>
+<main id="main" class="reader-main"><div class="reading-meta"><a href="/learning/">Study</a> / <a href="/engram/">Engram</a></div><header class="chapter-header"><h1>第01章 答案与深度解析：动机与训练</h1></header><nav class="reading-tabs" aria-label="本章内容"><a href="/engram/ch01/lecture.html" >正文</a><a href="/engram/ch01/exercises.html" >练习</a><a href="/engram/ch01/answers.html" aria-current=page>解析</a></nav><details class="mobile-toc"><summary>本页目录</summary><nav><a class="depth-2" href="#e1-01">E1-01｜对象分类</a><a class="depth-2" href="#e1-02">E1-02｜词表和向量</a><a class="depth-2" href="#e1-03">E1-03｜损失直觉</a><a class="depth-2" href="#e1-04">E1-04｜主干与Engram动机</a><a class="depth-2" href="#e1-05">E1-05｜softmax交叉熵推导</a><a class="depth-2" href="#e1-06">E1-06｜局部下降条件</a><a class="depth-2" href="#e1-07">E1-07｜更新手算</a><a class="depth-2" href="#e1-08">E1-08｜矩阵到预测</a><a class="depth-2" href="#e1-09">E1-09｜普通模型梯度误区</a><a class="depth-2" href="#e1-10">E1-10｜主干和接口</a><a class="depth-2" href="#e1-11">E1-11｜变长序列损失</a><a class="depth-2" href="#e1-12">E1-12｜测试集污染</a><a class="depth-2" href="#e1-13">E1-13｜完整训练图</a><a class="depth-2" href="#e1-14">E1-14｜可检验容量假设</a><a class="depth-2" href="#e1-15">E1-15｜反向教学：学习</a><a class="depth-2" href="#e1-16">E1-16｜反向教学：专家追问</a><a class="depth-2" href="#topic-0134f729b6">深化任务解析（17–22）</a><a class="depth-2" href="#e1-17">E1-17｜序列似然与目标定义</a><a class="depth-2" href="#e1-18">E1-18｜交叉熵的最优点与边界</a><a class="depth-2" href="#e1-19">E1-19｜优化器不是一个学习率</a><a class="depth-2" href="#e1-20">E1-20｜从mask到因果输出</a><a class="depth-2" href="#e1-21">E1-21｜位置与非线性的反例</a><a class="depth-2" href="#e1-22">E1-22｜随机梯度与稳定计算</a></nav></details><article class="prose"><p class="notice">这里是独立解析。请先保存自己的解题过程，再核对思路与条件。</p>
+<p>这是独立参考文件，含完整解法。打开前先保存原答；阅读或照抄后只能记订正，不自动记H0。开放题允许其他符合条件的方案。</p>
+<p>每题默认4分：结论1、关键理由/过程1、条件或误区1、自检与表达1；开放题按其专门四点。只答一个正确数而无过程最多对应结果分。下列“检查与迁移”也是核对自己解释的标准，不要求背原文。</p>
+<h2 id="e1-01">E1-01｜对象分类<a class="anchor-link" href="#e1-01" aria-label="本节固定链接">#</a></h2><p class="pair-link"><a href="exercises.html#e1-01">返回原题</a></p>
+<p><strong>参考解法与依据：</strong> ID是离散输入；embedding矩阵是参数；hidden/loss/梯度是运行产生的量；LR是超参数；step是更新动作。梯度描述参数改变对目标的局部影响，不是要保存为模型知识的权重本身。</p>
+<p><strong>易错原因：</strong> 把会改变的数都当参数；hidden随输入变不意味着要交给优化器。</p>
+<p><strong>检查、迁移与评分要点：</strong> 问每个量：从输入算出，还是被optimizer持久修改？用推理不更新参数但hidden变化自检。</p>
+<h2 id="e1-02">E1-02｜词表和向量<a class="anchor-link" href="#e1-02" aria-label="本节固定链接">#</a></h2><p class="pair-link"><a href="exercises.html#e1-02">返回原题</a></p>
+<p><strong>参考解法与依据：</strong> tokenizer切分并编码文本；token是离散单元；ID标识它；embedding按ID读取H维向量；主干计算后输出V个logit，softmax得到概率。ID8不表示强两倍；V是类别数，H是表示维度，无须相同。</p>
+<p><strong>易错原因：</strong> 把离散编号当连续语义量；把词表轴与特征轴混同。</p>
+<p><strong>检查、迁移与评分要点：</strong> 把同一词表ID整体置换并同步置换embedding行，意义不应凭编号大小改变。</p>
+<h2 id="e1-03">E1-03｜损失直觉<a class="anchor-link" href="#e1-03" aria-label="本节固定链接">#</a></h2><p class="pair-link"><a href="exercises.html#e1-03">返回原题</a></p>
+<p><strong>参考解法与依据：</strong> 每个训练前缀有自己的目标。当前例子正确token是蓝色，损失提高这个前缀下蓝色的概率；另一前缀目标可能是红色。共享参数整合所有样本信号，不是给某词全局固定高分。学习仍可能产生偏差，不能保证所有情境正确。</p>
+<p><strong>易错原因：</strong> 把一次样本的梯度当成全数据的目标；忽略输入条件。</p>
+<p><strong>检查、迁移与评分要点：</strong> 举“晴天的天空”和“成熟番茄”两个前缀，分别写目标，检验解释是否允许不同输出。</p>
+<span id="e1-04engram"></span><h2 id="e1-04">E1-04｜主干与Engram动机<a class="anchor-link" href="#e1-04" aria-label="本节固定链接">#</a></h2><p class="pair-link"><a href="exercises.html#e1-04">返回原题</a></p>
+<p><strong>参考解法与依据：</strong> 查表提供一条按局部组合访问可训练表示的路径，可增加容量而固定每位置读取条数。仓库类比适用于地址取内容；失效处是内容不是自动保存的原文笔记，不会每次对话自主写事实。RAG通常检索外部文本供模型条件生成，这里读的是共同训练的向量。</p>
+<p><strong>易错原因：</strong> 把结构设计的动机说成必然提升；把向量表称为会自己读书的子模型。</p>
+<p><strong>检查、迁移与评分要点：</strong> 检查解释是否同时说明查什么、怎样学、何时更新；两方法可组合，不是非此即彼。</p>
+<span id="e1-05softmax"></span><h2 id="e1-05">E1-05｜softmax交叉熵推导<a class="anchor-link" href="#e1-05" aria-label="本节固定链接">#</a></h2><p class="pair-link"><a href="exercises.html#e1-05">返回原题</a></p>
+<p><strong>参考解法与依据：</strong> 代入p_c=exp(z_c)/Z，Z=Σexp(z_j)。用ln(a/b)=ln a−ln b得L=−z_c+ln Z。第一项对z_i求导为−1[i=c]；第二项链式法则为(1/Z)exp(z_i)=p_i；相加即结果。指示函数在i=c取1否则0。</p>
+<p><strong>易错原因：</strong> 对所有类别都减1；或漏掉分母Z对z_i的依赖。</p>
+<p><strong>检查、迁移与评分要点：</strong> 所有logit梯度和为Σp_i−1=0，与加共同常数不改变softmax一致。</p>
+<h2 id="e1-06">E1-06｜局部下降条件<a class="anchor-link" href="#e1-06" aria-label="本节固定链接">#</a></h2><p class="pair-link"><a href="exercises.html#e1-06">返回原题</a></p>
+<p><strong>参考解法与依据：</strong> 导数2θ，所以θ_new=(1−2η)θ，L_new=(1−2η)²θ²。严格下降要求(1−2η)²&lt;1，即−1&lt;1−2η&lt;1，解得0&lt;η&lt;1。θ=0时已为零，不会严格下降。</p>
+<p><strong>易错原因：</strong> 只说LR越大越快；忽视目标曲率与θ=0边界。</p>
+<p><strong>检查、迁移与评分要点：</strong> η=.1损失乘.64；η=1损失不变；η=2乘9。结论只针对这个二次函数，不可直接当所有网络的LR范围。</p>
+<h2 id="e1-07">E1-07｜更新手算<a class="anchor-link" href="#e1-07" aria-label="本节固定链接">#</a></h2><p class="pair-link"><a href="exercises.html#e1-07">返回原题</a></p>
+<p><strong>参考解法与依据：</strong> 正梯度得到2−.1×.5=1.95；负梯度得到2−.1×(−.5)=2.05。局部负梯度方向旨在下降，但有限步可能越过、batch目标与整体目标也不同，不能仅凭这组数保证实际loss下降。</p>
+<p><strong>易错原因：</strong> 减去负数算成减小；把更新方向与结果保证混淆。</p>
+<p><strong>检查、迁移与评分要点：</strong> 代入公式检查符号，再用E1-06的大步反例检验保证是否成立。</p>
+<h2 id="e1-08">E1-08｜矩阵到预测<a class="anchor-link" href="#e1-08" aria-label="本节固定链接">#</a></h2><p class="pair-link"><a href="exercises.html#e1-08">返回原题</a></p>
+<p><strong>参考解法与依据：</strong> W是2×2、x是2维，Wx=[2,2]。两项相等所以概率[.5,.5]，CE=ln2≈.693147。同时加100乘上共同exp100因子并相消，概率不变；实现可减max防溢出。</p>
+<p><strong>易错原因：</strong> 把[2,2]直接当概率，或把相同平移当相对偏好变化。</p>
+<p><strong>检查、迁移与评分要点：</strong> 概率和为1，类别交换应对称；无需实际计算exp102。</p>
+<h2 id="e1-09">E1-09｜普通模型梯度误区<a class="anchor-link" href="#e1-09" aria-label="本节固定链接">#</a></h2><p class="pair-link"><a href="exercises.html#e1-09">返回原题</a></p>
+<p><strong>参考解法与依据：</strong> 普通主干也通过每样本损失和链式法则得到参数梯度；Engram不是使梯度首次具备针对性，而是改变容量、共享结构和访问路径。token是输入离散标识，通常学的是embedding、主干和读取器等参数，不是把ID本身梯度更新。</p>
+<p><strong>易错原因：</strong> 把模块用途与梯度存在条件混淆；把参数与离散输入混淆。</p>
+<p><strong>检查、迁移与评分要点：</strong> 即使只有一个线性分类器也能从标签误差更新权重，构成反例。</p>
+<h2 id="e1-10">E1-10｜主干和接口<a class="anchor-link" href="#e1-10" aria-label="本节固定链接">#</a></h2><p class="pair-link"><a href="exercises.html#e1-10">返回原题</a></p>
+<p><strong>参考解法与依据：</strong> attention按上下文计算token间权重，Engram按局部ID规则查参数表；GDN递推状态由当前序列更新，不是优化器永久权重；GQA共享某些key/value注意力头，与哈希槽不同；权重共享只减少独立参数，hidden仍随输入和层计算变化。</p>
+<p><strong>易错原因：</strong> 看到同名key/value、head或memory就认为同一对象。</p>
+<p><strong>检查、迁移与评分要点：</strong> 沿各自输入、输出、保存时长比较，比背缩写更可靠；四项各1分。</p>
+<h2 id="e1-11">E1-11｜变长序列损失<a class="anchor-link" href="#e1-11" aria-label="本节固定链接">#</a></h2><p class="pair-link"><a href="exercises.html#e1-11">返回原题</a></p>
+<p><strong>参考解法与依据：</strong> 总损失2×1+6×3=20，总token8，平均2.5；简单样本平均为2，给短样本每个token更大相对权重，不是同一目标。两种目标可各自定义，但需声明，不应混算。</p>
+<p><strong>易错原因：</strong> 把平均的平均无条件等同总体平均。</p>
+<p><strong>检查、迁移与评分要点：</strong> 令两个样本token数相同才会一致；推广到多卡、padding与梯度累积。</p>
+<h2 id="e1-12">E1-12｜测试集污染<a class="anchor-link" href="#e1-12" aria-label="本节固定链接">#</a></h2><p class="pair-link"><a href="exercises.html#e1-12">返回原题</a></p>
+<p><strong>参考解法与依据：</strong> 选择本身利用测试信息，即使没有反向传播，也让模型选择适应该集合。用训练集更新、验证集选配方，冻结选择后使用保留测试；若测试已被反复使用，应准备新的独立测试或明确报告选择偏差。</p>
+<p><strong>易错原因：</strong> 把泄漏限定为进入梯度；忽略超参数和模型选择的信息流。</p>
+<p><strong>检查、迁移与评分要点：</strong> 画从测试分数回到选模型的箭头；有回路就不是完全未见的最终评估。</p>
+<h2 id="e1-13">E1-13｜完整训练图<a class="anchor-link" href="#e1-13" aria-label="本节固定链接">#</a></h2><p class="pair-link"><a href="exercises.html#e1-13">返回原题</a></p>
+<p><strong>参考解法与依据：</strong> 先编码并前向，logits与目标算loss，反向求梯度，按训练设置累积/归一化，optimizer更新，在正确边界清梯度。Engram新增局部寻址→表→融合分支，梯度回到被用表行和读取器；常规推理不反向、不optimizer更新。清梯度可放新累积窗开始或上窗更新后。</p>
+<p><strong>易错原因：</strong> 把清梯度放每个microbatch导致丢累积，或让推理自动写表。</p>
+<p><strong>检查、迁移与评分要点：</strong> 四点：前向完整、反向及更新区分、累积清除位置、Engram/推理分支；允许不同但等价时序。</p>
+<h2 id="e1-14">E1-14｜可检验容量假设<a class="anchor-link" href="#e1-14" aria-label="本节固定链接">#</a></h2><p class="pair-link"><a href="exercises.html#e1-14">返回原题</a></p>
+<p><strong>参考解法与依据：</strong> 固定数据/token数、主干、槽数S、行维度d和评测；改变表行数N。记录CE、下游指标、参数字节、逻辑读取量Sd、实际延迟/通信。可能CE不变或下降而延迟上升；碰撞减少不是效果保证。若关注等总参数需另设匹配基线。</p>
+<p><strong>易错原因：</strong> 只算参数却宣称速度不变；不声明比较约束。</p>
+<p><strong>检查、迁移与评分要点：</strong> 四点：明确N干预、固定S/d等、质量和成本双指标、可推翻结论。</p>
+<h2 id="e1-15">E1-15｜反向教学：学习<a class="anchor-link" href="#e1-15" aria-label="本节固定链接">#</a></h2><p class="pair-link"><a href="exercises.html#e1-15">返回原题</a></p>
+<p><strong>参考解法与依据：</strong> 参考：模型用一组可调整数字计算，输入不同产生不同中间状态；正确答案概率低时损失高，梯度说明小改各个数字怎样影响损失，学习率控制更新幅度。像调机器旋钮，但机器并没有一个会读书的小人，且旋钮更新不保证每次都变好。</p>
+<p><strong>易错原因：</strong> 只有名词定义却没有因果路径；把hidden描述成永久学到的知识。</p>
+<p><strong>检查、迁移与评分要点：</strong> 四点：对象区分、完整因果、步长与方向、类比局限；措辞不同但逻辑成立即可。</p>
+<h2 id="e1-16">E1-16｜反向教学：专家追问<a class="anchor-link" href="#e1-16" aria-label="本节固定链接">#</a></h2><p class="pair-link"><a href="exercises.html#e1-16">返回原题</a></p>
+<p><strong>参考解法与依据：</strong> 低训练loss可能只是拟合训练分布；保留测试CE在指定分布上提供预测质量证据，当然有用，但不包办所有下游能力、可靠性和分布外表现。要说明测试是否独立、tokenization/分布是否可比、部署场景差异。</p>
+<p><strong>易错原因：</strong> 把指标有限说成指标无效；或把一项指标升级为普遍智能。</p>
+<p><strong>检查、迁移与评分要点：</strong> 四点：训练泛化、测试价值、适用范围、补充评测；能同时保留价值与边界。</p>
+<span id="1722"></span><h2 id="topic-0134f729b6">深化任务解析（17–22）<a class="anchor-link" href="#topic-0134f729b6" aria-label="本节固定链接">#</a></h2>
+<p>每题仍按“结论、过程、条件、独立检查”四维判读；长任务各子项均须有过程。只给数值不算推导通过。下面是参考解，不代表已检查学习者原答。</p>
+<h2 id="e1-17">E1-17｜序列似然与目标定义<a class="anchor-link" href="#e1-17" aria-label="本节固定链接">#</a></h2><p class="pair-link"><a href="exercises.html#e1-17">返回原题</a></p>
+<p>链式法则给P=.8×.5×.25=.1，NLL=−ln.1≈2.302585，token均值≈.767528；并未假设token独立，各项条件前缀不同。只计后两步时L=[−ln.5−ln.25]/2=ln8/2≈1.039721，不能仍除3。</p>
+<p>例如样本A有1个有效token、平均loss1；B有3个、平均loss3。token平均=(1+9)/4=2.5；样本平均=(1+3)/2=2。前者每token等权，后者每文本等权。满分需要说明mask只改变评分，不自动屏蔽前向信息。</p>
+<h2 id="e1-18">E1-18｜交叉熵的最优点与边界<a class="anchor-link" href="#e1-18" aria-label="本节固定链接">#</a></h2><p class="pair-link"><a href="exercises.html#e1-18">返回原题</a></p>
+<p>H=−.6ln.6−.4ln.4≈.673012，CE=−ln.5≈.693147，KL≈.020136。把ln(q_i/p_i)拆为lnq_i−lnp_i即得CE=H+KL。由lnu≤u−1推KL≥0，需处理q_i&gt;0、p_i=0时的无穷和q_i=0时零贡献约定。</p>
+<p>p=(1,0)把真实概率.4的类别置零，期望CE为无穷。训练CE近0可能是过拟合有限样本，不能推出总体条件熵为0。PPL按token计数，tokenizer不同使单位、序列长度与概率分解改变，不能未经统一协议直接比较。检查：p=q时应得KL=0而CE仍可大于0。</p>
+<p>概率基础自检：均值1，二阶矩(1+9)/2=5，方差5−1²=4，标准差2。均值是中心位置，标准差是典型波动尺度；二阶矩不等于方差。</p>
+<h2 id="e1-19">E1-19｜优化器不是一个学习率<a class="anchor-link" href="#e1-19" aria-label="本节固定链接">#</a></h2><p class="pair-link"><a href="exercises.html#e1-19">返回原题</a></p>
+<p>梯度(2x,4y)，初始为(2,4)。SGD后(1−2η,1−4η)，损失为3−20η+36η²；要求比原来的3小，得0&lt;η&lt;5/9。η=.1时(.8,.6)，loss=1.36；这个范围针对给定起点，并非所有起点统一的最大稳定范围。</p>
+<p>Adam首次m=[.2,.4]，v=[.004,.016]；m_hat=[2,4]，v_hat=[4,16]，各坐标更新.1，参数变(.9,.9)。在近似忽略ε的条件下成立。</p>
+<p>展开m的递推得几何权重和1−β₁^t；若梯度期望恒μ，E[m_t]=μ(1−β₁^t)，校正分母据此而来。平方状态同理。Adam加L2把λθ放入自适应状态；AdamW独立做参数衰减。满分必须说明相同LR不代表相同移动、且Adam不保证每步全局下降。</p>
+<span id="e1-20mask"></span><h2 id="e1-20">E1-20｜从mask到因果输出<a class="anchor-link" href="#e1-20" aria-label="本节固定链接">#</a></h2><p class="pair-link"><a href="exercises.html#e1-20">返回原题</a></p>
+<p>合法权重[1/3,2/3]，输出7。漏mask后三项权重[1/10,2/10,7/10]，输出(3+18−70)/10=−4.9。可见性矩阵三行为[1,0,0]、[1,1,0]、[1,1,1]；若T=3，QKᵀ为[3,3]，输出[3,d_v]，本例d_v=1。</p>
+<p>loss mask只决定哪些位置的误差计分，不能撤销已进入h₂的未来value。softmax(z+c)中分子分母同时提出exp(c)并约掉，所以概率不变。反例检查：未来v₃任意改变应不改变合法输出7。</p>
+<h2 id="e1-21">E1-21｜位置与非线性的反例<a class="anchor-link" href="#e1-21" aria-label="本节固定链接">#</a></h2><p class="pair-link"><a href="exercises.html#e1-21">返回原题</a></p>
+<p>无激活时W₂W₁x合成一次线性变换；含偏置也只是W₂W₁x+(W₂b₁+b₂)。|x|=ReLU(x)+ReLU(−x)不能由一个ax+b在整个实数轴上表示，因为左右斜率分别−1与1。</p>
+<p>旋转后点积(R(a)q)ᵀR(b)k=qᵀR(b−a)k，使用旋转的转置等于逆旋转及角度相加；由相对角产生位置差依赖。它不证明任意长度外推准确。</p>
+<p>F(x)=−x时y=0，导数1−1=0，反驳残差保证梯度永不消失。attention头做上下文加权，GQA共享较少KV头，Engram头生成查表地址。三者都是多路结构，但运算与共享对象不同。</p>
+<h2 id="e1-22">E1-22｜随机梯度与稳定计算<a class="anchor-link" href="#e1-22" aria-label="本节固定链接">#</a></h2><p class="pair-link"><a href="exercises.html#e1-22">返回原题</a></p>
+<p>均匀抽样期望2；偏向抽样期望.9×1+.1×3=1.2，已经换目标。π=(.9,.1)，权重1/(2π_i)，加权期望.9×1/(1.8)+.1×3/(.2)=2。需要两π非零，且极端权重可能增大方差。</p>
+<p>[3,4]范数5，全局裁剪得[1.2,1.6]；逐坐标截到[−2,2]得到[2,2]，方向不同。负梯度是局部训练目标的方向，有限batch有噪声，学习率再小也不解决数据分布偏移/目标错配；训练进步不能单独证明泛化。检查时须把“优化成功”和“学习有效”分开。</p></article><nav class="chapter-pagination" aria-label="章节翻页"><a href="/engram/">课程首页</a><a href="/engram/ch02/lecture.html">下一章</a></nav><footer class="page-footer"><a href="/engram/">Engram</a><a href="/learning/">全部课程</a><a href="https://tavisj.top/project-gallery/">Projects</a></footer></main><aside class="toc" aria-label="本页小节"><p class="toc-label">本页目录</p><nav><a class="depth-2" href="#e1-01">E1-01｜对象分类</a><a class="depth-2" href="#e1-02">E1-02｜词表和向量</a><a class="depth-2" href="#e1-03">E1-03｜损失直觉</a><a class="depth-2" href="#e1-04">E1-04｜主干与Engram动机</a><a class="depth-2" href="#e1-05">E1-05｜softmax交叉熵推导</a><a class="depth-2" href="#e1-06">E1-06｜局部下降条件</a><a class="depth-2" href="#e1-07">E1-07｜更新手算</a><a class="depth-2" href="#e1-08">E1-08｜矩阵到预测</a><a class="depth-2" href="#e1-09">E1-09｜普通模型梯度误区</a><a class="depth-2" href="#e1-10">E1-10｜主干和接口</a><a class="depth-2" href="#e1-11">E1-11｜变长序列损失</a><a class="depth-2" href="#e1-12">E1-12｜测试集污染</a><a class="depth-2" href="#e1-13">E1-13｜完整训练图</a><a class="depth-2" href="#e1-14">E1-14｜可检验容量假设</a><a class="depth-2" href="#e1-15">E1-15｜反向教学：学习</a><a class="depth-2" href="#e1-16">E1-16｜反向教学：专家追问</a><a class="depth-2" href="#topic-0134f729b6">深化任务解析（17–22）</a><a class="depth-2" href="#e1-17">E1-17｜序列似然与目标定义</a><a class="depth-2" href="#e1-18">E1-18｜交叉熵的最优点与边界</a><a class="depth-2" href="#e1-19">E1-19｜优化器不是一个学习率</a><a class="depth-2" href="#e1-20">E1-20｜从mask到因果输出</a><a class="depth-2" href="#e1-21">E1-21｜位置与非线性的反例</a><a class="depth-2" href="#e1-22">E1-22｜随机梯度与稳定计算</a></nav><button class="back-top">返回顶部</button></aside>
+<dialog id="search-dialog" aria-labelledby="search-title"><div class="search-head"><span id="search-title">搜索 Engram（仅本课程）</span><button class="search-close icon-btn" aria-label="关闭搜索">×</button></div><label class="search-field"><input id="search-input" type="search" aria-label="搜索关键词" placeholder="输入知识点、题号或第3章"></label><p id="search-status" role="status">输入知识点、题号或章节名称</p><div id="search-results"></div></dialog><div class="toast" role="status" aria-live="polite"></div></body></html>

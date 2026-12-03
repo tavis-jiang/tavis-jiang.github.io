@@ -1,0 +1,219 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light dark"><title>第02章 寻址与记忆 · Engram</title><meta name="description" content="Engram中文教材：从必要基础到条件记忆、数学机制与实验分析。"><link rel="canonical" href="https://tavis-jiang.github.io/engram/ch02/lecture.html"><link rel="stylesheet" href="/engram/katex.min.css"><link rel="stylesheet" href="/linear-algebra/styles.css"><link rel="stylesheet" href="/engram/styles.css"><script src="/engram/preferences.js"></script><script defer src="/engram/app.js"></script><script defer src="/engram/katex.min.js"></script><script defer src="/engram/auto-render.min.js"></script><script defer src="/engram/enhance.js"></script></head>
+<body class="reader-page" data-page="ch02/lecture.html" data-chapter="2" data-kind="lecture"><a class="skip" href="#main">跳至正文</a><header class="topbar"><a class="brand" href="/engram/"><span class="brand-mark">E</span><span>Engram<small>TAVIS · STUDY</small></span></a><div class="header-tools"><button class="search-open" aria-label="搜索Engram课程">搜索<span>本课程</span></button><button id="font-size" class="icon-btn" aria-label="调整字号">Aa</button><button id="theme-toggle" class="icon-btn" aria-label="切换深色模式">◐</button><button id="menu-toggle" class="icon-btn mobile-only" aria-label="展开章节目录" aria-controls="sidebar" aria-expanded="false">☰</button></div></header><button class="sidebar-shade" aria-label="关闭章节目录" tabindex="-1"></button><aside id="sidebar" class="sidebar" aria-label="Engram章节目录"><a class="sidebar-home" href="/engram/">Engram 课程首页</a><nav class="side-categories"><a href="/learning/">返回全部课程</a><a href="/engram/lab.html">代码与实验</a><a href="/engram/sources.html">来源与版本</a></nav><nav><a class="chapter-link " href="/engram/ch01/lecture.html"><span class="chapter-num">01</span><span>动机与训练</span></a><a class="chapter-link current" href="/engram/ch02/lecture.html"><span class="chapter-num">02</span><span>寻址与记忆</span></a><a class="chapter-link " href="/engram/ch03/lecture.html"><span class="chapter-num">03</span><span>上下文与融合</span></a><a class="chapter-link " href="/engram/ch04/lecture.html"><span class="chapter-num">04</span><span>代码与梯度</span></a><a class="chapter-link " href="/engram/ch05/lecture.html"><span class="chapter-num">05</span><span>系统成本</span></a><a class="chapter-link " href="/engram/ch06/lecture.html"><span class="chapter-num">06</span><span>实验与研究</span></a></nav></aside>
+<main id="main" class="reader-main"><div class="reading-meta"><a href="/learning/">Study</a> / <a href="/engram/">Engram</a></div><header class="chapter-header"><h1>第02章 寻址与记忆</h1></header><nav class="reading-tabs" aria-label="本章内容"><a href="/engram/ch02/lecture.html" aria-current=page>正文</a><a href="/engram/ch02/exercises.html" >练习</a><a href="/engram/ch02/answers.html" >解析</a></nav><details class="mobile-toc"><summary>本页目录</summary><nav><a class="depth-2" href="#section-11">专题11 构造因果 n-gram</a><a class="depth-3" href="#section-11.1">11.1 定义</a><a class="depth-3" href="#section-11.2">11.2 开头不够 n 个怎么办</a><a class="depth-3" href="#section-11.3">11.3 多条文档拼在一起的边界</a><a class="depth-3" href="#section-11.4">11.4 为什么不把全部历史直接作为一个 key</a><a class="depth-2" href="#section-12">专题12 token 归一化与压缩</a><a class="depth-3" href="#section-12.1">12.1 为什么在哈希前还要处理 ID</a><a class="depth-3" href="#section-12.2">12.2 当前映射包含什么</a><a class="depth-3" href="#section-12.3">12.3 这改变哪些东西</a><a class="depth-2" href="#section-13">专题13 哈希寻址与多头碰撞</a><a class="depth-3" href="#section-13.1">13.1 为什么不用一张覆盖所有组合的表</a><a class="depth-3" href="#section-13.2">13.2 模运算与一个手算例子</a><a class="depth-3" href="#section-13.3">13.3 当前乘法与 XOR</a><a class="depth-3" href="#section-13.4">13.4 碰撞</a><a class="depth-3" href="#section-13.5">13.5 多哈希头与独立槽</a><a class="depth-3" href="#section-13.6">13.6 质数与全局地址</a><a class="depth-2" href="#section-14">专题14 查表拼接与张量形状</a><a class="depth-3" href="#section-14.1">14.1 lookup 不等于搜索全部行</a><a class="depth-3" href="#section-14.2">14.2 当前 0.8B 配方</a><a class="depth-3" href="#section-14.3">14.3 每一步的形状</a><a class="depth-3" href="#section-14.4">14.4 容量与读取量</a><a class="depth-2" href="#topic-c02c2087c9">本章连接与反例</a><a class="depth-2" href="#topic-bea711e76a">深化单元2A：碰撞不是一句“概率很小”就结束</a><a class="depth-3" href="#section-2a.1">2A.1 为什么必然有无法区分的地址</a><a class="depth-3" href="#section-2a.2">2A.2 一对碰撞、任意碰撞、受影响对象不是同一个量</a><a class="depth-3" href="#section-2a.3">2A.3 大表有多少行真的接到训练信号</a><a class="depth-3" href="#section-2a.4">2A.4 为什么还要按频率看，而不是只数键</a><a class="depth-2" href="#topic-1b89015346">深化单元2B：固定预算下如何选择头数、行数和宽度</a><a class="depth-2" href="#topic-77efd69708">深化单元2C：边界、确定性和真正可验证的查表</a><a class="depth-2" href="#topic-8818541928">本章自检与下一步</a></nav></details><article class="prose">
+<p>本章从2-gram和3-gram的寻址出发。这里要补上三个容易漏掉的条件：是否跨文档、使用什么ID、同一个槽还是不同槽。寻址是确定规则，不会读懂句子，也不靠损失自动把哈希改得更聪明。</p>
+<p>本章从窗口构造走到全局表行号。通过时，你应能手算至少两个槽，区分哈希碰撞、参数共享和数值巧合，明确容量公式的条件。</p>
+<p>本书的专题编号与原论文节号不同。基础教学、实现示例与论文结论分别标明。</p>
+<p>阅读顺序：专题11–14建立寻址路径；深化2A单独学习碰撞的确定性与随机分析；深化2B做固定预算比较；深化2C检验边界与实现。分别完成对应17–22号任务，不把地址空间大小当成独立参数量。</p>
+<span id="11-n-gram"></span><h2 id="section-11">专题11 构造因果 n-gram<a class="anchor-link" href="#section-11" aria-label="本节固定链接">#</a></h2>
+<span id="111"></span><h3 id="section-11.1">11.1 定义<a class="anchor-link" href="#section-11.1" aria-label="本节固定链接">#</a></h3>
+<p><strong>n-gram</strong> 是连续 n 个 token 的组合；n 叫<strong>阶数（order）</strong>。在位置 t，我们使用以当前位置结束的组合，也叫后缀 n-gram。</p>
+<p>对 <code>[我, 今天, 来到, 北京]</code>，在最后位置：</p>
+<ul>
+<li>2-gram：<code>来到 / 北京</code>。</li>
+<li>3-gram：<code>今天 / 来到 / 北京</code>。</li>
+</ul>
+<p>下标形式 <code>gₜ,ₙ=(xₜ₋ₙ₊₁,…,xₜ)</code>，意思就是从“当前往前数 n 个”一直到当前。不会把下一个正确答案 token 放进来。</p>
+<span id="112-n"></span><h3 id="section-11.2">11.2 开头不够 n 个怎么办<a class="anchor-link" href="#section-11.2" aria-label="本节固定链接">#</a></h3>
+<p>如果序列第一个位置就需要 3-gram，没有过去两个 token。实现使用配置的压缩后 pad ID 补齐。对 <code>[A,B,C]</code>：</p>
+<pre><code class="language-text">第一个位置的 3-gram：[PAD,PAD,A]
+第二个位置的 3-gram：[PAD,A,B]
+第三个位置的 3-gram：[A,B,C]
+</code></pre>
+<p>适配实现示例计算哈希时按“当前、前一、前二”的顺序混合，虽然我们写文字通常按旧到新排列。两种写法不冲突，但手算必须与代码顺序一致。</p>
+<span id="113"></span><h3 id="section-11.3">11.3 多条文档拼在一起的边界<a class="anchor-link" href="#section-11.3" aria-label="本节固定链接">#</a></h3>
+<p><strong>打包（packing）</strong>是把多段文本组织进长序列，减少空白浪费。若数据协议把新段落/文档的 <code>position_ids</code> 重置为 0，寻址代码会根据位置屏蔽跨起点的过去 token。</p>
+<p>这依赖位置 ID 正确反映边界。不是只要两个文档拼起来，模块就能自动猜出哪里应隔离。卷积也需要对应的边界规则。</p>
+<span id="114-key"></span><h3 id="section-11.4">11.4 为什么不把全部历史直接作为一个 key<a class="anchor-link" href="#section-11.4" aria-label="本节固定链接">#</a></h3>
+<p>完整历史种类极多，几乎每次都不同，难以复用训练；而且构造和保存所有可能 key 的成本巨大。短 n-gram 提供可重复的局部模式，更长上下文交给主干与融合机制处理。</p>
+<p>阶数更大不保证更好。组合空间更大、同一组合出现次数更少、统计更稀疏，可能需要更大表和更多数据。</p>
+<span id="12-token"></span><h2 id="section-12">专题12 token 归一化与压缩<a class="anchor-link" href="#section-12" aria-label="本节固定链接">#</a></h2>
+<span id="121-id"></span><h3 id="section-12.1">12.1 为什么在哈希前还要处理 ID<a class="anchor-link" href="#section-12.1" aria-label="本节固定链接">#</a></h3>
+<p>tokenizer 为忠实恢复原文，可能给大小写、重音或空格差异分配不同 token ID。Engram 可以希望其中某些形式共享局部记忆，于是预先建立“原始 ID → 规范化 ID”的映射。</p>
+<p><strong>归一化（normalization）</strong>在这里是文本形式规范化，不是后面的 RMSNorm。两者都叫 normalization，却处理不同对象。</p>
+<p>例如教学上可把 <code>Apple</code>、<code>apple</code> 的单 token 文本小写化后合并。真实 tokenizer 可能把它们拆成不同片段，所以这个例子只说明合并原则，不保证任意分词下整段词的地址都一致。</p>
+<span id="122"></span><h3 id="section-12.2">12.2 当前映射包含什么<a class="anchor-link" href="#section-12.2" aria-label="本节固定链接">#</a></h3>
+<p>训练构建器使用 NFKC、NFD、去除重音、小写化、空白规范化等操作。</p>
+<ul>
+<li><strong>Unicode</strong> 是文字字符编码与规范的体系。</li>
+<li><strong>NFKC</strong> 做兼容分解后重组，可统一部分形式差异，例如某些全角/兼容形式。</li>
+<li><strong>NFD</strong> 做规范分解，例如把可分解的带重音字符拆成基础字符与组合标记。</li>
+<li><strong>StripAccents</strong> 去掉重音标记。</li>
+<li><strong>Lowercase</strong> 转为小写。</li>
+<li>空白规则合并部分空白并处理边缘空格，同时对单独空白 token 做特殊保留。</li>
+</ul>
+<p>有些单 token 无法独立解码成正常文本，代码会保留原 token 表示作为 key 的依据，避免简单丢掉这些情况。归一化结果为空时也有回退处理。</p>
+<p>模型词表为硬件对齐而额外补的 ID，映射到 pad 的压缩 ID，避免它们虚增有效压缩词表。</p>
+<span id="123"></span><h3 id="section-12.3">12.3 这改变哪些东西<a class="anchor-link" href="#section-12.3" aria-label="本节固定链接">#</a></h3>
+<p>这个映射用于 Engram 寻址。主干仍使用原始 token，标签仍按原始词表定义，因此不是把整篇训练数据先全部转成小写再送给模型。</p>
+<p><strong>压缩</strong>在这里表示减少寻址所区分的 ID 类型，不是压缩文件，也不是把所有浮点数从 32 位变成 16 位。</p>
+<p>合并也有代价：例如大小写在代码或专名中可能有意义。主干能保留原始区别，门控也能结合上下文，但这不等于归一化永远无损。</p>
+<span id="13"></span><h2 id="section-13">专题13 哈希寻址与多头碰撞<a class="anchor-link" href="#section-13" aria-label="本节固定链接">#</a></h2>
+<span id="131"></span><h3 id="section-13.1">13.1 为什么不用一张覆盖所有组合的表<a class="anchor-link" href="#section-13.1" aria-label="本节固定链接">#</a></h3>
+<p>词表大小 V，理论上长度 n 的有序组合有 <code>Vⁿ</code> 种。V=10 万、n=3，就有 <code>10¹⁵</code> 种；给每种组合独立分配大向量会非常昂贵。</p>
+<p><strong>哈希函数（hash function）</strong>把大量可能的输入映射到有限整数地址。Engram 不需要先列出每个 n-gram 的原文词典。</p>
+<span id="132"></span><h3 id="section-13.2">13.2 模运算与一个手算例子<a class="anchor-link" href="#section-13.2" aria-label="本节固定链接">#</a></h3>
+<p><strong>取模（modulo/remainder）</strong>取除法的余数，例如 <code>23 mod 7=2</code>。所以对非负整数取模 M，结果一定在 <code>0,…,M-1</code>，可用来索引 M 行表。</p>
+<p>教学规则 <code>h(a,b)=(3a+5b) mod 7</code>：输入 <code>(2,4)</code> 得 <code>26 mod 7=5</code>。输入再来一次，地址仍为 5。它是确定性的规则，不会每次随机选一行。</p>
+<p>这只是教学哈希。当前源码用乘法和位异或混合，再按各个质数表长取模。</p>
+<span id="133-xor"></span><h3 id="section-13.3">13.3 当前乘法与 XOR<a class="anchor-link" href="#section-13.3" aria-label="本节固定链接">#</a></h3>
+<p>压缩 ID 记为 c，固定乘数为 a：</p>
+<pre><code class="language-text">mixed₂ = (cₜ × a₀) XOR (cₜ₋₁ × a₁)
+mixed₃ = mixed₂ XOR (cₜ₋₂ × a₂)
+local_addressₙ,ₖ = mixedₙ mod Mₙ,ₖ
+</code></pre>
+<p><code>XOR</code> 是按二进制位异或：两位相同得 0，不同得 1。例如 <code>6=110₂</code>、<code>3=011₂</code>，<code>6 XOR 3=101₂=5</code>。它不是普通加法，也不是乘方。</p>
+<p>乘数为不同相对位置赋予不同混合角色；这里只需理解它是确定的整数混合过程，不是可学习的投影矩阵。</p>
+<p>适配实现示例按种子与注入层生成一组共享乘数，各阶使用对应前缀；每个哈希槽有不同的质数模数。<strong>种子（seed）</strong>控制伪随机生成器的可复现输出；初始化时用到伪随机数，不等于每次 lookup 都随机。</p>
+<span id="134"></span><h3 id="section-13.4">13.4 碰撞<a class="anchor-link" href="#section-13.4" aria-label="本节固定链接">#</a></h3>
+<p>不同输入得到同一地址叫<strong>碰撞（collision）</strong>。只要可能输入比地址多，就不可能永远一一对应。</p>
+<p>碰撞不使程序必然报错，而是让不同组合共享同一行数值。共享可能有益，也可能使训练信号冲突。不能直接把它叫成“写错地址”。</p>
+<span id="135"></span><h3 id="section-13.5">13.5 多哈希头与独立槽<a class="anchor-link" href="#section-13.5" aria-label="本节固定链接">#</a></h3>
+<p>每种阶数用 K 个头，各头查询自己的表空间，叫不同的<strong>槽（slot）</strong>。2 种阶数、每种 8 个头，共 16 槽。</p>
+<table>
+<thead>
+<tr>
+<th>组合</th>
+<th style="text-align: right;">头 1 局部地址</th>
+<th style="text-align: right;">头 2 局部地址</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A</td>
+<td style="text-align: right;">42</td>
+<td style="text-align: right;">17</td>
+</tr>
+<tr>
+<td>B</td>
+<td style="text-align: right;">42</td>
+<td style="text-align: right;">93</td>
+</tr>
+</tbody>
+</table>
+<p>A、B 在头 1 共享，但头 2 有独立可训练行。因此它们不必共享整份拼接表示。独立地址允许向量分别学习，不保证数值必然不同。</p>
+<p>当前代码的“多头”不意味着 K 个统计完全独立的随机函数：它们共享混合整数，并用不同质数取模。不能未经证明就把整组碰撞概率精确写成单头概率的 K 次方。</p>
+<span id="136"></span><h3 id="section-13.6">13.6 质数与全局地址<a class="anchor-link" href="#section-13.6" aria-label="本节固定链接">#</a></h3>
+<p><strong>质数（prime）</strong>只有 1 和自身两个正整数约数。代码为各槽选择不重复质数作为行数，有助于避免某些规则性的模周期重合，但不能保证没有碰撞。</p>
+<p>各槽在逻辑上独立，物理上可拼成一张大表。例如槽 A 有 7 行、槽 B 有 11 行，A 的偏移是 0，B 的偏移是 7。B 局部地址 3 的全局地址就是 10。</p>
+<p><strong>偏移（offset）</strong>是该槽起点之前的总行数：<code>global_address = slot_offset + local_address</code>。两个槽的局部地址都为 3，不代表访问大表同一行。</p>
+<span id="14"></span><h2 id="section-14">专题14 查表拼接与张量形状<a class="anchor-link" href="#section-14" aria-label="本节固定链接">#</a></h2>
+<span id="141-lookup"></span><h3 id="section-14.1">14.1 lookup 不等于搜索全部行<a class="anchor-link" href="#section-14.1" aria-label="本节固定链接">#</a></h3>
+<p><strong>查表（lookup）</strong>按整数索引直接读取向量，不必逐行计算“哪行最相似”。因此它不同于先计算 query 再对整张表做最近邻搜索。</p>
+<p><strong>O(1)</strong> 表示在阶数、头数、向量宽度等固定时，单位置寻址和读取数量不随总表行数线性增长。它是渐近运算规模的说法，不是实际延迟永远不变，也不意味着处理一整条长度 T 的序列只需常数工作。</p>
+<span id="142-08b"></span><h3 id="section-14.2">14.2 当前 0.8B 配方<a class="anchor-link" href="#section-14.2" aria-label="本节固定链接">#</a></h3>
+<p>当前 0.8B wrapper 使用 2/3-gram、每阶 8 头、每行 64 个数。于是一个位置取 16 行，拼接宽度为：</p>
+<pre><code class="language-text">D = 2 × 8 × 64 = 1024
+</code></pre>
+<p>过去讨论中的 128 维是其他默认配置/教学例子。类 <code>EngramConfig</code> 本身默认 128，但 0.8B wrapper 显式覆盖为 64。看配方要追到最终覆盖值，不能只读类默认值。</p>
+<span id="143"></span><h3 id="section-14.3">14.3 每一步的形状<a class="anchor-link" href="#section-14.3" aria-label="本节固定链接">#</a></h3>
+<p>设 <code>S=16</code> 是槽数，<code>dₑ=64</code> 是每行宽度，<code>D=S×dₑ</code>：</p>
+<table>
+<thead>
+<tr>
+<th>内容</th>
+<th>形状</th>
+<th>意义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>原始 token ID</td>
+<td><code>[B,T]</code></td>
+<td>每条序列每个位置一个整数</td>
+</tr>
+<tr>
+<td>哈希得到的全局行号</td>
+<td><code>[B,T,S]</code></td>
+<td>每个位置有 S 个地址</td>
+</tr>
+<tr>
+<td>查出的向量</td>
+<td><code>[B,T,S,dₑ]</code></td>
+<td>每个地址对应 dₑ 个数</td>
+</tr>
+<tr>
+<td>拼接记忆 e</td>
+<td><code>[B,T,D]</code></td>
+<td>合并槽轴与行宽轴</td>
+</tr>
+<tr>
+<td>主干隐藏状态 h</td>
+<td><code>[B,T,H]</code></td>
+<td>已转成 batch-first 的状态</td>
+</tr>
+</tbody>
+</table>
+<p>在这个 wrapper 中 D=H=1024。但 <code>nn.Linear(D,H)</code> 本身允许二者不等，维度相等是该 wrapper 的配方约束，不是 Engram 数学定义的必要条件。</p>
+<span id="144"></span><h3 id="section-14.4">14.4 容量与读取量<a class="anchor-link" href="#section-14.4" aria-label="本节固定链接">#</a></h3>
+<p>表参数数目为 <code>P_table=dₑ × Σₙ,ₖ Mₙ,ₖ</code>。这里求和遍历所有阶数和头，每槽行数由于质数调整略有差异。</p>
+<p>若先忽略质数微调，1x 配方是 <code>16×781250×64=800000000</code>，约 8 亿个数值。每个 token 读取 <code>16×64=1024</code> 个数。8 亿是全局表容量，1024 是单位置读出宽度，不能把它们当同一个指标。</p>
+<p>按当前源码的质数选择规则计算，实际表数值数为 <strong>800100992</strong>，略高于名义 8 亿。这只计算表，不包含 key/value 投影、归一化与卷积参数。</p>
+<p>增加槽行数主要增大容量；增加头数或每行宽度还会增大读出和投影成本。说“扩大 Engram 不增加计算”必须指清楚扩大哪个轴。</p>
+<span id="_1"></span><h2 id="topic-c02c2087c9">本章连接与反例<a class="anchor-link" href="#topic-c02c2087c9" aria-label="本节固定链接">#</a></h2>
+<p>局部token→规范化ID→多阶窗口→每槽哈希→局部行号+偏移→读取→拼接。索引层的不同不保证内容层不同。</p>
+<p>多头减轻“所有表示都被同一碰撞绑住”的风险，但不是无碰撞证明。适配实现示例共享部分哈希乘数，不能未经验证假定各头统计独立。下一章对拼接向量做可学习投影；哈希本身不读取隐藏状态。</p>
+<span id="2a"></span><h2 id="topic-bea711e76a">深化单元2A：碰撞不是一句“概率很小”就结束<a class="anchor-link" href="#topic-bea711e76a" aria-label="本节固定链接">#</a></h2>
+<p>本单元把鸽巢原理、随机模型和真实数据分开。先读专题13–14，再做 E2-17、E2-18、E2-19。下面的随机假设用于推导，不是对本地哈希函数已经成立的证明。</p>
+<span id="2a1"></span><h3 id="section-2a.1">2A.1 为什么必然有无法区分的地址<a class="anchor-link" href="#section-2a.1" aria-label="本节固定链接">#</a></h3>
+<p>假设N个槽位是N只盒子，有U个不同组合是U只球。如果U&gt;N而每球放进一只盒子，至少一个盒子有两球：否则每盒最多一球，总共最多N球，与U&gt;N矛盾。这就是鸽巢原理。</p>
+<p>多头可以区分“头1一样、头2不同”的组合，但不提供无限地址空间。M个头行数分别为N₁,…,N_M，整个地址元组最多有∏N_m种可能。不同组合超过这个数，整组碰撞也必然存在；有些组合不可达时，上界还会更小。</p>
+<pre><code>A → (头1行3, 头2行8) → [E₁[3] || E₂[8]]
+B → (头1行3, 头2行2) → [E₁[3] || E₂[2]]
+C → (头1行3, 头2行8) → 与A同一组被读取参数
+</code></pre>
+<p>A/B不被强制拥有相同拼接值，但两行也可能恰好训练成相同数值；A/C在固定参数、相同读取器条件下共享完整e。完整模型还可由不同hidden区分A/C。</p>
+<span id="2a2"></span><h3 id="section-2a.2">2A.2 一对碰撞、任意碰撞、受影响对象不是同一个量<a class="anchor-link" href="#section-2a.2" aria-label="本节固定链接">#</a></h3>
+<p>先假设U个不同键独立均匀映到N行。指定一对键碰撞概率为1/N：先固定第一个的行，第二个恰落该行的机会是1/N。</p>
+<p>定义指示变量I_ab：键a、b碰撞则1，否则0。碰撞对总数C=Σ_{a&lt;b}I_ab；期望的线性性不要求这些指示变量彼此独立，所以：</p>
+<pre><code>E[C]=U(U−1)/(2N)
+</code></pre>
+<p>若U=1000、N=1000000，一对概率只有百万分之一，但期望碰撞对约0.4995；不能据此说整个集合的风险也是百万分之一。联合界给P(C≥1)≤E[C]，这是上界，不是等号。</p>
+<p>在独立均匀模型且U≤N下，无碰撞概率可逐次相乘：</p>
+<pre><code>P(无碰撞)=1·(1−1/N)·(1−2/N)…(1−(U−1)/N)
+</code></pre>
+<p>当各j/N都很小，用ln(1−x)≈−x，得到P(至少一对)≈1−exp[−U(U−1)/(2N)]。上述例子约0.393。近似不能在U接近N时无条件使用；U&gt;N时无碰撞概率精确为0。</p>
+<span id="2a3"></span><h3 id="section-2a.3">2A.3 大表有多少行真的接到训练信号<a class="anchor-link" href="#section-2a.3" aria-label="本节固定链接">#</a></h3>
+<p>固定一行，一次键不落入它的概率是1−1/N，U次独立键都不落入的概率是(1−1/N)^U。因此：</p>
+<pre><code>期望占用行数=N[1−(1−1/N)^U]
+期望空行数=N(1−1/N)^U
+</code></pre>
+<p>当U=N且N很大，占用率约1−e^(−1)≈63.2%，不是100%。这里U是不同键数，重复同一键一万次不会产生一万个独立新地址；它增加训练频率，不增加该键的占用行数。</p>
+<p>若两个头对一个指定键对的碰撞事件独立，整组碰撞概率才是概率乘积。不同模数、共同混合值不自动满足独立性。本地头共享部分寻址结构，所以理论计算必须带“若”；真实数据需另统计地址频数与整组重合。</p>
+<p>算法课的普通哈希表通常保存原key、用链表或探测解决碰撞后仍能取回原记录。Engram这里是共享可训练行，不会在行内再找原key，因此碰撞改变模型表达约束，不能照搬字典“碰撞只影响速度”的说法。<a href="https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-spring-2020/bd220fb629aefdf30f416b5abf45d38d_MIT6_006S20_r04.pdf">MIT 6.006哈希讲义</a>可用于核对随机哈希的条件，不能当作当前XOR寻址满足通用哈希性质的证据。</p>
+<span id="2a4"></span><h3 id="section-2a.4">2A.4 为什么还要按频率看，而不是只数键<a class="anchor-link" href="#section-2a.4" aria-label="本节固定链接">#</a></h3>
+<p>假设A出现999次、B出现1次，二者碰撞。两种键各计一次的碰撞率看不出训练频率的差异。同一表行接收到的梯度是999份A信号和1份B信号的和（每份还依赖上下文），不保证符合B的需求。</p>
+<p>反过来，两种组合的有用更新方向接近时，共享也可能产生有益归纳偏置。所以“任何碰撞都损害效果”同样过强。报告至少分开：
+- 不同键的碰撞对数与占用率；
+- token频率加权的冲突暴露；
+- 高频/低频组合的保留集表现；
+- 相撞样本梯度方向是否常抵消。</p>
+<p>这些指标有的仅靠地址可算，有的需要训练状态；不能把地址统计直接命名成“知识损失率”。</p>
+<span id="2b"></span><h2 id="topic-1b89015346">深化单元2B：固定预算下如何选择头数、行数和宽度<a class="anchor-link" href="#topic-1b89015346" aria-label="本节固定链接">#</a></h2>
+<p>对应 E2-20、E2-22。设总槽数S、每槽N行、行宽d，表参数P=SNd，拼接宽D=Sd。若固定P和d而把S加倍，N必须减半；每token读取宽D翻倍，key/value投影也变大。不能一边声称“总预算相同”，一边只增加头数而不扣其他容量。</p>
+<p>例如预算P=16000个数，d=8：
+- 方案A：S=2、N=1000、D=16；
+- 方案B：S=4、N=500、D=32。</p>
+<p>两表容量相同，但B每token读数是A两倍，每个头的行更少、单头更容易碰撞；整组辨别能力是否提高需看联合分布和学得表示，不能单凭头多判定。</p>
+<p>还可固定D而增头，此时d=D/S变小。每头表示更窄，独立内容的表达能力也受影响。表容量、单次读取宽度、地址组合数和实际可学习能力是四个不同对象。特别是最多∏N_m个地址组合，不等于拥有∏N_m个相互独立的自由向量；参数仍然只有P个数。</p>
+<p>n-gram阶数增长也有类似权衡：更长组合更具体，但相同训练token预算下长组合更稀疏，许多只出现一次。仅增加阶数不是“免费增加上下文理解”。</p>
+<span id="2c"></span><h2 id="topic-77efd69708">深化单元2C：边界、确定性和真正可验证的查表<a class="anchor-link" href="#topic-77efd69708" aria-label="本节固定链接">#</a></h2>
+<p>对应 E2-21、E2-22。局部组合应该按当前文档取，而不只是按batch数组相邻位置取。</p>
+<p>教学输入原始ID为[7,9,4,6]，段内position为[0,1,0,1]，两个文档分别[7,9]和[4,6]，pad记为P。逐位置的3-gram是：</p>
+<pre><code>t=0: [P,P,7]   t=1: [P,7,9]
+t=2: [P,P,4]   t=3: [P,4,6]
+</code></pre>
+<p>[t=1的9,t=2的4,t=3的6]虽然数组连续，却跨文档，不应作为最后位置的3-gram。P是实现规定的寻址填充值，不应猜成任意词表的0。</p>
+<p>边界规则的前提也必须写明：段内position按0,1,2,…连续增长、文档开始重置。只检查position≥delay的实现依赖这个约定；如果调用方随便提供跳跃位置，它不自动恢复真实文档结构。</p>
+<p>整数实现还要固定字宽、溢出、符号和余数语义。Python任意精度整数的乘法与固定宽int64溢出不总相同；手算小数可一致，换大ID未必。CPU与GPU、训练与恢复应使用同一寻址协议，而非只核对输出形状。</p>
+<p>独立应用的最小验收不是“程序没报错”，而是：
+1. 固定一组输入，手工给出应得的ngram、局部/全局行号。
+2. 改未来token，前缀地址不变；改前一文档内容，新文档地址不变。
+3. 相同位置分整段与分块处理，地址一致；样本顺序换回后逐项相等。
+4. 保存/恢复映射、哈希常量、模数与表内容，逐行读出一致。
+5. 再用没有出现在示范中的小输入检验，避免只记住一组期望值。</p>
+<p>这些测试能排除相应错误，不证明哈希均匀、模型泛化或大型分布式路径全部正确。</p>
+<span id="_2"></span><h2 id="topic-8818541928">本章自检与下一步<a class="anchor-link" href="#topic-8818541928" aria-label="本节固定链接">#</a></h2>
+<p>合上正文，说明本章对象是什么、解决什么问题、给一个数值例子、列出成立条件和反例。说不出“为什么”时，先回相应专题，不靠多背术语。</p>
+<p>按<a href="/engram/ch02/exercises.html">本章练习</a>完成基础组，再做纠错与综合组；讲义中的示范不是你的独立成绩。下一章：<a href="/engram/ch03/lecture.html">上下文与融合</a>。</p></article><nav class="chapter-pagination" aria-label="章节翻页"><a href="/engram/ch01/lecture.html">上一章</a><a href="/engram/ch03/lecture.html">下一章</a></nav><footer class="page-footer"><a href="/engram/">Engram</a><a href="/learning/">全部课程</a><a href="https://tavisj.top/project-gallery/">Projects</a></footer></main><aside class="toc" aria-label="本页小节"><p class="toc-label">本页目录</p><nav><a class="depth-2" href="#section-11">专题11 构造因果 n-gram</a><a class="depth-3" href="#section-11.1">11.1 定义</a><a class="depth-3" href="#section-11.2">11.2 开头不够 n 个怎么办</a><a class="depth-3" href="#section-11.3">11.3 多条文档拼在一起的边界</a><a class="depth-3" href="#section-11.4">11.4 为什么不把全部历史直接作为一个 key</a><a class="depth-2" href="#section-12">专题12 token 归一化与压缩</a><a class="depth-3" href="#section-12.1">12.1 为什么在哈希前还要处理 ID</a><a class="depth-3" href="#section-12.2">12.2 当前映射包含什么</a><a class="depth-3" href="#section-12.3">12.3 这改变哪些东西</a><a class="depth-2" href="#section-13">专题13 哈希寻址与多头碰撞</a><a class="depth-3" href="#section-13.1">13.1 为什么不用一张覆盖所有组合的表</a><a class="depth-3" href="#section-13.2">13.2 模运算与一个手算例子</a><a class="depth-3" href="#section-13.3">13.3 当前乘法与 XOR</a><a class="depth-3" href="#section-13.4">13.4 碰撞</a><a class="depth-3" href="#section-13.5">13.5 多哈希头与独立槽</a><a class="depth-3" href="#section-13.6">13.6 质数与全局地址</a><a class="depth-2" href="#section-14">专题14 查表拼接与张量形状</a><a class="depth-3" href="#section-14.1">14.1 lookup 不等于搜索全部行</a><a class="depth-3" href="#section-14.2">14.2 当前 0.8B 配方</a><a class="depth-3" href="#section-14.3">14.3 每一步的形状</a><a class="depth-3" href="#section-14.4">14.4 容量与读取量</a><a class="depth-2" href="#topic-c02c2087c9">本章连接与反例</a><a class="depth-2" href="#topic-bea711e76a">深化单元2A：碰撞不是一句“概率很小”就结束</a><a class="depth-3" href="#section-2a.1">2A.1 为什么必然有无法区分的地址</a><a class="depth-3" href="#section-2a.2">2A.2 一对碰撞、任意碰撞、受影响对象不是同一个量</a><a class="depth-3" href="#section-2a.3">2A.3 大表有多少行真的接到训练信号</a><a class="depth-3" href="#section-2a.4">2A.4 为什么还要按频率看，而不是只数键</a><a class="depth-2" href="#topic-1b89015346">深化单元2B：固定预算下如何选择头数、行数和宽度</a><a class="depth-2" href="#topic-77efd69708">深化单元2C：边界、确定性和真正可验证的查表</a><a class="depth-2" href="#topic-8818541928">本章自检与下一步</a></nav><button class="back-top">返回顶部</button></aside>
+<dialog id="search-dialog" aria-labelledby="search-title"><div class="search-head"><span id="search-title">搜索 Engram（仅本课程）</span><button class="search-close icon-btn" aria-label="关闭搜索">×</button></div><label class="search-field"><input id="search-input" type="search" aria-label="搜索关键词" placeholder="输入知识点、题号或第3章"></label><p id="search-status" role="status">输入知识点、题号或章节名称</p><div id="search-results"></div></dialog><div class="toast" role="status" aria-live="polite"></div></body></html>

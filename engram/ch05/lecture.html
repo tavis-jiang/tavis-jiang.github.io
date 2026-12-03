@@ -1,0 +1,195 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light dark"><title>第05章 系统成本 · Engram</title><meta name="description" content="Engram中文教材：从必要基础到条件记忆、数学机制与实验分析。"><link rel="canonical" href="https://tavis-jiang.github.io/engram/ch05/lecture.html"><link rel="stylesheet" href="/engram/katex.min.css"><link rel="stylesheet" href="/linear-algebra/styles.css"><link rel="stylesheet" href="/engram/styles.css"><script src="/engram/preferences.js"></script><script defer src="/engram/app.js"></script><script defer src="/engram/katex.min.js"></script><script defer src="/engram/auto-render.min.js"></script><script defer src="/engram/enhance.js"></script></head>
+<body class="reader-page" data-page="ch05/lecture.html" data-chapter="5" data-kind="lecture"><a class="skip" href="#main">跳至正文</a><header class="topbar"><a class="brand" href="/engram/"><span class="brand-mark">E</span><span>Engram<small>TAVIS · STUDY</small></span></a><div class="header-tools"><button class="search-open" aria-label="搜索Engram课程">搜索<span>本课程</span></button><button id="font-size" class="icon-btn" aria-label="调整字号">Aa</button><button id="theme-toggle" class="icon-btn" aria-label="切换深色模式">◐</button><button id="menu-toggle" class="icon-btn mobile-only" aria-label="展开章节目录" aria-controls="sidebar" aria-expanded="false">☰</button></div></header><button class="sidebar-shade" aria-label="关闭章节目录" tabindex="-1"></button><aside id="sidebar" class="sidebar" aria-label="Engram章节目录"><a class="sidebar-home" href="/engram/">Engram 课程首页</a><nav class="side-categories"><a href="/learning/">返回全部课程</a><a href="/engram/lab.html">代码与实验</a><a href="/engram/sources.html">来源与版本</a></nav><nav><a class="chapter-link " href="/engram/ch01/lecture.html"><span class="chapter-num">01</span><span>动机与训练</span></a><a class="chapter-link " href="/engram/ch02/lecture.html"><span class="chapter-num">02</span><span>寻址与记忆</span></a><a class="chapter-link " href="/engram/ch03/lecture.html"><span class="chapter-num">03</span><span>上下文与融合</span></a><a class="chapter-link " href="/engram/ch04/lecture.html"><span class="chapter-num">04</span><span>代码与梯度</span></a><a class="chapter-link current" href="/engram/ch05/lecture.html"><span class="chapter-num">05</span><span>系统成本</span></a><a class="chapter-link " href="/engram/ch06/lecture.html"><span class="chapter-num">06</span><span>实验与研究</span></a></nav></aside>
+<main id="main" class="reader-main"><div class="reading-meta"><a href="/learning/">Study</a> / <a href="/engram/">Engram</a></div><header class="chapter-header"><h1>第05章 系统成本</h1></header><nav class="reading-tabs" aria-label="本章内容"><a href="/engram/ch05/lecture.html" aria-current=page>正文</a><a href="/engram/ch05/exercises.html" >练习</a><a href="/engram/ch05/answers.html" >解析</a></nav><details class="mobile-toc"><summary>本页目录</summary><nav><a class="depth-2" href="#section-19">专题19 接入当前模型与配方</a><a class="depth-3" href="#section-19.1">19.1 类默认值和实验配方</a><a class="depth-3" href="#section-19.2">19.2 注入位置为什么不能只说第二层</a><a class="depth-3" href="#section-19.3">19.3 MTP 是什么</a><a class="depth-3" href="#section-19.4">19.4 Muon 与表 Adam</a><a class="depth-3" href="#section-19.5">19.5 token 预算怎样算</a><a class="depth-3" href="#section-19.6">19.6 残差流与连接变体</a><a class="depth-2" href="#section-20">专题20 存储通信与 CPU 卸载</a><a class="depth-3" href="#section-20.1">20.1 GPU 计算快不代表内存无限</a><a class="depth-3" href="#section-20.2">20.2 浮点精度与字节</a><a class="depth-3" href="#section-20.3">20.3 数据并行和表分片</a><a class="depth-3" href="#section-20.4">20.4 all-to-all 的四步故事</a><a class="depth-3" href="#section-20.5">20.5 为什么稀疏表仍可能训练很贵</a><a class="depth-3" href="#section-20.6">20.6 CPU offload 与预取</a><a class="depth-3" href="#section-20.7">20.7 当前支持边界</a><a class="depth-3" href="#section-20.8">20.8 两个简单的成本下界</a><a class="depth-2" href="#section-21">专题21 训练与逐 token 推理</a><a class="depth-3" href="#section-21.1">21.1 训练为何能同时处理多个位置</a><a class="depth-3" href="#section-21.2">21.2 prefill 与 decode</a><a class="depth-3" href="#section-21.3">21.3 为什么要保留尾部状态</a><a class="depth-3" href="#section-21.4">21.4 动态批处理</a><a class="depth-2" href="#section-22">专题22 检查点和可重复性</a><a class="depth-3" href="#section-22.1">22.1 检查点不只有权重</a><a class="depth-3" href="#section-22.2">22.2 为什么改哈希会破坏旧表</a><a class="depth-3" href="#section-22.3">22.3 换 DP 数与初始化</a><a class="depth-2" href="#topic-54ca77d701">补充例题：为什么相同FLOPs仍可能不同速度</a><a class="depth-2" href="#topic-c7ddfcfe5e">深化单元5A：从字节账本推到性能边界</a><a class="depth-3" href="#section-5a.1">5A.1 算术强度与Roofline下界</a><a class="depth-3" href="#section-5a.2">5A.2 预取能隐藏多少等待：画依赖图而不是相减</a><a class="depth-3" href="#section-5a.3">5A.3 分片通信为什么不止“返回一个向量”</a><a class="depth-3" href="#section-5a.4">5A.4 内存峰值、优化器扫描与精度</a><a class="depth-2" href="#topic-aa9feecb73">深化单元5B：增量推理等价需要一个状态不变量</a><a class="depth-2" href="#topic-231f3d5978">深化单元5C：多流连接与矩阵优化器的独立扩展课</a><a class="depth-3" href="#section-5c.1">5C.1 多流在“流轴”上做什么</a><a class="depth-3" href="#section-5c.2">5C.2 Sinkhorn到底约束了什么</a><a class="depth-3" href="#section-5c.3">5C.3 Muon中的“正交化”不是把参数都变成单位矩阵</a><a class="depth-2" href="#topic-8818541928">本章自检与下一步</a></nav></details><article class="prose">
+<p>小表在纸上很简单；大表要放在哪里、谁拥有某行、网络要传什么，才决定实际可用性。本章不是要求你现在跑集群，而是建立能够发现不公平成本比较的数量感。</p>
+<p>先认识配置口径，再读存储/通信、全序列与增量推理、检查点。算例不是读者必须采用的训练配置。</p>
+<p>通过时，应能区分静态参数、每步读取、激活、梯度和优化器状态，解释CPU卸载为什么可能节省显存却增加延迟。</p>
+<p>本书的专题编号与原论文节号不同。基础教学、实现示例与论文结论分别标明。</p>
+<p>成本课按深化5A的四个小节分开学：带宽/计算下界、重叠临界路径、通信、内存峰值；深化5B再证明增量状态等价。深化5C把多流、Sinkhorn、Muon拆成独立扩展课，不能用本章术语表代替这些理论的掌握。</p>
+<span id="19"></span><h2 id="section-19">专题19 接入当前模型与配方<a class="anchor-link" href="#section-19" aria-label="本节固定链接">#</a></h2>
+<span id="191"></span><h3 id="section-19.1">19.1 类默认值和实验配方<a class="anchor-link" href="#section-19.1" aria-label="本节固定链接">#</a></h3>
+<p>配置类的默认值不等于运行时配置。读者应核对阶数、头数、行宽、表长、注入位置和优化器；不能只读一个默认值就推断完整实验。公开版本不提供私人训练配方。</p>
+<span id="192"></span><h3 id="section-19.2">19.2 注入位置为什么不能只说第二层<a class="anchor-link" href="#section-19.2" aria-label="本节固定链接">#</a></h3>
+<p>源码 <code>injection_layer=2</code> 指执行两个 <strong>HybridStack 单元</strong>后注入。当前 pattern 把一个 Qwen block 写成混合器与 FFN 两个单元，例如 <code>G-</code>。因此边界 2 在这个映射下位于第一个完整 Qwen block 之后。</p>
+<p>论文层号、Qwen block 号和 HybridStack 单元号可能不同。阅读“第二层注入”时，必须说明计数方式，否则同一个数字可能指不同位置。</p>
+<span id="193-mtp"></span><h3 id="section-19.3">19.3 MTP 是什么<a class="anchor-link" href="#section-19.3" aria-label="本节固定链接">#</a></h3>
+<p><strong>多 token 预测（multi-token prediction，MTP）</strong>增加额外预测深度的训练任务，让模型不仅优化主下一 token 目标。它改变训练目标与额外计算，不是 Engram 哈希规则的一部分。</p>
+<p>教学示意总损失可以写成 <code>L_total=L_main+λL_aux</code>，λ 是辅助损失系数；实际多深度目标如何归一化由实现决定。比较两个模型时，MTP 开关和系数必须核对。</p>
+<span id="194-muon-adam"></span><h3 id="section-19.4">19.4 Muon 与表 Adam<a class="anchor-link" href="#section-19.4" aria-label="本节固定链接">#</a></h3>
+<p>主干与表可以采用不同的优化器。<strong>Muon</strong> 是对部分矩阵梯度的动量更新进行近似正交化处理的优化方法；<strong>Newton–Schulz</strong> 是这里用于近似矩阵正交化的迭代计算。</p>
+<p>理解表机制不要求先推导该矩阵迭代，但要知道：主干与表不一定用同一更新规则。不能拿最基础 SGD 手算式冒充实际训练所有参数的更新。</p>
+<span id="195-token"></span><h3 id="section-19.5">19.5 token 预算怎样算<a class="anchor-link" href="#section-19.5" aria-label="本节固定链接">#</a></h3>
+<p>理想按固定长度、无额外扣除的名义输入 token 数为：</p>
+<pre><code class="language-text">35764 × 512 × 8192 = 150005088256
+</code></pre>
+<p>约 1500 亿 token。不是 1500 亿条文本，也不是每个 token 都不同；数据可能有重复或重新采样，实际有效计分 token 还取决于掩码。</p>
+<p>若 DP=32、每卡 micro batch=2、全局 batch=512，则梯度累积次数 <code>GA=512/(32×2)=8</code>。<strong>DP（data parallelism）</strong>是数据并行，本章专题20继续解释。</p>
+<span id="196"></span><h3 id="section-19.6">19.6 残差流与连接变体<a class="anchor-link" href="#section-19.6" aria-label="本节固定链接">#</a></h3>
+<p>你在实验名里可能看到 vanilla、GR、iHC、mHC。它们描述主干怎样传递和合并隐藏表示，不能把它们全部当成 Engram 表大小的不同名字。</p>
+<p><strong>vanilla</strong> 在此通常指相应系列的基础连接版本，要以具体启动参数确认。<strong>GR（gated residual）</strong>让残差更新受门控调节；本地对应机制会结合原状态和更新，计算逐通道门控。这个门控不同于 Engram 自己的单标量门控。</p>
+<p><strong>多残差流（multiple residual streams）</strong>同时维护多条 H 维表示。例如 4 条流可以组织成 <code>[T,B,4,H]</code>，而不是只有一条 <code>[T,B,H]</code>。子层需要读取适当的组合，再把更新分配回各条流。</p>
+<p><strong>HC（hyper-connections）</strong>是一类扩展残差连接的架构。<strong>iHC（independent hyper-connections）</strong>在适配实现示例中用输入相关权重汇聚多流，再分配子层更新；<strong>mHC（manifold-constrained hyper-connections）</strong>还对连接混合施加约束。</p>
+<p>理解“约束”的必要基础是：任意混合矩阵可能放大或破坏信息流，一些结构会限制矩阵的形式。与 mHC 相关的 <strong>Sinkhorn 归一化</strong>交替归一化矩阵行和列，使其接近规定的行列和结构；不等于普通 RMSNorm，也不意味着所有数值误差消失。</p>
+<p>不同连接方式会改变输入聚合和更新分配。因此比较“baseline+iHC”和“Engram+另一种连接”时，变化不只是一张表。如果想隔离记忆模块作用，需要在相同主干连接方式下设置成对实验。</p>
+<span id="20-cpu"></span><h2 id="section-20">专题20 存储通信与 CPU 卸载<a class="anchor-link" href="#section-20" aria-label="本节固定链接">#</a></h2>
+<span id="201-gpu"></span><h3 id="section-20.1">20.1 GPU 计算快不代表内存无限<a class="anchor-link" href="#section-20.1" aria-label="本节固定链接">#</a></h3>
+<p><strong>GPU</strong> 擅长并行数值计算；<strong>CPU</strong> 负责通用控制与计算。<strong>显存/HBM</strong> 是 GPU 使用的高速存储；<strong>主机内存/DRAM</strong> 通常指 CPU 一侧内存。二者都不是永久文件存储。</p>
+<p><strong>带宽（bandwidth）</strong>是单位时间能传多少数据；<strong>延迟（latency）</strong>是一次操作需要等多久；<strong>吞吐量（throughput）</strong>是单位时间完成多少工作。高吞吐不保证单请求等待时间低。</p>
+<span id="202"></span><h3 id="section-20.2">20.2 浮点精度与字节<a class="anchor-link" href="#section-20.2" aria-label="本节固定链接">#</a></h3>
+<p><strong>bit（位）</strong>是二进制的一位，8 bit=1 byte（字节）。<strong>FP32</strong> 每个浮点数用 32 bit，即 4 字节；<strong>BF16（bfloat16）</strong>用 16 bit，即 2 字节，指数范围较大但尾数精度低于 FP32。</p>
+<p><strong>混合精度（mixed precision）</strong>在不同环节使用不同精度，例如表和优化器状态保留 FP32，通信时用 BF16。它减少一部分内存或通信，但也改变舍入误差。</p>
+<p>8 亿数值的表仅 FP32 权重就约 3.2 GB。若再粗略计 FP32 梯度、Adam 一阶和二阶状态，每参数约 16 字节，总计约 12.8 GB。这里使用十进制 GB；二进制 GiB 是 <code>2³⁰</code> 字节，数字会不同。</p>
+<p>这个 16 字节是列出的四份张量的估算，不包括通信缓冲、临时张量、主干、激活和框架开销。<strong>激活（activation）</strong>是在前向过程中产生、常需为反向保留的中间结果。</p>
+<span id="203"></span><h3 id="section-20.3">20.3 数据并行和表分片<a class="anchor-link" href="#section-20.3" aria-label="本节固定链接">#</a></h3>
+<p>普通 DP 常让各 GPU 保存一份相同主干，处理不同数据，再聚合主干梯度。</p>
+<p>Engram 表太大时，让每个 DP 进程只拥有一段不重复的行，叫<strong>分片（sharding）</strong>。每个进程的编号叫 <strong>rank</strong>，组内进程数叫 <strong>world size</strong>；管理这一组通信成员的对象叫<strong>进程组（process group）</strong>。</p>
+<p>例如 100 行、4 个 owner：rank 0 拥有 0–24，rank 1 拥有 25–49，以此类推。如果 rank 0 的样本需要第 70 行，它要向拥有该行的 rank 2 请求。</p>
+<p>当前表按连续行分片。若 DP 数能整除槽数，就可按完整连续槽分配；否则使用一般连续行分配。分片会改变物理位置，不应改变全局行的含义。</p>
+<span id="204-all-to-all"></span><h3 id="section-20.4">20.4 all-to-all 的四步故事<a class="anchor-link" href="#section-20.4" aria-label="本节固定链接">#</a></h3>
+<p><strong>All-to-all</strong> 是组内各成员分别给其他成员发送各自数据的通信方式。</p>
+<p>前向的逻辑是：</p>
+<ol>
+<li>请求者根据全局行号确定 owner。</li>
+<li>把行号送到 owner；一般路径还交换请求数量，组织不同长度消息。</li>
+<li>owner 读取本地行，把向量发回请求者。</li>
+<li>请求者恢复原始 token/槽顺序。</li>
+</ol>
+<p>反向时，把向量梯度送回 owner，再将同一行的贡献相加。当前自定义反向已经收到了各 DP 请求者贡献的和，后续应按有效 token 总数正确归一化，不能再无依据多除一次 DP 数。</p>
+<p>当前代码有完整槽对齐的快速路径和不等长消息的一般路径。它们是相同全局查表语义的不同实现，不是两种不同记忆模型。</p>
+<span id="205"></span><h3 id="section-20.5">20.5 为什么稀疏表仍可能训练很贵<a class="anchor-link" href="#section-20.5" aria-label="本节固定链接">#</a></h3>
+<p>单位置只读 1024 个值，但一批有 B×T 个位置，粗略读出规模是 <code>B×T×S×dₑ</code>。还要传地址、返回向量、回传梯度，并做两次稠密投影和卷积。</p>
+<p>适配实现示例构造本地表形状的 FP32 梯度，并交给普通 Adam 系列更新，所以表越大，本地梯度和优化器状态也越大，相关工作可能增加。</p>
+<p>这使“查表复杂度不随行数增长”和“完整训练成本不随行数增长”成为两句不同的话。前者描述特定路径，后者在此不能直接成立。</p>
+<span id="206-cpu-offload"></span><h3 id="section-20.6">20.6 CPU offload 与预取<a class="anchor-link" href="#section-20.6" aria-label="本节固定链接">#</a></h3>
+<p><strong>卸载（offload）</strong>在这里指推理时把完整表放在 CPU 内存，只有选中行传到 GPU。当前 <code>cpu_offload</code> 模式用于推理，表冻结，并要求从匹配检查点加载。</p>
+<p><strong>预取（prefetch）</strong>是提前开始取之后要用的数据。因为地址只依赖已有 token，不必等主干隐藏状态算完，所以可以在前几层计算时同时查 CPU 表并传输。</p>
+<p><strong>锁页内存（pinned memory）</strong>使主机缓冲更适合异步向 GPU 传输；<strong>CUDA stream</strong> 是 GPU 侧安排操作的执行流；<strong>event</strong> 用来标记完成进度和安排等待。</p>
+<p>假设前面几层计算耗时 2 ms，查表与传输耗时 1.5 ms，理想重叠时大部分传输可被隐藏；如果传输要 5 ms，到注入点仍需等剩余约 3 ms。实际还有线程、同步与带宽竞争，所以这只是时间线例子。</p>
+<p>当前训练的 <code>prepare</code> 路径同步调用分片 lookup，不应把推理的异步 CPU 预取机制自动套到训练路径。</p>
+<span id="207"></span><h3 id="section-20.7">20.7 当前支持边界<a class="anchor-link" href="#section-20.7" aria-label="本节固定链接">#</a></h3>
+<p>阅读系统实现时，需要逐项核对支持的并行组合和推理模式，不能凭算法描述假设全部已实现。</p>
+<ul>
+<li><strong>TP（tensor parallelism）</strong>：把层内张量运算分布到多卡。</li>
+<li><strong>PP（pipeline parallelism）</strong>：把不同层分到不同阶段。</li>
+<li><strong>CP（context parallelism）</strong>：按序列上下文维度分配工作。</li>
+<li><strong>CUDA graph</strong>：记录并重放一组 GPU 操作以减少调度开销。</li>
+</ul>
+<p>这些是需要分别验证的实现能力，不是单凭Engram原理就能保证的特性。</p>
+<span id="208"></span><h3 id="section-20.8">20.8 两个简单的成本下界<a class="anchor-link" href="#section-20.8" aria-label="本节固定链接">#</a></h3>
+<p>如果一次必须传输 D_bytes 字节、可用带宽 BW 字节/秒，那么仅数据传输时间至少约为 <code>D_bytes/BW</code>，还没加消息延迟和其他开销。例如传输 200 MB、带宽 20 GB/s，理想时间约 10 ms。这里 MB、GB 都用十进制，单位必须统一。</p>
+<p>每位置两个从 D 维到 H 维的投影，各需要约 DH 次乘法和相应加法。若一次乘加按 2 FLOPs 计，两次投影合计约 <code>4DH</code> FLOPs，不包括反向、归一化和卷积。</p>
+<p>D=H=1024 时，这部分每位置约 419 万 FLOPs。它可能相对于整个主干不大，但显然不是零。扩每槽行数不改变这个 D；扩头数或行宽会改变 D，进而改变投影成本。</p>
+<span id="21-token"></span><h2 id="section-21">专题21 训练与逐 token 推理<a class="anchor-link" href="#section-21" aria-label="本节固定链接">#</a></h2>
+<span id="211"></span><h3 id="section-21.1">21.1 训练为何能同时处理多个位置<a class="anchor-link" href="#section-21.1" aria-label="本节固定链接">#</a></h3>
+<p>训练已有整条序列，可一次提供输入和右移标签，但模型的每个位置仍必须只依赖允许的前缀。并行计算不等于允许看未来。</p>
+<p><strong>教师强制（teacher forcing）</strong>是训练时向后续位置提供真实历史 token，而不是把模型刚猜错的 token 一路喂回去。实际生成时历史包含模型自己的输出，这会带来训练与使用的差异。</p>
+<span id="212-prefill-decode"></span><h3 id="section-21.2">21.2 prefill 与 decode<a class="anchor-link" href="#section-21.2" aria-label="本节固定链接">#</a></h3>
+<p><strong>预填充（prefill）</strong>处理已经给出的提示词；<strong>解码（decode）</strong>逐步生成后续 token。模型计算概率后，选一个 token，再把它追加到历史中，继续下一步。</p>
+<p><strong>贪心选择（greedy decoding）</strong>选概率最大项；<strong>采样（sampling）</strong>按概率随机选。<strong>temperature（温度）</strong>通过缩放 logits 调节分布，较高温度通常更分散；它不是训练学习率。</p>
+<p>Engram 在普通推理中不会因为用户新说一句话就做 Adam 更新。它利用已有参数做新计算；新增输入改变状态，不自动变成永久知识。</p>
+<span id="213"></span><h3 id="section-21.3">21.3 为什么要保留尾部状态<a class="anchor-link" href="#section-21.3" aria-label="本节固定链接">#</a></h3>
+<p>逐 token 推理时，本次可能只传入一个 token，但 3-gram 需要前两个 token。模块必须为每个请求保存必要的历史 token 尾部。</p>
+<p>卷积核长 4、dilation 3 时，需要最多 9 个过去位置的 gated value 来接续计算。因此有两类尾部：构造 n-gram 的 token 尾部，以及卷积的数值尾部。</p>
+<p>它们是当前请求的运行状态，不是 Engram 表的新参数。请求结束或新序列开始要正确清理，多个请求必须隔离，否则可能把别人的历史混进去。</p>
+<span id="214"></span><h3 id="section-21.4">21.4 动态批处理<a class="anchor-link" href="#section-21.4" aria-label="本节固定链接">#</a></h3>
+<p><strong>动态批处理（dynamic batching）</strong>让不同时间到达、不同长度的请求共同进入计算，提升利用率。为了保持正确性，要记录每个 token 属于哪个请求，分别维护状态并在请求完成时释放。</p>
+<p>请求顺序变化时，状态也要跟随真实请求，而不是只依赖某个当前数组位置。生成一整段和分段增量生成应在相同条件下保持等价，是重要的实现检查。</p>
+<span id="22"></span><h2 id="section-22">专题22 检查点和可重复性<a class="anchor-link" href="#section-22" aria-label="本节固定链接">#</a></h2>
+<span id="221"></span><h3 id="section-22.1">22.1 检查点不只有权重<a class="anchor-link" href="#section-22.1" aria-label="本节固定链接">#</a></h3>
+<p><strong>检查点（checkpoint）</strong>是保存训练或推理所需状态的文件集合。继续训练常需要权重、优化器统计、学习率日程、步数和随机数生成器状态。</p>
+<p>Engram 还需要保持寻址语义一致：归一化映射、哈希乘数、模数、槽偏移、pad 规则以及表的形状。代码记录压缩映射的摘要和寻址版本信息。</p>
+<p><strong>摘要（digest）</strong>如 SHA-256 是用于检查内容是否一致的固定长度标识；它不是让模型理解文本的哈希地址，也不是加密密码。</p>
+<span id="222"></span><h3 id="section-22.2">22.2 为什么改哈希会破坏旧表<a class="anchor-link" href="#section-22.2" aria-label="本节固定链接">#</a></h3>
+<p>训练时组合 A 查第 10 行，如果加载后映射改变，A 改查第 20 行，就可能读到为其他组合训练的内容。文件里的数字即使全部加载成功，模型语义也可能错位。</p>
+<p>因此旧的 raw-ID 寻址与新的压缩寻址不能只因形状相同就混用。当前 extra-state 版本会检查兼容性。</p>
+<span id="223-dp"></span><h3 id="section-22.3">22.3 换 DP 数与初始化<a class="anchor-link" href="#section-22.3" aria-label="本节固定链接">#</a></h3>
+<p>保存全局行号及其分片元数据，可以在不同 DP 数下重分配行。<strong>重分片（resharding）</strong>是改变物理分配，不改变全局表值。</p>
+<p>当前初始化按固定全局块和种子产生数值，各 rank 只构造与自己分片相交的块，使不同 DP 划分拼回同一全局表时保持初始化一致。</p>
+<p>固定 seed 并不保证所有硬件、内核和并行归约顺序下的完整训练逐位相同。<strong>逐位一致（bitwise identical）</strong>比“统计结果相近”更强，要区别报告。</p>
+<span id="flops"></span><h2 id="topic-54ca77d701">补充例题：为什么相同FLOPs仍可能不同速度<a class="anchor-link" href="#topic-54ca77d701" aria-label="本节固定链接">#</a></h2>
+<p>假设每token读取16条64维向量，以2字节传输，则返回向量载荷是16×64×2=2048字节。8192 token共有16 MiB载荷，但这只是读取结果的逻辑体积，不是所有网络链路实际字节：还要考虑本地命中、请求ID、通信元数据、梯度返回和复制。</p>
+<p>若某段处理必须先传32 MB，再做2 ms计算，假设有效带宽16 GB/s且无重叠，单纯传输至少约2 ms，总计约4 ms；完美重叠的理想下界约max(2,2)=2 ms。这里使用十进制单位。真实传输有启动延迟和资源竞争，不应把下界当测量值。</p>
+<p><strong>源码限制是适配实现示例约束，不是理论禁令。</strong> 当前训练配方与适配器不代表任意TP/PP/CP都已实现；CPU卸载路径的推理限制不能推广成“Engram天生不能CPU训练”。</p>
+<p>本章连接：逻辑读取量→物理存储和路由→缓存/通信→端到端延迟。下一章比较时必须明确自己固定的是token、FLOPs、显存还是墙钟时间。</p>
+<span id="5a"></span><h2 id="topic-c7ddfcfe5e">深化单元5A：从字节账本推到性能边界<a class="anchor-link" href="#topic-c7ddfcfe5e" aria-label="本节固定链接">#</a></h2>
+<p>先读专题20，再分别完成 E5-17至E5-20。本单元不提供硬件速度承诺，所有数值都是教学假设。大学系统课程要求的不只是报参数量，还包括数据移动、临界路径和测量边界。</p>
+<span id="5a1-roofline"></span><h3 id="section-5a.1">5A.1 算术强度与Roofline下界<a class="anchor-link" href="#section-5a.1" aria-label="本节固定链接">#</a></h3>
+<p>设一次操作做F次浮点运算，经过被研究的存储层移动D字节；计算吞吐上限P FLOP/s、该层带宽上限B byte/s。即使其他开销为0，时间也至少满足：</p>
+<pre><code>T≥F/P，T≥D/B，因此T≥max(F/P,D/B)
+</code></pre>
+<p>定义算术强度I=F/D，单位FLOP/byte，则可达到的吞吐F/T≤min(P,B·I)。这就是Roofline基本边界：斜线由带宽限制，平台由计算限制。分界I*=P/B。</p>
+<pre><code>吞吐
+  |              ─────计算上限P
+  |            /
+  |          /  带宽上限B·I
+  |________/________________ 算术强度I
+</code></pre>
+<p>例如F=8×10⁶ FLOPs、D=4×10⁶ byte、P=10¹² FLOP/s、B=10¹¹ byte/s。计算下界8微秒，移动下界40微秒，I=2而I*=10，理想条件下仍受带宽限制。算得40微秒只是下界，不是实际必达延迟。</p>
+<p>纯查表的浮点计算很少，还可能受随机访问延迟、小请求启动和缓存影响。投影则可通过batch复用矩阵权重提高算术强度。不要只把表读出字节当成整个模块的数据移动：投影权重、输出、梯度等也可能需要移动。分析HBM、PCIe、网络要各自定义D和B，不能混用一个带宽。</p>
+<p>模型来源可对照<a href="https://amcr.lbl.gov/departments/computer-science-department/ppan/roofline-performance-model/">劳伦斯伯克利实验室Roofline说明</a>。上面的算例是自编理想边界，未测量教学示例硬件。</p>
+<span id="5a2"></span><h3 id="section-5a.2">5A.2 预取能隐藏多少等待：画依赖图而不是相减<a class="anchor-link" href="#section-5a.2" aria-label="本节固定链接">#</a></h3>
+<p>设从已知token开始到注入点的主干计算需C ms，表预取需D ms，读取器投影/门控/融合需A ms。若两条前置路径同时启动、资源足够独立，临界路径是：</p>
+<pre><code>token → 主干计算C ───→ hidden ─┐
+      → 表预取D ────→ memory ─┴→ 读取器A
+T理想=max(C,D)+A
+</code></pre>
+<p>不重叠是C+D+A；预取最多隐藏min(C,D)，不能把依赖两项结果的A也隐藏掉。C=3、D=5、A=1时分别9ms和6ms。若原无Engram主干到同一边界只需3ms，额外代价仍有3ms，不是“重叠后免费”。</p>
+<p>原程序耗时中有比例f可加速r倍，其余不变，总加速比为1/[(1−f)+f/r]，因为新时间按旧总时间归一化后就是分母。f=.2时，即使这部分无限快，上限也只有1.25倍。这叫Amdahl式限制。它假设工作量和其余开销不变，不能用于忽略新增通信。</p>
+<p>吞吐还受并发、批处理与队列影响；单请求延迟下降不一定与整体吞吐同比。必须报告计时是否含预取启动、同步和排队，且比较双方用同样边界。</p>
+<span id="5a3"></span><h3 id="section-5a.3">5A.3 分片通信为什么不止“返回一个向量”<a class="anchor-link" href="#section-5a.3" aria-label="本节固定链接">#</a></h3>
+<p>一般请求—响应式远程lookup，在一次训练中可能包含：</p>
+<pre><code>请求方 ──行号/路由信息──→ owner
+请求方 ←──返回行向量──── owner
+请求方 ──读出向量梯度──→ owner（反向）
+owner  ──本地聚合及优化器更新
+</code></pre>
+<p>若请求方有Q个远程行请求，每ID为b_id字节，宽d，返回和梯度每元素b_val、b_grad字节，忽略元数据与协议后，跨网单次发送字节合计近似：</p>
+<pre><code>D_net=Q[b_id+d(b_val+b_grad)]
+</code></pre>
+<p>这是每份消息跨链路计一次的负载；不要把同一发送在接收端再加一次，却与单向带宽比较。完整槽均衡路径可省掉部分行号交换；推理没有上述梯度消息；重复行去重/缓存也会改变Q，所以这不是每条实现路径的精确计数。</p>
+<p>例Q=1000，ID8字节，d=64，返回2字节、梯度4字节，则约392000字节。若总请求R中本地比例p，且无去重，Q=R(1−p)。网络拓扑、计数交换、打包和启动另计。</p>
+<p>全局平均每卡一样不代表每个owner负载一样。若热门行集中在一个owner，最慢参与者决定同步操作完成时间。要看每rank收发字节和尾延迟，而不仅是总字节除卡数。</p>
+<span id="5a4"></span><h3 id="section-5a.4">5A.4 内存峰值、优化器扫描与精度<a class="anchor-link" href="#section-5a.4" aria-label="本节固定链接">#</a></h3>
+<p>设本地表P个数，以FP32保存参数、梯度、Adam一二阶状态，静态四项为16P字节。若P=10⁶，只有16MB。再加同时活跃的主干、激活、临时副本、通信缓冲和分配器预留才是实际峰值；各阶段互不同时存活的临时数组不能一概全加，但也不能遗漏重叠存活。</p>
+<p>BF16模型加FP32主权重时要把两份权重分开；若表本来就FP32，不能再无依据添加一份“主权重”。字节账本依实现与优化器而定。</p>
+<p>普通稠密Adam更新即使本次只有少数非零梯度，也可能读参数、梯度、m、v并写回参数、m、v。最简单无复用流量估计是每参数4次读+3次写，共28字节。实际融合、缓存和状态存储可改变HBM流量，但“读取稀疏所以optimizer也O(命中行)”没有依据。</p>
+<p>FP32转BF16的相邻数舍入可能使很小更新在低精度副本中暂时看不出来；归一化、累加、master状态用较高精度是不同环节的设计。溢出、下溢和近数相减消去不是同一问题。做正确性比较用容差，而非要求所有不同kernel逐bit相同。</p>
+<span id="5b"></span><h2 id="topic-aa9feecb73">深化单元5B：增量推理等价需要一个状态不变量<a class="anchor-link" href="#topic-aa9feecb73" aria-label="本节固定链接">#</a></h2>
+<p>专题21之后学习，对应 E5-21。状态不变量指每处理一步后都应该保持的事实，不是待学习的新参数。</p>
+<p>对最大n-gram阶数n，处理完位置t后保留最近n−1个必要token及边界信息；对卷积保留最近R=(K−1)d个原始u与位置。默认K=4、d=3，所以R=9。原始u而非已归一化n被缓存，是当前适配实现示例；阅读代码时不可猜。</p>
+<p>证明全序列与逐token结果相同，可用数学归纳：
+- 起点：文档开始时历史为空，用同样的pad与边界mask，第一次寻址和卷积一致。
+- 归纳假设：到t−1时缓存与整段计算所需的历史相同，主干h_t也一致。
+- 下一步：相同历史与当前token产生相同行号和e；相同h_t产生相同g、u；卷积访问的合法历史都在缓存中，因此输出一致。
+- 写入当前结果、裁掉更旧的部分，重新建立不变量。</p>
+<p>这证明的是确定性数学计算；浮点算子不同需数值容差。还依赖参数固定、position规则正确、请求隔离和主干缓存正确。删掉某项条件，证明链就断了。</p>
+<p>必须增加切块、重排、终止、复用请求ID、新文档重置等测试。只测从头一直decode一次，可能发现不了请求串状态。推理缓存每步变化不等于表参数在线学习；也不能把用于推理的detach尾部直接搬到完整训练而声称跨块梯度仍等价。</p>
+<span id="5c"></span><h2 id="topic-231f3d5978">深化单元5C：多流连接与矩阵优化器的独立扩展课<a class="anchor-link" href="#topic-231f3d5978" aria-label="本节固定链接">#</a></h2>
+<p>这是专题19压缩术语的展开，需要第1章矩阵、范数和第4章反向。它是扩展，不替代Engram核心门控；对应 E5-22。把三种问题分开学，不把读过术语记成掌握全部理论。</p>
+<span id="5c1"></span><h3 id="section-5c.1">5C.1 多流在“流轴”上做什么<a class="anchor-link" href="#section-5c.1" aria-label="本节固定链接">#</a></h3>
+<p>令X形状[n,H]，每行一条残差流。一个教学接口可写成：</p>
+<pre><code>x_in=Σ_i a_i X_i ∈R^H
+update=F(x_in) ∈R^H
+X'_i=Σ_j R_ij X_j + b_i update
+</code></pre>
+<p>a负责读入，R负责流间混合，b负责把一个更新分发回各流。这解释为什么F（或Engram适配器）仍可接H维输入，而不是必须4H。真实iHC/mHC如何从输入生成a、b、R以及缩放由实现决定，本式仅统一维度与职责。</p>
+<p>GR的逐通道门可能是H个数；Engram当前上下文门是一个标量；多流系数还作用在流轴。它们都叫门/权重，却不必同形状、同位置或同目的。</p>
+<span id="5c2-sinkhorn"></span><h3 id="section-5c.2">5C.2 Sinkhorn到底约束了什么<a class="anchor-link" href="#section-5c.2" aria-label="本节固定链接">#</a></h3>
+<p>非负方阵R若每行、每列和均为1，称双随机矩阵。这里“随机”是数学名称，不表示运行时随机采样。对流的每个坐标，行和1使输出是输入坐标的凸组合，因此不会超出这些输入的最大/最小值。</p>
+<p>从正矩阵交替除以行和、列和，称Sinkhorn迭代。例：</p>
+<pre><code>初始M=[[1,3],[2,2]]
+行归一化=[[1/4,3/4],[1/2,1/2]]
+再列归一化=[[1/3,3/5],[2/3,2/5]]
+</code></pre>
+<p>此时列和是1，但行和14/15与16/15，不同时等于1，所以一次迭代不能宣布完成。下一次再调行，又会轻微改变列。严格正矩阵满足相应收敛条件；任意含零矩阵则需额外支持条件，例如全零列无法通过普通除法得到列和1。</p>
+<p>本地先指数化logits并做有限轮归一化，还有ε与浮点舍入，因此检查行列和残差比仅看到函数名可靠。双随机也不保证可逆：所有元素都为1/n的矩阵会把流全平均，丢掉流间差异。实际完整块还有b·update，不可仅凭R的约束宣称整个深网绝不放大。</p>
+<span id="5c3-muon"></span><h3 id="section-5c.3">5C.3 Muon中的“正交化”不是把参数都变成单位矩阵<a class="anchor-link" href="#section-5c.3" aria-label="本节固定链接">#</a></h3>
+<p>一个矩阵M的奇异值分解写成UΣVᵀ：正交方向U、V描述输入输出轴，非负对角Σ描述这些方向的伸缩。教学理想正交化将非零奇异值尺度替换为1，得到UVᵀ（这里采用保留非零奇异方向的紧致分解）。矩形或秩亏时，它不是“每边乘自己转置都等于单位矩阵”。</p>
+<p>例M=diag(3,1)，理想结果I。它去除了两个方向3:1的尺度差异，却并未说优化后的模型权重等于I；改变的是某次更新方向。若M=diag(3,0)，零奇异方向的处理需约定，不能凭空说产生一个新的可靠方向。</p>
+<p>一个用于理解的三次Newton–Schulz型迭代为X_next=(3X−XXᵀX)/2。沿一个奇异方向的标量系数更新为s_next=(3s−s³)/2，s=1是不动点，s=0也不动；若0&lt;s&lt;1会向1上升。未经缩放的s=3会给系数−9，即方向翻转、实际奇异值变9，并非出现负奇异值。这说明初始化尺度条件很重要。</p>
+<p>实际Muon常用有限步、其他多项式系数、动量与尺度修正，不等同于精确SVD，也不等于这里这条三次示意迭代。本地muon.py只是调用外部emerging_optimizers的兼容入口；未核验运行环境依赖版本及状态，不能从这个文件断言实际每步系数。这里保留实现层不确定性，不将教学式冒充生产算法。</p>
+<p>如果要独立修改Muon、证明一般Sinkhorn收敛、完整复现GDN或研究多流稳定性，还分别需要矩阵分解/数值迭代、非负矩阵理论、序列状态更新等专门课程。本节只建立已在本实验中出现术语的可计算接口与反例，不声称完成这些领域的系统理论。</p>
+<span id="_1"></span><h2 id="topic-8818541928">本章自检与下一步<a class="anchor-link" href="#topic-8818541928" aria-label="本节固定链接">#</a></h2>
+<p>合上正文，说明本章对象是什么、解决什么问题、给一个数值例子、列出成立条件和反例。说不出“为什么”时，先回相应专题，不靠多背术语。</p>
+<p>按<a href="/engram/ch05/exercises.html">本章练习</a>完成基础组，再做纠错与综合组；讲义中的示范不是你的独立成绩。下一章：<a href="/engram/ch06/lecture.html">实验与研究</a>。</p></article><nav class="chapter-pagination" aria-label="章节翻页"><a href="/engram/ch04/lecture.html">上一章</a><a href="/engram/ch06/lecture.html">下一章</a></nav><footer class="page-footer"><a href="/engram/">Engram</a><a href="/learning/">全部课程</a><a href="https://tavisj.top/project-gallery/">Projects</a></footer></main><aside class="toc" aria-label="本页小节"><p class="toc-label">本页目录</p><nav><a class="depth-2" href="#section-19">专题19 接入当前模型与配方</a><a class="depth-3" href="#section-19.1">19.1 类默认值和实验配方</a><a class="depth-3" href="#section-19.2">19.2 注入位置为什么不能只说第二层</a><a class="depth-3" href="#section-19.3">19.3 MTP 是什么</a><a class="depth-3" href="#section-19.4">19.4 Muon 与表 Adam</a><a class="depth-3" href="#section-19.5">19.5 token 预算怎样算</a><a class="depth-3" href="#section-19.6">19.6 残差流与连接变体</a><a class="depth-2" href="#section-20">专题20 存储通信与 CPU 卸载</a><a class="depth-3" href="#section-20.1">20.1 GPU 计算快不代表内存无限</a><a class="depth-3" href="#section-20.2">20.2 浮点精度与字节</a><a class="depth-3" href="#section-20.3">20.3 数据并行和表分片</a><a class="depth-3" href="#section-20.4">20.4 all-to-all 的四步故事</a><a class="depth-3" href="#section-20.5">20.5 为什么稀疏表仍可能训练很贵</a><a class="depth-3" href="#section-20.6">20.6 CPU offload 与预取</a><a class="depth-3" href="#section-20.7">20.7 当前支持边界</a><a class="depth-3" href="#section-20.8">20.8 两个简单的成本下界</a><a class="depth-2" href="#section-21">专题21 训练与逐 token 推理</a><a class="depth-3" href="#section-21.1">21.1 训练为何能同时处理多个位置</a><a class="depth-3" href="#section-21.2">21.2 prefill 与 decode</a><a class="depth-3" href="#section-21.3">21.3 为什么要保留尾部状态</a><a class="depth-3" href="#section-21.4">21.4 动态批处理</a><a class="depth-2" href="#section-22">专题22 检查点和可重复性</a><a class="depth-3" href="#section-22.1">22.1 检查点不只有权重</a><a class="depth-3" href="#section-22.2">22.2 为什么改哈希会破坏旧表</a><a class="depth-3" href="#section-22.3">22.3 换 DP 数与初始化</a><a class="depth-2" href="#topic-54ca77d701">补充例题：为什么相同FLOPs仍可能不同速度</a><a class="depth-2" href="#topic-c7ddfcfe5e">深化单元5A：从字节账本推到性能边界</a><a class="depth-3" href="#section-5a.1">5A.1 算术强度与Roofline下界</a><a class="depth-3" href="#section-5a.2">5A.2 预取能隐藏多少等待：画依赖图而不是相减</a><a class="depth-3" href="#section-5a.3">5A.3 分片通信为什么不止“返回一个向量”</a><a class="depth-3" href="#section-5a.4">5A.4 内存峰值、优化器扫描与精度</a><a class="depth-2" href="#topic-aa9feecb73">深化单元5B：增量推理等价需要一个状态不变量</a><a class="depth-2" href="#topic-231f3d5978">深化单元5C：多流连接与矩阵优化器的独立扩展课</a><a class="depth-3" href="#section-5c.1">5C.1 多流在“流轴”上做什么</a><a class="depth-3" href="#section-5c.2">5C.2 Sinkhorn到底约束了什么</a><a class="depth-3" href="#section-5c.3">5C.3 Muon中的“正交化”不是把参数都变成单位矩阵</a><a class="depth-2" href="#topic-8818541928">本章自检与下一步</a></nav><button class="back-top">返回顶部</button></aside>
+<dialog id="search-dialog" aria-labelledby="search-title"><div class="search-head"><span id="search-title">搜索 Engram（仅本课程）</span><button class="search-close icon-btn" aria-label="关闭搜索">×</button></div><label class="search-field"><input id="search-input" type="search" aria-label="搜索关键词" placeholder="输入知识点、题号或第3章"></label><p id="search-status" role="status">输入知识点、题号或章节名称</p><div id="search-results"></div></dialog><div class="toast" role="status" aria-live="polite"></div></body></html>

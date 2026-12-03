@@ -1,0 +1,92 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light dark"><title>第05章 答案与深度解析：系统成本 · Engram</title><meta name="description" content="Engram中文教材：从必要基础到条件记忆、数学机制与实验分析。"><link rel="canonical" href="https://tavis-jiang.github.io/engram/ch05/answers.html"><link rel="stylesheet" href="/engram/katex.min.css"><link rel="stylesheet" href="/linear-algebra/styles.css"><link rel="stylesheet" href="/engram/styles.css"><script src="/engram/preferences.js"></script><script defer src="/engram/app.js"></script><script defer src="/engram/katex.min.js"></script><script defer src="/engram/auto-render.min.js"></script><script defer src="/engram/enhance.js"></script></head>
+<body class="reader-page" data-page="ch05/answers.html" data-chapter="5" data-kind="answers"><a class="skip" href="#main">跳至正文</a><header class="topbar"><a class="brand" href="/engram/"><span class="brand-mark">E</span><span>Engram<small>TAVIS · STUDY</small></span></a><div class="header-tools"><button class="search-open" aria-label="搜索Engram课程">搜索<span>本课程</span></button><button id="font-size" class="icon-btn" aria-label="调整字号">Aa</button><button id="theme-toggle" class="icon-btn" aria-label="切换深色模式">◐</button><button id="menu-toggle" class="icon-btn mobile-only" aria-label="展开章节目录" aria-controls="sidebar" aria-expanded="false">☰</button></div></header><button class="sidebar-shade" aria-label="关闭章节目录" tabindex="-1"></button><aside id="sidebar" class="sidebar" aria-label="Engram章节目录"><a class="sidebar-home" href="/engram/">Engram 课程首页</a><nav class="side-categories"><a href="/learning/">返回全部课程</a><a href="/engram/lab.html">代码与实验</a><a href="/engram/sources.html">来源与版本</a></nav><nav><a class="chapter-link " href="/engram/ch01/lecture.html"><span class="chapter-num">01</span><span>动机与训练</span></a><a class="chapter-link " href="/engram/ch02/lecture.html"><span class="chapter-num">02</span><span>寻址与记忆</span></a><a class="chapter-link " href="/engram/ch03/lecture.html"><span class="chapter-num">03</span><span>上下文与融合</span></a><a class="chapter-link " href="/engram/ch04/lecture.html"><span class="chapter-num">04</span><span>代码与梯度</span></a><a class="chapter-link current" href="/engram/ch05/lecture.html"><span class="chapter-num">05</span><span>系统成本</span></a><a class="chapter-link " href="/engram/ch06/lecture.html"><span class="chapter-num">06</span><span>实验与研究</span></a></nav></aside>
+<main id="main" class="reader-main"><div class="reading-meta"><a href="/learning/">Study</a> / <a href="/engram/">Engram</a></div><header class="chapter-header"><h1>第05章 答案与深度解析：系统成本</h1></header><nav class="reading-tabs" aria-label="本章内容"><a href="/engram/ch05/lecture.html" >正文</a><a href="/engram/ch05/exercises.html" >练习</a><a href="/engram/ch05/answers.html" aria-current=page>解析</a></nav><details class="mobile-toc"><summary>本页目录</summary><nav><a class="depth-2" href="#e5-01">E5-01｜存储分项</a><a class="depth-2" href="#e5-02">E5-02｜并行与卸载</a><a class="depth-2" href="#e5-03">E5-03｜静态成本与动态成本</a><a class="depth-2" href="#e5-04">E5-04｜预取可行性</a><a class="depth-2" href="#e5-05">E5-05｜字节推导</a><a class="depth-2" href="#e5-06">E5-06｜读取与矩阵成本</a><a class="depth-2" href="#e5-07">E5-07｜梯度累积配方</a><a class="depth-2" href="#e5-08">E5-08｜通信上下界</a><a class="depth-2" href="#e5-09">E5-09｜注入层计数</a><a class="depth-2" href="#e5-10">E5-10｜恢复与可重复性</a><a class="depth-2" href="#e5-11">E5-11｜DP槽分片边界</a><a class="depth-2" href="#e5-12">E5-12｜增量等价</a><a class="depth-2" href="#e5-13">E5-13｜安全微基准</a><a class="depth-2" href="#e5-14">E5-14｜多流接口扩展</a><a class="depth-2" href="#e5-15">E5-15｜向非技术同伴解释成本</a><a class="depth-2" href="#e5-16">E5-16｜说明推理支持范围</a><a class="depth-2" href="#topic-0134f729b6">深化任务解析（17–22）</a><a class="depth-2" href="#e5-17">E5-17｜Roofline与错误瓶颈判断</a><a class="depth-2" href="#e5-18">E5-18｜临界路径与加速上限</a><a class="depth-2" href="#e5-19">E5-19｜远程lookup通信账本</a><a class="depth-2" href="#e5-20">E5-20｜静态存储与峰值</a><a class="depth-2" href="#e5-21">E5-21｜全序列与增量等价的归纳证明</a><a class="depth-2" href="#e5-22">E5-22｜拆开多流、Sinkhorn与Muon</a></nav></details><article class="prose"><p class="notice">这里是独立解析。请先保存自己的解题过程，再核对思路与条件。</p>
+<p>这是独立参考文件，含完整解法。打开前先保存原答；阅读或照抄后只能记订正，不自动记H0。开放题允许其他符合条件的方案。</p>
+<p>每题默认4分：结论1、关键理由/过程1、条件或误区1、自检与表达1；开放题按其专门四点。只答一个正确数而无过程最多对应结果分。下列“检查与迁移”也是核对自己解释的标准，不要求背原文。</p>
+<h2 id="e5-01">E5-01｜存储分项<a class="anchor-link" href="#e5-01" aria-label="本节固定链接">#</a></h2><p class="pair-link"><a href="exercises.html#e5-01">返回原题</a></p>
+<p><strong>参考解法与依据：</strong> BF16参数字节只包含该参数张量本身，其他都不能自动算在里面。激活是运行中间结果，梯度是敏感度，Adam状态是历史统计，主权重取决于实现，缓存保存推理所需历史。某些部署没有optimizer状态，不能把训练总量搬到推理。</p>
+<p><strong>易错原因：</strong> 用参数2字节估全部显存；或默认所有实现都额外保存同一份主权重。</p>
+<p><strong>检查、迁移与评分要点：</strong> 按生命周期列账：模型常驻、训练才有、前向临时、推理随上下文增长。</p>
+<h2 id="e5-02">E5-02｜并行与卸载<a class="anchor-link" href="#e5-02" aria-label="本节固定链接">#</a></h2><p class="pair-link"><a href="exercises.html#e5-02">返回原题</a></p>
+<p><strong>参考解法与依据：</strong> DP按数据，TP拆算子张量，PP按层阶段，CP按上下文序列；owner拥有某行分片；all-to-all让参与者互发请求/向量；offload把数据放CPU等较慢存储；prefetch提前搬运。实现需有通信/梯度/缓存路径并验证组合，当前支持条件应查构建器，不能仅凭理论可行。</p>
+<p><strong>易错原因：</strong> 把DP复制主干与表分片当矛盾；把卸载当免费扩展。</p>
+<p><strong>检查、迁移与评分要点：</strong> 分别画主干和表的放置，不把一个模块的分片规则套到所有参数。</p>
+<h2 id="e5-03">E5-03｜静态成本与动态成本<a class="anchor-link" href="#e5-03" aria-label="本节固定链接">#</a></h2><p class="pair-link"><a href="exercises.html#e5-03">返回原题</a></p>
+<p><strong>参考解法与依据：</strong> 表参数存储翻倍，若每参数optimizer状态同样则其状态也翻倍；逻辑每token读Sd不变。cache命中、分片、路由、带宽与延迟可能变化，需要测量。表行数变化还改变哈希碰撞和训练覆盖。</p>
+<p><strong>易错原因：</strong> 把计算量、读取数、显存和时间视作一个量。</p>
+<p><strong>检查、迁移与评分要点：</strong> 用四列：静态字节/逻辑读量/运算/墙钟；每列单独给条件。</p>
+<h2 id="e5-04">E5-04｜预取可行性<a class="anchor-link" href="#e5-04" aria-label="本节固定链接">#</a></h2><p class="pair-link"><a href="exercises.html#e5-04">返回原题</a></p>
+<p><strong>参考解法与依据：</strong> 地址只依赖已知token/位置和固定寻址常量，不依赖注入点hidden，因此可提前查地址取表。门值还依赖到注入点的hidden，通常必须等待主干。预取收益取决于可重叠窗口和硬件竞争。</p>
+<p><strong>易错原因：</strong> 把“寻址不依赖hidden”推广成“整个Engram不依赖hidden”。</p>
+<p><strong>检查、迁移与评分要点：</strong> 列出地址与门各自输入；只提前不依赖未到数据的部分。</p>
+<h2 id="e5-05">E5-05｜字节推导<a class="anchor-link" href="#e5-05" aria-label="本节固定链接">#</a></h2><p class="pair-link"><a href="exercises.html#e5-05">返回原题</a></p>
+<p><strong>参考解法与依据：</strong> 参数64,000,000个，BF16=128,000,000 byte=128 MB≈122.0703125 MiB。加梯度4+状态8，总每参数14 byte，总896,000,000 byte=896 MB≈854.4921875 MiB。未计额外主权重；若有再加256 MB。</p>
+<p><strong>易错原因：</strong> GB/GiB混用，或忘状态按参数个数而不是行数计算。</p>
+<p><strong>检查、迁移与评分要点：</strong> 先算标量数，再乘每数总byte，最后换单位；不含激活和通信缓冲。</p>
+<h2 id="e5-06">E5-06｜读取与矩阵成本<a class="anchor-link" href="#e5-06" aria-label="本节固定链接">#</a></h2><p class="pair-link"><a href="exercises.html#e5-06">返回原题</a></p>
+<p><strong>参考解法与依据：</strong> D=1024，读2048 byte。每矩阵HD=1,048,576乘加对，两矩阵2,097,152对；按每对2 FLOPs为4,194,304 FLOPs。未计归一化、点积、卷积和网络传输。</p>
+<p><strong>易错原因：</strong> 把表总参数当每token计算；或FMA计数约定未声明。</p>
+<p><strong>检查、迁移与评分要点：</strong> 从H×D形状计数并写单位，避免把字节与FLOPs直接相加。</p>
+<h2 id="e5-07">E5-07｜梯度累积配方<a class="anchor-link" href="#e5-07" aria-label="本节固定链接">#</a></h2><p class="pair-link"><a href="exercises.html#e5-07">返回原题</a></p>
+<p><strong>参考解法与依据：</strong> 累积数512/(32×2)=8。每次更新512×8192=4,194,304个token，前提每样本均有效且无额外mask。有效token不足时归一化另按真实数量。</p>
+<p><strong>易错原因：</strong> 把global batch理解成单卡值，或把microstep当optimizer step。</p>
+<p><strong>检查、迁移与评分要点：</strong> 32卡×2样本×8=512，再乘序列长；别把序列长度再乘两次。</p>
+<h2 id="e5-08">E5-08｜通信上下界<a class="anchor-link" href="#e5-08" aria-label="本节固定链接">#</a></h2><p class="pair-link"><a href="exercises.html#e5-08">返回原题</a></p>
+<p><strong>参考解法与依据：</strong> 传输32e6/16e9=.002秒=2 ms；不重叠4 ms，完美重叠max(2,2)=2 ms。实际8 ms可以由启动开销、争用、同步等造成，不推翻假设下算术，但说明简化模型漏成本。</p>
+<p><strong>易错原因：</strong> 用理想下界直接宣称系统达到该性能；用实际慢误判单位计算。</p>
+<p><strong>检查、迁移与评分要点：</strong> 按同一十进制单位换算，并说明测量范围；这些不是教学示例实测值。</p>
+<h2 id="e5-09">E5-09｜注入层计数<a class="anchor-link" href="#e5-09" aria-label="本节固定链接">#</a></h2><p class="pair-link"><a href="exercises.html#e5-09">返回原题</a></p>
+<p><strong>参考解法与依据：</strong> 当前Hybrid拆mixer与MLP为单元，索引需按实际边界解释，不能直接等同完整block序号；配方可以覆盖类默认，当前0.8B指定d64；卷积零只关卷积分支，不关g×value。</p>
+<p><strong>易错原因：</strong> 把命名约定、默认值和实际启动值混成一件事。</p>
+<p><strong>检查、迁移与评分要点：</strong> 检查层pattern展开、参数覆盖顺序、前向相加路径三个来源，而非凭名称猜。</p>
+<h2 id="e5-10">E5-10｜恢复与可重复性<a class="anchor-link" href="#e5-10" aria-label="本节固定链接">#</a></h2><p class="pair-link"><a href="exercises.html#e5-10">返回原题</a></p>
+<p><strong>参考解法与依据：</strong> 相同行号的语义已改变，形状兼容不等于寻址兼容；需token压缩映射、哈希常量、槽大小/顺序、偏移等一致或显式迁移。推理需模型及寻址语义；严格续训还需optimizer、scheduler、步数、随机/数据进度等。</p>
+<p><strong>易错原因：</strong> 把能load_state_dict当行为可复现。</p>
+<p><strong>检查、迁移与评分要点：</strong> 固定输入比较恢复前后地址和输出；续训再比下一步更新，不只比前向。</p>
+<span id="e5-11dp"></span><h2 id="e5-11">E5-11｜DP槽分片边界<a class="anchor-link" href="#e5-11" aria-label="本节固定链接">#</a></h2><p class="pair-link"><a href="exercises.html#e5-11">返回原题</a></p>
+<p><strong>参考解法与依据：</strong> DP8每卡2槽；16不能被6整除，不可假定每卡相同完整槽。可按连续行范围分片或不等槽分配并处理负载；当前代码有一般行分片路径，需查实际选择条件。</p>
+<p><strong>易错原因：</strong> 把DP规模任意改变而仍走同一快速路径。</p>
+<p><strong>检查、迁移与评分要点：</strong> 先整除检查再选策略；不同槽质数行数还会影响实际负载。</p>
+<h2 id="e5-12">E5-12｜增量等价<a class="anchor-link" href="#e5-12" aria-label="本节固定链接">#</a></h2><p class="pair-link"><a href="exercises.html#e5-12">返回原题</a></p>
+<p><strong>参考解法与依据：</strong> 同参数、禁随机、同IDs/positions下，分别整段与逐token，比较每位置地址和输出。保留max_order−1个token历史及(K−1)dilation的卷积历史跨度；新文档清对应历史，不同batch/request不共用状态，改变batch顺序应按各自ID保持对应。容差需适应浮点。</p>
+<p><strong>易错原因：</strong> 只比较最后一步而漏早期；只测单样本无reset。</p>
+<p><strong>检查、迁移与评分要点：</strong> 构造短于窗口、含reset、多请求例子，先定位地址再定位卷积；当前小实验只验证教学状态机。</p>
+<h2 id="e5-13">E5-13｜安全微基准<a class="anchor-link" href="#e5-13" aria-label="本节固定链接">#</a></h2><p class="pair-link"><a href="exercises.html#e5-13">返回原题</a></p>
+<p><strong>参考解法与依据：</strong> 改变存储模式/表大小，固定token、模型/精度、batch、设备和软件；区分冷启动预取、稳态、prefill/decode，热身并同步后测端到端时延、吞吐、峰值显存和传输量，先验证输出等价。若省显存但延迟超过预算则不适合该场景。</p>
+<p><strong>易错原因：</strong> 只测异步launch而没有完成同步；隐去加载成本和数值差异。</p>
+<p><strong>检查、迁移与评分要点：</strong> 四点：控制变量、完整测量边界、正确性先行、资源约束与失败判据。此题只交计划。</p>
+<h2 id="e5-14">E5-14｜多流接口扩展<a class="anchor-link" href="#e5-14" aria-label="本节固定链接">#</a></h2><p class="pair-link"><a href="exercises.html#e5-14">返回原题</a></p>
+<p><strong>参考解法与依据：</strong> 当前边界先把多流聚合到H维供adapter，再将增量按实现广播回流；不是不加说明把流维拼成4H替换原H。GR作用于主干/连接路径的门，与由记忆key和hidden query算的Engram门不同。检查adapter前后维度、collapse/broadcast保持对应。</p>
+<p><strong>易错原因：</strong> 仅因都是gate/head就当同一层；忽略流轴和特征轴语义。</p>
+<p><strong>检查、迁移与评分要点：</strong> 四点：实际聚合、adapter宽度、返回增量、两门区别。未学多流可暂不计核心通过。</p>
+<h2 id="e5-15">E5-15｜向非技术同伴解释成本<a class="anchor-link" href="#e5-15" aria-label="本节固定链接">#</a></h2><p class="pair-link"><a href="exercises.html#e5-15">返回原题</a></p>
+<p><strong>参考解法与依据：</strong> 参数表像仓库货架，扩大需更多存储；每次仍只拿固定几件，因此读出数不必翻倍。但更大仓库可能更远、缓存更差、运输更多开销；训练还保存梯度/历史状态。类比不代表真实网络按物理距离查找。</p>
+<p><strong>易错原因：</strong> 只取类比的一半作结论；把逻辑模型当实际硬件保证。</p>
+<p><strong>检查、迁移与评分要点：</strong> 四点：容量、固定读取条件、额外成本、类比边界。</p>
+<h2 id="e5-16">E5-16｜说明推理支持范围<a class="anchor-link" href="#e5-16" aria-label="本节固定链接">#</a></h2><p class="pair-link"><a href="exercises.html#e5-16">返回原题</a></p>
+<p><strong>参考解法与依据：</strong> 推理只需读向量并管理缓存，训练还需反向回传、owner聚合、optimizer状态和一致更新；当前CPU卸载路径可能只实现指定推理模式。理论上可另外实现CPU训练，但需额外机制和测试，不能从前向成功推出已支持。</p>
+<p><strong>易错原因：</strong> 把未实现当数学不可能，或把前向跑通当训练正确。</p>
+<p><strong>检查、迁移与评分要点：</strong> 四点：前向、反向、optimizer/一致性、实现边界与理论可能性分开。</p>
+<span id="1722"></span><h2 id="topic-0134f729b6">深化任务解析（17–22）<a class="anchor-link" href="#topic-0134f729b6" aria-label="本节固定链接">#</a></h2>
+<p>所有时间均为给定假设下的边界，不称为硬件实测。扩展题允许等价教学表示，但不能冒认适配实现示例已逐项复现。</p>
+<span id="e5-17roofline"></span><h2 id="e5-17">E5-17｜Roofline与错误瓶颈判断<a class="anchor-link" href="#e5-17" aria-label="本节固定链接">#</a></h2><p class="pair-link"><a href="exercises.html#e5-17">返回原题</a></p>
+<p>I=F/D=2 FLOP/byte，I*=P/B=20。计算下界6微秒，带宽下界60微秒，总下界60微秒。仅F减半，计算项3微秒而带宽仍60；仅D减半，带宽30微秒、计算6，总下界30。</p>
+<p>启动、随机访问、未计字节、同步与低利用率会让实际更慢。缓存/复用若改变D则需重算，而不是拿过期D反驳测量。只有清楚D对应哪层存储，边界才有意义。</p>
+<h2 id="e5-18">E5-18｜临界路径与加速上限<a class="anchor-link" href="#e5-18" aria-label="本节固定链接">#</a></h2><p class="pair-link"><a href="exercises.html#e5-18">返回原题</a></p>
+<p>两条并行前置分支4ms、6ms汇合后再执行2ms读取器。不重叠12ms，完美重叠8ms。门依赖hidden和memory，完整读取器不能在hidden尚未产生前全部完成；部分无hidden依赖计算能否提前需另画细粒度图。</p>
+<p>f=.3、r=3，新时间比例.7+.3/3=.8，加速1.25倍；无限加速上限1/.7≈1.428571。条件是同样工作量、其余时间不变、无新开销，并非加卡后的普适保证。</p>
+<span id="e5-19lookup"></span><h2 id="e5-19">E5-19｜远程lookup通信账本<a class="anchor-link" href="#e5-19" aria-label="本节固定链接">#</a></h2><p class="pair-link"><a href="exercises.html#e5-19">返回原题</a></p>
+<p>Q=2000×.75=1500。ID12000 byte，返回1500×32×2=96000，梯度1500×32×4=192000，总300000 byte。推理删梯度项，此简化账本为108000 byte。</p>
+<p>80%请求集中使热点owner的服务/收发时间可能主导同步，均值掩盖负载不均；必须检查各rank和链路。完整槽分配可省掉部分行号请求/路由交换；实际还需计元数据、重复行优化、协议和缓存，不能拿通用公式冒称某分支精确流量。</p>
+<h2 id="e5-20">E5-20｜静态存储与峰值<a class="anchor-link" href="#e5-20" aria-label="本节固定链接">#</a></h2><p class="pair-link"><a href="exercises.html#e5-20">返回原题</a></p>
+<p>表四份FP32共16×2×10⁶=32MB；加80+8+4得到题设同时存活项目总124MB。它不是含未知分配器/运行时开销的实际峰值保证，也不应再凭空加一份主权重。</p>
+<p>4读3写每参数28byte，总56MB。命中100行仅约束lookup梯度来源；若仍用全表稠密梯度、清零和Adam扫描，不能按命中行缩减。需核验稀疏状态、实际更新范围和实现测量；本地普通稠密表路径并不自动具有这些优化。</p>
+<h2 id="e5-21">E5-21｜全序列与增量等价的归纳证明<a class="anchor-link" href="#e5-21" aria-label="本节固定链接">#</a></h2><p class="pair-link"><a href="exercises.html#e5-21">返回原题</a></p>
+<p>最大ngram4需要最多3个历史token及边界元数据；卷积尾跨度R=(3−1)×2=4，需要实现规定的最近4个原始u及位置，而非只保存2个抽样点就对任意后续切块都足够。</p>
+<p>起点历史空且同pad；假设旧缓存与整段合法历史一致，在相同h与参数下本次地址/e/g/u一致，卷积所需过去点都在缓存且边界相同，因此输出相同；追加当前并裁尾后维持不变量。</p>
+<p>测试至少覆盖不同切块位置、新文档起点、batch重排后恢复对应、旧请求结束后ID复用不继承历史。固定输入h只测试适配器，主干KV/GDN状态错误仍可能存在。浮点等价用预定容差，不把数学证明要求直接等同逐bit相同。</p>
+<span id="e5-22sinkhornmuon"></span><h2 id="e5-22">E5-22｜拆开多流、Sinkhorn与Muon<a class="anchor-link" href="#e5-22" aria-label="本节固定链接">#</a></h2><p class="pair-link"><a href="exercises.html#e5-22">返回原题</a></p>
+<p>a,b形状[3]，R形状[3,3]；a对X的流轴加权得H维输入，F输出H维，b把它分发成[3,H]，再加RX。不能把流数3乘进F的输入宽度。</p>
+<p>M先行归一化为[[3/4,1/4],[1/2,1/2]]；再列归一化为[[3/5,1/3],[2/5,2/3]]。列和1，行和14/15和16/15，尚非同时精确双随机。[[.5,.5],[.5,.5]]双随机但两行相同、不可逆。</p>
+<p>教学迭代s=.5时得到.6875，s=3时得到−9，说明缩放与收敛区间重要。实际Muon通过外部依赖、动量、有限轮和具体系数执行，不可从此示意标量迭代编造生产日志。满分需要说出三种算法作用对象不同，而非只算数。</p></article><nav class="chapter-pagination" aria-label="章节翻页"><a href="/engram/ch04/lecture.html">上一章</a><a href="/engram/ch06/lecture.html">下一章</a></nav><footer class="page-footer"><a href="/engram/">Engram</a><a href="/learning/">全部课程</a><a href="https://tavisj.top/project-gallery/">Projects</a></footer></main><aside class="toc" aria-label="本页小节"><p class="toc-label">本页目录</p><nav><a class="depth-2" href="#e5-01">E5-01｜存储分项</a><a class="depth-2" href="#e5-02">E5-02｜并行与卸载</a><a class="depth-2" href="#e5-03">E5-03｜静态成本与动态成本</a><a class="depth-2" href="#e5-04">E5-04｜预取可行性</a><a class="depth-2" href="#e5-05">E5-05｜字节推导</a><a class="depth-2" href="#e5-06">E5-06｜读取与矩阵成本</a><a class="depth-2" href="#e5-07">E5-07｜梯度累积配方</a><a class="depth-2" href="#e5-08">E5-08｜通信上下界</a><a class="depth-2" href="#e5-09">E5-09｜注入层计数</a><a class="depth-2" href="#e5-10">E5-10｜恢复与可重复性</a><a class="depth-2" href="#e5-11">E5-11｜DP槽分片边界</a><a class="depth-2" href="#e5-12">E5-12｜增量等价</a><a class="depth-2" href="#e5-13">E5-13｜安全微基准</a><a class="depth-2" href="#e5-14">E5-14｜多流接口扩展</a><a class="depth-2" href="#e5-15">E5-15｜向非技术同伴解释成本</a><a class="depth-2" href="#e5-16">E5-16｜说明推理支持范围</a><a class="depth-2" href="#topic-0134f729b6">深化任务解析（17–22）</a><a class="depth-2" href="#e5-17">E5-17｜Roofline与错误瓶颈判断</a><a class="depth-2" href="#e5-18">E5-18｜临界路径与加速上限</a><a class="depth-2" href="#e5-19">E5-19｜远程lookup通信账本</a><a class="depth-2" href="#e5-20">E5-20｜静态存储与峰值</a><a class="depth-2" href="#e5-21">E5-21｜全序列与增量等价的归纳证明</a><a class="depth-2" href="#e5-22">E5-22｜拆开多流、Sinkhorn与Muon</a></nav><button class="back-top">返回顶部</button></aside>
+<dialog id="search-dialog" aria-labelledby="search-title"><div class="search-head"><span id="search-title">搜索 Engram（仅本课程）</span><button class="search-close icon-btn" aria-label="关闭搜索">×</button></div><label class="search-field"><input id="search-input" type="search" aria-label="搜索关键词" placeholder="输入知识点、题号或第3章"></label><p id="search-status" role="status">输入知识点、题号或章节名称</p><div id="search-results"></div></dialog><div class="toast" role="status" aria-live="polite"></div></body></html>

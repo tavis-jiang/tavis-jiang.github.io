@@ -1,0 +1,105 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light dark"><title>第06章 答案与深度解析：实验与研究 · Engram</title><meta name="description" content="Engram中文教材：从必要基础到条件记忆、数学机制与实验分析。"><link rel="canonical" href="https://tavis-jiang.github.io/engram/ch06/answers.html"><link rel="stylesheet" href="/engram/katex.min.css"><link rel="stylesheet" href="/linear-algebra/styles.css"><link rel="stylesheet" href="/engram/styles.css"><script src="/engram/preferences.js"></script><script defer src="/engram/app.js"></script><script defer src="/engram/katex.min.js"></script><script defer src="/engram/auto-render.min.js"></script><script defer src="/engram/enhance.js"></script></head>
+<body class="reader-page" data-page="ch06/answers.html" data-chapter="6" data-kind="answers"><a class="skip" href="#main">跳至正文</a><header class="topbar"><a class="brand" href="/engram/"><span class="brand-mark">E</span><span>Engram<small>TAVIS · STUDY</small></span></a><div class="header-tools"><button class="search-open" aria-label="搜索Engram课程">搜索<span>本课程</span></button><button id="font-size" class="icon-btn" aria-label="调整字号">Aa</button><button id="theme-toggle" class="icon-btn" aria-label="切换深色模式">◐</button><button id="menu-toggle" class="icon-btn mobile-only" aria-label="展开章节目录" aria-controls="sidebar" aria-expanded="false">☰</button></div></header><button class="sidebar-shade" aria-label="关闭章节目录" tabindex="-1"></button><aside id="sidebar" class="sidebar" aria-label="Engram章节目录"><a class="sidebar-home" href="/engram/">Engram 课程首页</a><nav class="side-categories"><a href="/learning/">返回全部课程</a><a href="/engram/lab.html">代码与实验</a><a href="/engram/sources.html">来源与版本</a></nav><nav><a class="chapter-link " href="/engram/ch01/lecture.html"><span class="chapter-num">01</span><span>动机与训练</span></a><a class="chapter-link " href="/engram/ch02/lecture.html"><span class="chapter-num">02</span><span>寻址与记忆</span></a><a class="chapter-link " href="/engram/ch03/lecture.html"><span class="chapter-num">03</span><span>上下文与融合</span></a><a class="chapter-link " href="/engram/ch04/lecture.html"><span class="chapter-num">04</span><span>代码与梯度</span></a><a class="chapter-link " href="/engram/ch05/lecture.html"><span class="chapter-num">05</span><span>系统成本</span></a><a class="chapter-link current" href="/engram/ch06/lecture.html"><span class="chapter-num">06</span><span>实验与研究</span></a></nav></aside>
+<main id="main" class="reader-main"><div class="reading-meta"><a href="/learning/">Study</a> / <a href="/engram/">Engram</a></div><header class="chapter-header"><h1>第06章 答案与深度解析：实验与研究</h1></header><nav class="reading-tabs" aria-label="本章内容"><a href="/engram/ch06/lecture.html" >正文</a><a href="/engram/ch06/exercises.html" >练习</a><a href="/engram/ch06/answers.html" aria-current=page>解析</a></nav><details class="mobile-toc"><summary>本页目录</summary><nav><a class="depth-2" href="#e6-01">E6-01｜实验名词</a><a class="depth-2" href="#e6-02">E6-02｜比较预算</a><a class="depth-2" href="#e6-03">E6-03｜消融的意义</a><a class="depth-2" href="#e6-04">E6-04｜CE与下游</a><a class="depth-2" href="#e6-05">E6-05｜配对差值</a><a class="depth-2" href="#e6-06">E6-06｜QR参数推导</a><a class="depth-2" href="#e6-07">E6-07｜实验表判断</a><a class="depth-2" href="#e6-08">E6-08｜准确率细微差异</a><a class="depth-2" href="#e6-09">E6-09｜误读相关</a><a class="depth-2" href="#e6-10">E6-10｜选择偏差</a><a class="depth-2" href="#e6-11">E6-11｜跨模型迁移</a><a class="depth-2" href="#e6-12">E6-12｜压缩研究区别</a><a class="depth-2" href="#e6-13">E6-13｜完整实验提案</a><a class="depth-2" href="#e6-14">E6-14｜审查一项结论</a><a class="depth-2" href="#e6-15">E6-15｜向新人解释公平</a><a class="depth-2" href="#e6-16">E6-16｜课程终点解释</a><a class="depth-2" href="#topic-0134f729b6">深化任务解析（17–22）</a><a class="depth-2" href="#e6-17">E6-17｜配对区间而不是仅报均值</a><a class="depth-2" href="#e6-18">E6-18｜准确率差与精确配对检验</a><a class="depth-2" href="#e6-19">E6-19｜实现配对bootstrap并识别伪精度</a><a class="depth-2" href="#e6-20">E6-20｜交互、选择偏差与因果措辞</a><a class="depth-2" href="#e6-21">E6-21｜三类压缩的能力与成本</a><a class="depth-2" href="#e6-22">E6-22｜数据和解码也是实验条件</a><a class="depth-2" href="#e6-23">E6-23｜预算与门控不是一个比例</a><a class="depth-2" href="#e6-24">E6-24｜读图而不替作者制造数据</a><a class="depth-2" href="#e6-25">E6-25｜检验外推公式</a><a class="depth-2" href="#e6-26">E6-26｜自己审查表1与摘要</a></nav></details><article class="prose"><p class="notice">这里是独立解析。请先保存自己的解题过程，再核对思路与条件。</p>
+<p>这是独立参考文件，含完整解法。打开前先保存原答；阅读或照抄后只能记订正，不自动记H0。开放题允许其他符合条件的方案。</p>
+<p>每题默认4分：结论1、关键理由/过程1、条件或误区1、自检与表达1；开放题按其专门四点。只答一个正确数而无过程最多对应结果分。下列“检查与迁移”也是核对自己解释的标准，不要求背原文。</p>
+<h2 id="e6-01">E6-01｜实验名词<a class="anchor-link" href="#e6-01" aria-label="本节固定链接">#</a></h2><p class="pair-link"><a href="exercises.html#e6-01">返回原题</a></p>
+<p><strong>参考解法与依据：</strong> baseline提供参照；控制变量排除混杂；消融改变某组件检验其贡献；下游是预训练目标外的任务评测；seed控制部分随机过程并用于重复；checkpoint保存状态用于恢复或评测。seed相同不保证所有硬件操作完全确定。</p>
+<p><strong>易错原因：</strong> 把baseline泛指任何历史最高分；把checkpoint当只有表。</p>
+<p><strong>检查、迁移与评分要点：</strong> 给每个名词对应实验表的一列或操作，确认不仅背英文。</p>
+<h2 id="e6-02">E6-02｜比较预算<a class="anchor-link" href="#e6-02" aria-label="本节固定链接">#</a></h2><p class="pair-link"><a href="exercises.html#e6-02">返回原题</a></p>
+<p><strong>参考解法与依据：</strong> 它们分别约束数据量、容量、算术工作、真实时间、内存峰值；结构变化后一般不能全同时相等。需先声明研究问题，再选择主要约束并报告其他轴，必要时多组比较。</p>
+<p><strong>易错原因：</strong> 以一个“公平”标签掩盖其他轴差异。</p>
+<p><strong>检查、迁移与评分要点：</strong> 列同一候选两种预算下不同训练步数，说明问题定义不同。</p>
+<h2 id="e6-03">E6-03｜消融的意义<a class="anchor-link" href="#e6-03" aria-label="本节固定链接">#</a></h2><p class="pair-link"><a href="exercises.html#e6-03">返回原题</a></p>
+<p><strong>参考解法与依据：</strong> 完整模块同时改变多因素，结果不能分解到各部分。增加关闭/替换多头、上下文门、卷积的变体，控制预算并报告改变的容量/计算；可能存在交互，单因素消融也不覆盖所有组合。</p>
+<p><strong>易错原因：</strong> 把整体增益均分给组件，或将没有单独增益等同完全无用。</p>
+<p><strong>检查、迁移与评分要点：</strong> 若A只在B存在时有用，单独删A/B结果可依赖背景；指出交互限制。</p>
+<span id="e6-04ce"></span><h2 id="e6-04">E6-04｜CE与下游<a class="anchor-link" href="#e6-04" aria-label="本节固定链接">#</a></h2><p class="pair-link"><a href="exercises.html#e6-04">返回原题</a></p>
+<p><strong>参考解法与依据：</strong> CE衡量指定token分布的概率预测，下游可能衡量分类/推理/生成等不同目标；两者关联不是完全等价。按部署目标、任务组合、稳定性与成本决定，不能只挑有利指标；先确认评测独立且条件可比。</p>
+<p><strong>易错原因：</strong> 把一项指标当所有能力的全序，或说CE完全没意义。</p>
+<p><strong>检查、迁移与评分要点：</strong> 构造只在高频词概率改善而目标推理任务不变的情形，解释指标差异来源。</p>
+<h2 id="e6-05">E6-05｜配对差值<a class="anchor-link" href="#e6-05" aria-label="本节固定链接">#</a></h2><p class="pair-link"><a href="exercises.html#e6-05">返回原题</a></p>
+<p><strong>参考解法与依据：</strong> 差值[.2,−.1,.3]个百分点，均值.4/3≈.133333个百分点。相对百分比需除以对应基线，不能把.133个百分点直接叫.133%的相对提升。有一负差且样本少，不足以宣布稳定优胜；需不确定性和更多预先规划评测。</p>
+<p><strong>易错原因：</strong> 混单位，或只挑最高分种子；均值正就断言显著。</p>
+<p><strong>检查、迁移与评分要点：</strong> 两组均值相减应也得.133333；配对保留同seed关系。</p>
+<span id="e6-06qr"></span><h2 id="e6-06">E6-06｜QR参数推导<a class="anchor-link" href="#e6-06" aria-label="本节固定链接">#</a></h2><p class="pair-link"><a href="exercises.html#e6-06">返回原题</a></p>
+<p><strong>参考解法与依据：</strong> 原NH=640000；余数100项、商ceil(10000/100)=100项，新(100+100)×64=12800。整数可唯一表示不意味着相加向量可表示任意原表；自由度大幅减少，共享项施加结构限制。</p>
+<p><strong>易错原因：</strong> 把无损整数编码当无损浮点表压缩；混淆QR商余数与矩阵QR分解。</p>
+<p><strong>检查、迁移与评分要点：</strong> qB+r重建ID检验地址；再比较自由度和组合共享检验表示能力。</p>
+<h2 id="e6-07">E6-07｜实验表判断<a class="anchor-link" href="#e6-07" aria-label="本节固定链接">#</a></h2><p class="pair-link"><a href="exercises.html#e6-07">返回原题</a></p>
+<p><strong>参考解法与依据：</strong> 只支持该整套配置B在此评测下CE更低，不能单独归因模块。可等token都100B比较并报告计算差异；或固定2单位计算分别分配训练量，检验计算预算下表现。若要控制数据内容再固定数据顺序/子集，不简单默认翻倍数据等于翻倍计算。</p>
+<p><strong>易错原因：</strong> 直接给基线双倍数据却声称所有混杂已消除。</p>
+<p><strong>检查、迁移与评分要点：</strong> 先写结论限定，再按研究问题选预算；至少两条不同约束而非同方案换措辞。</p>
+<h2 id="e6-08">E6-08｜准确率细微差异<a class="anchor-link" href="#e6-08" aria-label="本节固定链接">#</a></h2><p class="pair-link"><a href="exercises.html#e6-08">返回原题</a></p>
+<p><strong>参考解法与依据：</strong> 差2题即.2个百分点，无法仅凭总分判显著。需要配对正确/错误分布或逐题输出、任务/样本抽样背景、训练种子波动、评测设置与泄漏检查；相同总分差可对应不同不确定性。</p>
+<p><strong>易错原因：</strong> 用1000题很多或差值正来替代统计检验。</p>
+<p><strong>检查、迁移与评分要点：</strong> 只知总正确数不能知道哪些题A胜/B胜；列缺数据而不编造p值。</p>
+<h2 id="e6-09">E6-09｜误读相关<a class="anchor-link" href="#e6-09" aria-label="本节固定链接">#</a></h2><p class="pair-link"><a href="exercises.html#e6-09">返回原题</a></p>
+<p><strong>参考解法与依据：</strong> 第一句是相关，可能被任务/表示尺度等共同因素影响，直接提高门会改变分布且可能有害。第二句只表明已训练系统依赖当前路径；重训后的其他路径可适应，要另做从头训练消融。</p>
+<p><strong>易错原因：</strong> 把观察相关变干预因果；把依赖性测试变架构必要性证明。</p>
+<p><strong>检查、迁移与评分要点：</strong> 分别设计固定其他条件的干预和从头重训，明确两个不同问题。</p>
+<h2 id="e6-10">E6-10｜选择偏差<a class="anchor-link" href="#e6-10" aria-label="本节固定链接">#</a></h2><p class="pair-link"><a href="exercises.html#e6-10">返回原题</a></p>
+<p><strong>参考解法与依据：</strong> 多重尝试带来选择偏差，只报最好seed隐藏波动，事后删除不利任务改变指标集合。预先规定任务/预算/选择规则，保留全部运行或至少透明汇总，多seed报告分布，保留独立最终评估。</p>
+<p><strong>易错原因：</strong> 以“每次测试都真实”忽视选择过程；把结果不喜欢当任务不合理。</p>
+<p><strong>检查、迁移与评分要点：</strong> 检查从观察结果回到选择规则的反馈；合理剔除需独立理由并透明报告影响。</p>
+<h2 id="e6-11">E6-11｜跨模型迁移<a class="anchor-link" href="#e6-11" aria-label="本节固定链接">#</a></h2><p class="pair-link"><a href="exercises.html#e6-11">返回原题</a></p>
+<p><strong>参考解法与依据：</strong> 不能。地址层检查tokenizer/压缩/哈希/槽；表示层检查特征坐标及投影/归一化兼容；训练层检查主干与表共同适应、是否需重训读取器。相同维度只保证某些矩阵运算形状合法。</p>
+<p><strong>易错原因：</strong> 把形状相同当语义坐标一致，或把可加载当有效迁移。</p>
+<p><strong>检查、迁移与评分要点：</strong> 同维向量整体旋转就可改变读出含义；提出冻结表训练新读取器作为待验证方案。</p>
+<h2 id="e6-12">E6-12｜压缩研究区别<a class="anchor-link" href="#e6-12" aria-label="本节固定链接">#</a></h2><p class="pair-link"><a href="exercises.html#e6-12">返回原题</a></p>
+<p><strong>参考解法与依据：</strong> 多哈希表按固定索引共享各槽行再拼接；PQ把向量切子空间、以码本近似，各子空间选码；低秩以两个较小矩阵限制变换自由度。路由是否学习、是否量化近似、表示限制不同，都不自动无损。</p>
+<p><strong>易错原因：</strong> 因为都用多个小块就认为机制相同；忽视离散编码或秩约束。</p>
+<p><strong>检查、迁移与评分要点：</strong> 给每种画原对象→编码/因子→重建路径，检查误差和参数共享来源。</p>
+<h2 id="e6-13">E6-13｜完整实验提案<a class="anchor-link" href="#e6-13" aria-label="本节固定链接">#</a></h2><p class="pair-link"><a href="exercises.html#e6-13">返回原题</a></p>
+<p><strong>参考解法与依据：</strong> 参考问题：等token下扩大表N是否改善质量，代价如何。固定主干/S/d/数据顺序，比较多个N和无Engram基线；另做等预算基线避免只谈容量。冻结验证选择规则，保留测试，多seed配对，记录CE/下游/显存/延迟，保存配置和寻址状态。若改进不稳定或成本超界，假设不支持。</p>
+<p><strong>易错原因：</strong> 只列成功期望，没有失败判据；未记录资源或测试隔离。</p>
+<p><strong>检查、迁移与评分要点：</strong> 四维各1分：问题与对照、资源/数据控制、质量/系统/不确定性、失败与复现；不同研究题可同样满分。</p>
+<h2 id="e6-14">E6-14｜审查一项结论<a class="anchor-link" href="#e6-14" aria-label="本节固定链接">#</a></h2><p class="pair-link"><a href="exercises.html#e6-14">返回原题</a></p>
+<p><strong>参考解法与依据：</strong> 改为：在此训练设置观察到训练CE下降.05；是否改善泛化/推理需独立任务评测与匹配预算对照。固定16行只限定逻辑读取条数，不证明投影/通信/存储/端到端成本不变。需实际维度、训练token、FLOPs、参数状态、延迟/显存、多seed和消融。</p>
+<p><strong>易错原因：</strong> 以术语“推理”混淆reasoning能力与inference过程，拿训练目标代替能力指标。</p>
+<p><strong>检查、迁移与评分要点：</strong> 四点：限制证据范围、补质量证据、补成本证据、匹配对照和不确定性。</p>
+<h2 id="e6-15">E6-15｜向新人解释公平<a class="anchor-link" href="#e6-15" aria-label="本节固定链接">#</a></h2><p class="pair-link"><a href="exercises.html#e6-15">返回原题</a></p>
+<p><strong>参考解法与依据：</strong> 同样读100页比较理解，是控制材料；同给1小时比较掌握量，是控制时间。模型等token与等墙钟类似，但硬件并行和数据分布使人的阅读类比不精确。两种问题都合理，需声明而不是声称一个万能公平标准。</p>
+<p><strong>易错原因：</strong> 把不同约束之一说成唯一科学比较；用类比替实验设置。</p>
+<p><strong>检查、迁移与评分要点：</strong> 四点：两类约束、模型对应、均有意义、类比限制。</p>
+<h2 id="e6-16">E6-16｜课程终点解释<a class="anchor-link" href="#e6-16" aria-label="本节固定链接">#</a></h2><p class="pair-link"><a href="exercises.html#e6-16">返回原题</a></p>
+<p><strong>参考解法与依据：</strong> 参考主线：离散局部组合固定寻址，读可训练向量；主干hidden参与门控并残差融合；loss经链式法则回到表和读取器，重复行梯度累加；容量可增但存储/通信仍有代价；是否更好要匹配预算和独立评测。纠正普通模型也能有针对性梯度、不同地址不保证不同值、同e不必同门等至少两项。</p>
+<p><strong>易错原因：</strong> 能背模块名但无法解释箭头和边界；把讲义完成当实验结论。</p>
+<p><strong>检查、迁移与评分要点：</strong> 四点：机制链、数学/学习方向、系统与证据、两误区及反例；可用图和小数字，不能只列名词。</p>
+<span id="1722"></span><h2 id="topic-0134f729b6">深化任务解析（17–22）<a class="anchor-link" href="#topic-0134f729b6" aria-label="本节固定链接">#</a></h2>
+<p>结论必须限定比较对象、实验协议与统计条件；“未显著”“显著”都不是论文结论的全部。</p>
+<h2 id="e6-17">E6-17｜配对区间而不是仅报均值<a class="anchor-link" href="#e6-17" aria-label="本节固定链接">#</a></h2><p class="pair-link"><a href="exercises.html#e6-17">返回原题</a></p>
+<p>均值1，偏差[−2,0,−1,1,2]，平方和10，s²=10/4=2.5，SD≈1.581139，SE=sqrt(.5)≈.707107。95%区间1±2.776×.707107≈[−.962928,2.962928]个百分点，包含0。</p>
+<p>依赖独立配对运行、统一目标及小样本近似正态差值；同文档相关题不满足直接当独立单位的条件。区间是重复程序的覆盖率解释，不是固定真实均值的后验概率。训练seed变异和测试样本抽样变异不同；只有一层重采样不能概括两层。样本少也无法从“不拒绝0”证明无效果。</p>
+<h2 id="e6-18">E6-18｜准确率差与精确配对检验<a class="anchor-link" href="#e6-18" aria-label="本节固定链接">#</a></h2><p class="pair-link"><a href="exercises.html#e6-18">返回原题</a></p>
+<p>A准确率(a+b)/100=73%，B=(a+c)/100=79%，差6个百分点。不一致题m=12，双侧p=2[C(12,0)+C(12,1)+C(12,2)+C(12,3)]/4096=598/4096≈.145996。</p>
+<p>b=0,c=6时净差仍6个百分点，但m=6且一致方向，p=2/64=.03125。前者未过.05阈值，后者在题目独立、检验预先指定等条件下过阈值。不能由前者证明模型等同；也不能由后者证明跨训练seed稳定或所有领域更好。</p>
+<span id="e6-19bootstrap"></span><h2 id="e6-19">E6-19｜实现配对bootstrap并识别伪精度<a class="anchor-link" href="#e6-19" aria-label="本节固定链接">#</a></h2><p class="pair-link"><a href="exercises.html#e6-19">返回原题</a></p>
+<p>索引[1,3,3,4,0]取得[−1,1,1,0,1]，均值.4。伪代码须固定seed，重复例如10000次，每次独立有放回抽5个索引，用同一索引取A/B或直接取原配对差值，记录均值，排序后按事前指定分位数规则取端点。</p>
+<p>例如采用最近秩分位数：排序后0基索引ceil(pB)−1对应p∈{.025,.975}。其他有说明的插值规则也可。仅B次结果不是B个新的真实题目。</p>
+<p>按文章抽组、完整保留组内成对结果；若目标每题等权，重新按抽中题目总数归一化，若每文章等权则按组均值，二者需事前确定。只有两篇独立文章时再大B也不能提供充足跨来源证据，百分位区间可靠性受限。不能编造未给文章分组的数据结果。</p>
+<h2 id="e6-20">E6-20｜交互、选择偏差与因果措辞<a class="anchor-link" href="#e6-20" aria-label="本节固定链接">#</a></h2><p class="pair-link"><a href="exercises.html#e6-20">返回原题</a></p>
+<p>C=0时门提升61−60=1；C=1时提升66−62=4，交互3。若是训练后开关，描述为“该检查点对这些联合干预的评分响应”，不是“从头训练门/卷积的独立收益”；还需考虑第3章归一化使关门并非简单线性移除。</p>
+<p>独立10次至少一次误报为1−.95¹⁰≈.401263。预定主要假设与指标、分离探索/确认数据、完整报告seed与任务；确认性多检验可用Bonferroni单项.05/10=.005。统计显著仍不排除训练token/数据等混杂，也不等于收益有实际价值。</p>
+<h2 id="e6-21">E6-21｜三类压缩的能力与成本<a class="anchor-link" href="#e6-21" aria-label="本节固定链接">#</a></h2><p class="pair-link"><a href="exercises.html#e6-21">返回原题</a></p>
+<p>原表131072个FP32数，共524288 byte。商余有64个商和64个余码本项，每项32维，共(64+64)×32=4096个数。</p>
+<p>PQ每行4×log₂16=16bit，即2byte，索引8192byte；码本16×32×4=2048byte，总10240byte，未计其他元数据。低秩r=4时参数4(4096+32)=16512个数。不能把“参数个数”与“字节”当同单位比较。</p>
+<p>加法商余要求E00+E11=E01+E10，[[0,0],[0,1]]违反；rank1不能表示单位矩阵，其行方向独立。PQ最小化各段到中心的平方重建误差，通常有损；哈希表按离散输入选共享参数，不是在训练好向量中选最近中心。计数和反例都正确才算理解，而不是只报压缩倍数。</p>
+<h2 id="e6-22">E6-22｜数据和解码也是实验条件<a class="anchor-link" href="#e6-22" aria-label="本节固定链接">#</a></h2><p class="pair-link"><a href="exercises.html#e6-22">返回原题</a></p>
+<p>A总概率.3，B为.4，总log概率选B；A平均log概率=.5ln.3≈−.601986，B为ln.4≈−.916291，平均法选A。.5是A首token之后的条件概率，与第一步分支不属于同一条件下互斥候选，不能一起加作归一化检查。</p>
+<p>数据按文档/来源划分，检查精确及近重复、相邻片段、不同版本同源文本和可能的基准污染，保留预先固定的tokenizer与评分规则。无法证明无污染时应报告检测范围与剩余不确定性。</p>
+<p>固定项可选prompt、采样温度、采样次数、seed、最大长度、停止/EOS规则、答案抽取和exact match规范。贪心反例：首A=.6/B=.4，A后最佳.5、B后最佳.99，则贪心走A的最佳两步概率.3，小于B路径.396。需注明比较同长度/停止约定，不把单步最大误当整串最大。</p>
+<h2 id="e6-23">E6-23｜预算与门控不是一个比例<a class="anchor-link" href="#e6-23" aria-label="本节固定链接">#</a></h2><p class="pair-link"><a href="exercises.html#e6-23">返回原题</a></p>
+<p>先减去活跃量：2000−500=1500。专家稀疏预算=.8×1500=1200，表预算=.2×1500=300。表占总参数300/2000=15%，不是20%或80%。三本账校验：500+1200+300=2000。</p>
+<p>ρ描述结构设计中的预算分配；α是前向计算中依赖上下文的门值。对每个token换α不等于重新分配专家和表的物理参数量。固定读取数只能支持逻辑读取量不随行数增加；耗时还需看缓存命中、带宽、通信、优化器扫描和额外算子等，不能仅凭行数公式保证。</p>
+<h2 id="e6-24">E6-24｜读图而不替作者制造数据<a class="anchor-link" href="#e6-24" aria-label="本节固定链接">#</a></h2><p class="pair-link"><a href="exercises.html#e6-24">返回原题</a></p>
+<p>紫色圆点（6e20）读左纵轴，青色菱形（2e20）读右纵轴；两轴刻度不同，同样屏幕高度不等于同一个loss数值。散点是图中报告的测量配置；虚线显示趋势，不能当作每个ρ都测过，更不能凭其最低点报未测的精确最优比例。</p>
+<p>左图在各档总预算/激活预算控制下改变分给两类容量的比例；右图固定主干而扩展记忆槽数，不能说也固定总参数。合适表述：“在论文测试的两档计算预算与固定稀疏度协议内，中间分配优于纯MoE，趋势呈U形。”这不证明全模型、全数据、全硬件上的普适最佳比例。</p>
+<h2 id="e6-25">E6-25｜检验外推公式<a class="anchor-link" href="#e6-25" aria-label="本节固定链接">#</a></h2><p class="pair-link"><a href="exercises.html#e6-25">返回原题</a></p>
+<p>L(200)−L(100)=−.1[ln200−ln100]=−.1ln2≈−.06931。第二次翻倍同理。构造原因是对数把乘法关系变成加法关系。</p>
+<p>M&gt;exp(20)时该式给负loss，与负对数正确标签概率不小于0冲突，因此不能无限外推。第一式是普通L对lnM线性；第二式取ln得lnL=ln2−.1lnM，是双对数线性。少量共线点无法区分很多拟合模型，更不能给出范围外保证。需更多跨度、原始重复测量、残差检查和误差评估。</p>
+<span id="e6-261"></span><h2 id="e6-26">E6-26｜自己审查表1与摘要<a class="anchor-link" href="#e6-26" aria-label="本节固定链接">#</a></h2><p class="pair-link"><a href="exercises.html#e6-26">返回原题</a></p>
+<p>MMLU为60.4−57.4=3.0个百分点；MMLU-Redux为64.0−60.6=3.4个百分点。v1摘要写MMLU +3.4，与表1的MMLU行不一致。记录原位置及采用的表行，不自行断言是哪处笔误。</p>
+<p>HumanEval从Engram-27B的40.8到40B的38.4下降2.4个百分点。等总参数比较是MoE-27B和Engram-27B，不是27B与40B。检验训练不足：预先定义继续训练预算和同协议基线，观察差距是否按预测改善，同时控制评分随机性、检查多个任务和重复运行。即使更长训练后某列改善，也仍需区分额外数据/计算作用，不直接宣布已经唯一证明容量未饱和。</p></article><nav class="chapter-pagination" aria-label="章节翻页"><a href="/engram/ch05/lecture.html">上一章</a><a href="/engram/">课程首页</a></nav><footer class="page-footer"><a href="/engram/">Engram</a><a href="/learning/">全部课程</a><a href="https://tavisj.top/project-gallery/">Projects</a></footer></main><aside class="toc" aria-label="本页小节"><p class="toc-label">本页目录</p><nav><a class="depth-2" href="#e6-01">E6-01｜实验名词</a><a class="depth-2" href="#e6-02">E6-02｜比较预算</a><a class="depth-2" href="#e6-03">E6-03｜消融的意义</a><a class="depth-2" href="#e6-04">E6-04｜CE与下游</a><a class="depth-2" href="#e6-05">E6-05｜配对差值</a><a class="depth-2" href="#e6-06">E6-06｜QR参数推导</a><a class="depth-2" href="#e6-07">E6-07｜实验表判断</a><a class="depth-2" href="#e6-08">E6-08｜准确率细微差异</a><a class="depth-2" href="#e6-09">E6-09｜误读相关</a><a class="depth-2" href="#e6-10">E6-10｜选择偏差</a><a class="depth-2" href="#e6-11">E6-11｜跨模型迁移</a><a class="depth-2" href="#e6-12">E6-12｜压缩研究区别</a><a class="depth-2" href="#e6-13">E6-13｜完整实验提案</a><a class="depth-2" href="#e6-14">E6-14｜审查一项结论</a><a class="depth-2" href="#e6-15">E6-15｜向新人解释公平</a><a class="depth-2" href="#e6-16">E6-16｜课程终点解释</a><a class="depth-2" href="#topic-0134f729b6">深化任务解析（17–22）</a><a class="depth-2" href="#e6-17">E6-17｜配对区间而不是仅报均值</a><a class="depth-2" href="#e6-18">E6-18｜准确率差与精确配对检验</a><a class="depth-2" href="#e6-19">E6-19｜实现配对bootstrap并识别伪精度</a><a class="depth-2" href="#e6-20">E6-20｜交互、选择偏差与因果措辞</a><a class="depth-2" href="#e6-21">E6-21｜三类压缩的能力与成本</a><a class="depth-2" href="#e6-22">E6-22｜数据和解码也是实验条件</a><a class="depth-2" href="#e6-23">E6-23｜预算与门控不是一个比例</a><a class="depth-2" href="#e6-24">E6-24｜读图而不替作者制造数据</a><a class="depth-2" href="#e6-25">E6-25｜检验外推公式</a><a class="depth-2" href="#e6-26">E6-26｜自己审查表1与摘要</a></nav><button class="back-top">返回顶部</button></aside>
+<dialog id="search-dialog" aria-labelledby="search-title"><div class="search-head"><span id="search-title">搜索 Engram（仅本课程）</span><button class="search-close icon-btn" aria-label="关闭搜索">×</button></div><label class="search-field"><input id="search-input" type="search" aria-label="搜索关键词" placeholder="输入知识点、题号或第3章"></label><p id="search-status" role="status">输入知识点、题号或章节名称</p><div id="search-results"></div></dialog><div class="toast" role="status" aria-live="polite"></div></body></html>

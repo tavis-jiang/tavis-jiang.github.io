@@ -1,0 +1,69 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light dark"><title>从数字到梯度的桥接 · Engram</title><meta name="description" content="Engram中文教材：从必要基础到条件记忆、数学机制与实验分析。"><link rel="canonical" href="https://tavis-jiang.github.io/engram/bridge.html"><link rel="stylesheet" href="/engram/katex.min.css"><link rel="stylesheet" href="/linear-algebra/styles.css"><link rel="stylesheet" href="/engram/styles.css"><script src="/engram/preferences.js"></script><script defer src="/engram/app.js"></script><script defer src="/engram/katex.min.js"></script><script defer src="/engram/auto-render.min.js"></script><script defer src="/engram/enhance.js"></script></head>
+<body class="reader-page" data-page="bridge.html" data-chapter="0" data-kind="bridge"><a class="skip" href="#main">跳至正文</a><header class="topbar"><a class="brand" href="/engram/"><span class="brand-mark">E</span><span>Engram<small>TAVIS · STUDY</small></span></a><div class="header-tools"><button class="search-open" aria-label="搜索Engram课程">搜索<span>本课程</span></button><button id="font-size" class="icon-btn" aria-label="调整字号">Aa</button><button id="theme-toggle" class="icon-btn" aria-label="切换深色模式">◐</button><button id="menu-toggle" class="icon-btn mobile-only" aria-label="展开章节目录" aria-controls="sidebar" aria-expanded="false">☰</button></div></header><button class="sidebar-shade" aria-label="关闭章节目录" tabindex="-1"></button><aside id="sidebar" class="sidebar" aria-label="Engram章节目录"><a class="sidebar-home" href="/engram/">Engram 课程首页</a><nav class="side-categories"><a href="/learning/">返回全部课程</a><a href="/engram/lab.html">代码与实验</a><a href="/engram/sources.html">来源与版本</a></nav><nav><a class="chapter-link " href="/engram/ch01/lecture.html"><span class="chapter-num">01</span><span>动机与训练</span></a><a class="chapter-link " href="/engram/ch02/lecture.html"><span class="chapter-num">02</span><span>寻址与记忆</span></a><a class="chapter-link " href="/engram/ch03/lecture.html"><span class="chapter-num">03</span><span>上下文与融合</span></a><a class="chapter-link " href="/engram/ch04/lecture.html"><span class="chapter-num">04</span><span>代码与梯度</span></a><a class="chapter-link " href="/engram/ch05/lecture.html"><span class="chapter-num">05</span><span>系统成本</span></a><a class="chapter-link " href="/engram/ch06/lecture.html"><span class="chapter-num">06</span><span>实验与研究</span></a></nav></aside>
+<main id="main" class="reader-main"><div class="reading-meta"><a href="/learning/">Study</a> / <a href="/engram/">Engram</a></div><header class="chapter-header"><h1>从数字到梯度的桥接</h1></header><details class="mobile-toc"><summary>本页目录</summary><nav><a class="depth-2" href="#section-1">1 标量、向量和索引：先分清数与位置</a><a class="depth-2" href="#section-2">2 矩阵是怎样重组信息的</a><a class="depth-2" href="#section-3">3 概率、指数、对数：从分数到犯错代价</a><a class="depth-2" href="#section-4">4 导数与梯度：怎么找到改动方向</a><a class="depth-2" href="#section-5">5 RMSNorm、sigmoid和数值边界</a><a class="depth-3" href="#topic-621998ba08">两张曲线怎样读</a><a class="depth-2" href="#section-6">6 字节、复杂度和均值：工程只先学够用的部分</a></nav></details><article class="prose">
+<p>这是一张可按缺口进入的桥，不是额外必背课程。你只需要它帮助理解 Engram 的数值机制。</p>
+<span id="1"></span><h2 id="section-1">1 标量、向量和索引：先分清数与位置<a class="anchor-link" href="#section-1" aria-label="本节固定链接">#</a></h2>
+<p>一个数例如0.5是标量；一列有顺序的数例如[2,−4]是向量。两维并不是两个词，而是两个可学习特征坐标；坐标的意义通常由共同训练形成，不保证人能单独命名。</p>
+<p>索引是“第几个”的整数。Python从0开始：table[2]是第三行，而不是数值2。行号相同定位同一块参数；不同行可以恰好有相同数值。把“房间号不同”理解成“房间里物品必定不同”就混淆了地址和内容。</p>
+<p>向量加法逐坐标对应：[2,−4]+[1,3]=[3,−1]。数乘每个坐标：0.5[2,−4]=[1,−2]。不是只乘第一个数。
+点积先对应相乘再求和：[2,−4]·[1,3]=2−12=−10。结果是一个数。它衡量某方向上的配合，但受长度影响，不等于无条件的语义相似度。两个零向量点积为零，却不是“反义”。</p>
+<p>几何上，[1,0]沿横轴，[0,1]沿纵轴，点积0；[1,0]与[−1,0]反向，点积−1。它让门控把两串数压成一个匹配分数，但实际key/query经过训练，不保证“数大=人类认为相关”。</p>
+<span id="2"></span><h2 id="section-2">2 矩阵是怎样重组信息的<a class="anchor-link" href="#section-2" aria-label="本节固定链接">#</a></h2>
+<p>矩阵可以先看成多条计算规则，每一行产生一个输出。例如：</p>
+<pre><code class="language-text">输入 x=[2,3]
+W=[[1,0],     输出第1项=1×2+0×3=2
+   [0,2],     输出第2项=0×2+2×3=6
+   [1,−1]]    输出第3项=1×2−1×3=−1
+所以 Wx=[2,6,−1]。
+</code></pre>
+<p>W有3行2列，写作3×2；x按列向量是2×1；结果3×1。相邻的2必须相等，因为每行要与整个输入对应相乘。外侧3和1保留下来。实际代码经常把batch排在前面，用xW的转置实现同一变换；先确定约定再检查维度。</p>
+<p>一般式 y_i=Σ_j W_ij x_j：“Σ”读求和；i指定输出坐标，j遍历输入坐标。比如上面i=3，对j=1,2分别算1×2与−1×3。下标不是乘法，W_ij不是W乘i乘j。</p>
+<p>张量是有更多轴的数组。[B,T,S,d]依次是样本、时间、槽、槽内特征，不是B×T个时间步混在一起。flatten最后两轴，把每个时间位置的S条d维向量拼成S×d维，不把不同样本混起来。
+transpose交换轴，不改变数值对应的实际样本；reshape重组织形状，不能凭空改变元素数。</p>
+<p>为什么需要投影？记忆拼接可能1024维，而主干可能2048维；直接相加没有定义。矩阵把前者变成2048维，并学习哪些组合有用。维度一样也不代表含义一样；投影仍可以有用。</p>
+<span id="3"></span><h2 id="section-3">3 概率、指数、对数：从分数到犯错代价<a class="anchor-link" href="#section-3" aria-label="本节固定链接">#</a></h2>
+<p>概率p在0与1之间，一组互斥且穷尽的结果概率之和是1。模型原始分数logit不必在这个区间。例如[2,0]不是概率。
+指数exp(z)=e的z次方永远为正。softmax把每个exp分数除以总和：
+p_i=exp(z_i)/Σ_j exp(z_j)。
+分母相同，所以概率总和是1；分数越大，相对概率越高。减去所有分数的共同最大值不改变概率，因为分子分母都除以同一个exp(max)，可以防止数值溢出。</p>
+<p>自然对数ln是exp的逆：ln(exp(a))=a，ln1=0。正确token的交叉熵是L=−ln p_correct。
+| p_correct | L近似 |
+|---|---|
+| 1 | 0 |
+| .8 | .223 |
+| .5 | .693 |
+| .1 | 2.303 |</p>
+<p>读表：横轴概率向右变大，纵轴损失向下减小；概率接近0时惩罚非常大。损失是预测分布和目标不匹配的量，不是“忘了几个重要知识”。定义L在p&gt;0成立，p→0时趋向无穷大；实际程序用log-sum-exp稳定计算，避免先算出0再log。
+多token平均损失=(有效token损失总和)/(有效token数)。padding不应该算进分母。困惑度PPL=exp(平均CE)，同一tokenization和评测条件下单调对应；不同词表切分的每token CE通常不能直接横比。</p>
+<span id="4"></span><h2 id="section-4">4 导数与梯度：怎么找到改动方向<a class="anchor-link" href="#section-4" aria-label="本节固定链接">#</a></h2>
+<p>若改动θ一点点Δθ，损失变化大约是L'(θ)Δθ。导数就是局部“每单位改动带来多少损失变化”，不是损失本身。
+以L(θ)=θ²：</p>
+<pre><code class="language-text">[L(θ+ε)−L(θ)]/ε
+=[θ²+2θε+ε²−θ²]/ε
+=2θ+ε
+当ε趋近0，得到L'(θ)=2θ。
+</code></pre>
+<p>θ=2时斜率4；减小θ一点点通常让L下降，但步子太大可能越过低点。SGD θ_new=θ−ηL'(θ)，η是正学习率。θ=2、η=.1得到1.6；η=2得到−6，损失从4变36。因此学习率不是“保证最低损失”的按钮。</p>
+<p>多个参数的导数并排就是梯度∇L；负梯度是欧氏度量下局部最陡下降方向。它是局部信息，不保证一步到全局最优。某一坐标导数为零，不等于所有方向都最优。</p>
+<p>链式法则把“影响的倍率”相乘。若θ→u=3θ→L=u²：
+dL/dθ=(dL/du)(du/dθ)=2u×3=18θ。
+直接代入L=9θ²求导也得到18θ，两条路线相互检查。
+计算图分叉时相加：L=(2θ)²+(3θ)²=13θ²，导数26θ；两条支路分别8θ与18θ。查表同一行被多个位置用到也是这个原则。</p>
+<p>数值检查可用中心差分：
+[L(θ+ε)−L(θ−ε)]/(2ε)。
+它近似导数，用来检查手推或代码；不是生产训练每个参数都这样算，参数多时需要大量重复前向。ε太大误差大，太小浮点相消严重，教学用1e−5或1e−6并检查多个尺度。</p>
+<span id="5-rmsnormsigmoid"></span><h2 id="section-5">5 RMSNorm、sigmoid和数值边界<a class="anchor-link" href="#section-5" aria-label="本节固定链接">#</a></h2>
+<p>向量的均方根r=sqrt((x_1²+…+x_H²)/H+ε)。先平方避免正负抵消，再平均，再开方回到原单位；ε&gt;0防止全零时除零。
+RMSNorm输出y_i=γ_i x_i/r，其中γ_i是可学习缩放。教学常设γ=1。x=[3,4]且忽略ε，r=sqrt12.5≈3.5355，输出[.8485,1.1314]。这是均方根归一化，不是长度归一化；输出平方和为H而不是1。</p>
+<p>sigmoid(a)=1/(1+exp(−a))在0到1之间，a=0得.5，a很大接近1，很小接近0。有限实数数学上不等于0或1，有限精度可能饱和。
+它不是softmax：sigmoid单独压一个数，多个sigmoid之和不必是1；softmax对一整组竞争结果共同归一化。
+导数可从倒数规则求得σ'(a)=σ(a)(1−σ(a))；当σ接近0或1时导数小。这说明门控饱和时学习信号可能变弱，不说明“门关上整个模型不能学习”。</p>
+<span id="_2"></span><h3 id="topic-621998ba08">两张曲线怎样读<a class="anchor-link" href="#topic-621998ba08" aria-label="本节固定链接">#</a></h3>
+<p>!sigmoid与交叉熵曲线</p>
+<p>左图横轴是sigmoid输入分数，不是概率；纵轴是0到1的输出，分数0对应.5。右图横轴是正确类别概率，纵轴是负对数损失；向右概率变大，损失下降。右图只画p≥.02的部分，p=0处没有有限函数值，不能把左边画幅截断当作损失上限4。两张图的纵轴不是同一种量，不能拿同样高度直接比较模型优劣。</p>
+<span id="6"></span><h2 id="section-6">6 字节、复杂度和均值：工程只先学够用的部分<a class="anchor-link" href="#section-6" aria-label="本节固定链接">#</a></h2>
+<p>bit是二进制位；8 bit=1 byte。BF16/FP16每数2字节，FP32每数4字节。十进制GB=10^9字节；GiB=2^30字节，两者别混。参数表N行d列需Nd个数；其参数存储Nd×每数的字节数，不包括梯度、优化器、缓存。</p>
+<p>大O描述随规模增长的量级，不是精确秒数：读S条d维向量涉及O(Sd)个值；表存储O(Nd)。N增长但S固定，不代表寻址、cache、网络和硬件带宽无影响。</p>
+<p>均值把总数除以数量。两个batch平均损失分别1和3，但有效token数分别2和6，总平均应为(1×2+3×6)/8=2.5，不是2。分布式梯度token归一化同理。</p>
+<p>基础只需熟悉定义、会恢复公式，不需要死记当前行数、脚本路径和哈希种子；配置可查。矩阵乘法、链式法则和容量公式应能重建。回到地图选择原来卡住的节点。</p></article><footer class="page-footer"><a href="/engram/">Engram</a><a href="/learning/">全部课程</a><a href="https://tavisj.top/project-gallery/">Projects</a></footer></main><aside class="toc" aria-label="本页小节"><p class="toc-label">本页目录</p><nav><a class="depth-2" href="#section-1">1 标量、向量和索引：先分清数与位置</a><a class="depth-2" href="#section-2">2 矩阵是怎样重组信息的</a><a class="depth-2" href="#section-3">3 概率、指数、对数：从分数到犯错代价</a><a class="depth-2" href="#section-4">4 导数与梯度：怎么找到改动方向</a><a class="depth-2" href="#section-5">5 RMSNorm、sigmoid和数值边界</a><a class="depth-3" href="#topic-621998ba08">两张曲线怎样读</a><a class="depth-2" href="#section-6">6 字节、复杂度和均值：工程只先学够用的部分</a></nav><button class="back-top">返回顶部</button></aside>
+<dialog id="search-dialog" aria-labelledby="search-title"><div class="search-head"><span id="search-title">搜索 Engram（仅本课程）</span><button class="search-close icon-btn" aria-label="关闭搜索">×</button></div><label class="search-field"><input id="search-input" type="search" aria-label="搜索关键词" placeholder="输入知识点、题号或第3章"></label><p id="search-status" role="status">输入知识点、题号或章节名称</p><div id="search-results"></div></dialog><div class="toast" role="status" aria-live="polite"></div></body></html>
