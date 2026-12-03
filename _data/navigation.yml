@@ -5,7 +5,7 @@ main:
     url: /portfolio/
   - title: "Teaching"
     url: /teaching/
-  - title: "学习资料"
+  - title: "Study"
     url: /learning/
   - title: "News"
     url: /talks/
