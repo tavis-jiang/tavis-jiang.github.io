@@ -3,7 +3,7 @@
 (() => {
   const href = 'https://tavisj.top/finals-study/';
   const skin = document.querySelector('link[rel="stylesheet"][href="/linear-algebra/styles.css"]');
-  if(skin) skin.href = '/linear-algebra/styles.css?v=tavis-theme-20261215';
+  if(skin) skin.href = '/linear-algebra/styles.css?v=tavis-article-20261215';
   const tools = document.querySelector('.topbar .header-tools');
   if(tools && !tools.querySelector('.study-return')) {
     const link = document.createElement('a');
@@ -39,8 +39,8 @@ $('#theme-toggle').addEventListener('click',()=>{
   syncThemeLabel();
 });
 $('#font-size').addEventListener('click',()=>{
-  const current=parseInt(getComputedStyle(document.documentElement).getPropertyValue('--reading-size'))||18;
-  const next=current>=22?18:current+2;
+  const current=parseInt(getComputedStyle(document.documentElement).getPropertyValue('--reading-size'))||16;
+  const next=current>=22?16:current+2;
   document.documentElement.style.setProperty('--reading-size',next+'px');
   try{localStorage.setItem('la-font',next);}catch{}
   announce(`正文字号：${next}px`);
