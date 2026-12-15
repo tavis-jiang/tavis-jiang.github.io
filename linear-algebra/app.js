@@ -2,6 +2,8 @@
 // Return to the same Study Board from the catalog, chapter, or exercise reader.
 (() => {
   const href = 'https://tavisj.top/finals-study/';
+  const skin = document.querySelector('link[rel="stylesheet"][href="/linear-algebra/styles.css"]');
+  if(skin) skin.href = '/linear-algebra/styles.css?v=tavis-theme-20261215';
   const tools = document.querySelector('.topbar .header-tools');
   if(tools && !tools.querySelector('.study-return')) {
     const link = document.createElement('a');
