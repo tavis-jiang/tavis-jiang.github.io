@@ -2,6 +2,7 @@
 """Pair published solution snippets into exercises without rebuilding original HTML."""
 from pathlib import Path
 import re
+import json
 from collections import Counter
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -153,6 +154,8 @@ def write(path, solutions, original, eligible=lambda k:True):
         body=body.replace('本卷无答案。先写原答，再查独立解析；','先写原答，再展开对应题目下方的解析；')
         body=body.replace('本卷无答案。先写原答再查独立解析。','先写原答，再展开对应题目下方的解析。')
         body=re.sub(r'<p class="pair-link"><a href="answers.html#[^"]+">查看独立解析</a></p>','',body)
+    if path.parts[-2]=='ch43' and path.parts[-3]=='linear-algebra':
+        body=body.replace('共 60 道自编题，不含答案。','共 60 道自编题。第 1–18、25 题附可展开的参考解析，其余暂保留独立练习。')
     if path.parts[-2]=='ch11' and path.parts[-3]=='linear-algebra':
         body=body.replace('以下保留MIT 18.06SC Session 1.8的三道原题译文、编号、来源及许可，不含答案。','以下保留MIT 18.06SC Session 1.8的三道原题译文、编号、来源及许可，题后可展开独立解析。')
     save(path, body)
@@ -169,7 +172,12 @@ if __name__=='__main__':
     for ch in range(1,44):
         directory = ROOT/f'linear-algebra/ch{ch:02}'
         answer = directory/'solutions.html'
-        counts=write(directory/'exercises.html',key_solutions(answer,ch) if answer.exists() else {},answer.name)
+        old = key_solutions(answer,ch) if answer.exists() else {}
+        if ch == 43:
+            old = json.loads((ROOT/'scripts/linear-ch43-reference-solutions.json').read_text())
+        counts=write(directory/'exercises.html',old,answer.name)
+        if ch == 43:
+            assert counts==(19,60),counts
         print('Linear algebra',ch,counts)
         tally['Linear algebra main paired']+=counts[0]
         tally['Linear algebra main counted']+=counts[1]
