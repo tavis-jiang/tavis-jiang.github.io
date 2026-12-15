@@ -1,3 +1,25 @@
+
+// Return to the same Study Board from the catalog, chapter, or exercise reader.
+(() => {
+  const href = 'https://tavisj.top/finals-study/';
+  const tools = document.querySelector('.topbar .header-tools');
+  if(tools && !tools.querySelector('.study-return')) {
+    const link = document.createElement('a');
+    link.className = 'study-return';
+    link.href = href;
+    link.setAttribute('aria-label','返回学习资料看板');
+    link.title = '返回学习资料看板';
+    const icon = document.createElement('span');
+    icon.className='study-return-arrow';
+    icon.setAttribute('aria-hidden','true');
+    icon.textContent='←';
+    const text = document.createElement('span');
+    text.textContent='看板';
+    link.append(icon,text);
+    tools.prepend(link);
+  }
+  document.querySelectorAll('.sidebar .side-categories a[href="/learning/"]').forEach((a) => { a.href = href; });
+})();
 const $=s=>document.querySelector(s);
 const base='/linear-algebra/';
 const read=(key,fallback=null)=>{try{return JSON.parse(localStorage.getItem(key))??fallback;}catch{return fallback;}};
