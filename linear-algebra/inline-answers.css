@@ -1,0 +1,28 @@
+/* Shared between the linear algebra and Engram readers. */
+.prose .inline-answer {
+  margin: .7rem 0 1.5rem;
+  border: 1px solid var(--line);
+  border-radius: var(--study-radius, .5rem);
+  background: var(--panel);
+}
+.prose .inline-answer > summary {
+  padding: .65rem .9rem;
+  min-height: 44px;
+  cursor: pointer;
+  color: var(--ink);
+  font-weight: 600;
+}
+.prose .inline-answer > summary::marker { color: var(--accent); }
+.prose .inline-answer > summary:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: inherit;
+}
+.prose .inline-answer[open] > summary { border-bottom: 1px solid var(--line); }
+.prose .inline-answer-body { padding: .65rem .9rem .8rem; min-width: 0; }
+.prose .inline-answer-body > :first-child { margin-top: 0; }
+.prose .inline-answer-body > :last-child { margin-bottom: 0; }
+.prose .inline-answer-body :is(pre, .katex-display) { overflow-x: auto; }
+.prose .inline-answer-body table { display: block; max-width: 100%; overflow-x: auto; }
+.prose .inline-answer .answer-number { color: var(--muted); font-weight: 400; }
+.prose .inline-answer:not([open]) > .inline-answer-body { display: none; }
